@@ -33,7 +33,7 @@ and otherwise from JSON built from the WordPress export. Both give the same page
 - `components/site/StructuredData.tsx`: LocalBusiness JSON-LD on every page, from `lib/content/site.ts`.
 - Alt text: `npx tsx scripts/alt-text-drafts.ts` lists images without alt text and drafts some in `data/alt-text.json` (review list with thumbnails: `docs/alt-text-review.md`). Approved entries (`"approved": true`) are applied by `npm run content`.
 
-Images still load from `www.eventengineering.com.au/wp-content/uploads/`.
+Images load from `www.eventengineering.com.au/wp-content/uploads/` until `npm run images:migrate` has run (see Supabase below).
 
 ## Forms
 
@@ -60,6 +60,7 @@ Not set up yet. To set it up:
    ```
 3. Load the WordPress export: `npm run db:import -- --dry-run` to check the counts, then `npm run db:import`.
 4. Restart `npm run dev`: content now comes from Supabase.
+5. Optional: move the images off WordPress with `npm run images:migrate -- --dry-run`, then `npm run images:migrate`, and set `NEXT_PUBLIC_MEDIA_URL` to the value it prints. It copies every library image and its resized copies (about 15,000 files) into the public `media` bucket, keeping the uploads paths, and rewrites the URLs in Supabase. Files that fail keep loading from WordPress; re-run it to retry. `--only-used` copies just the images the content uses. Videos stay on WordPress, and the JSON fallback keeps its WordPress URLs.
 
 Tables: `pages` (incl. services), `team`, `projects`, `news`, `categories` (project and news), `tags`, the join tables `project_categories`, `project_tags` and `news_categories`, `media` (the WordPress media library), `redirects` and `form_submissions`.
 Page bodies are stored as JSON (`sections`) in the same block model as `lib/content/types.ts`.

@@ -1,7 +1,9 @@
 /** Site-wide settings (taken from the live site's header, footer and contact page). */
 import { WP_ORIGIN } from "./config";
 
-const upload = (p: string) => `${WP_ORIGIN}/wp-content/uploads/${p}`;
+/** WordPress uploads, or their copies in Supabase Storage once scripts/migrate-images.ts has run. */
+const UPLOADS = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") ?? `${WP_ORIGIN}/wp-content/uploads`;
+const upload = (p: string) => `${UPLOADS}/${p}`;
 
 export const SITE = {
   name: "Event Engineering",
