@@ -42,6 +42,10 @@ export const legacyRedirects: Redirect[] = [
     destination: "/engineering-portfolio/",
     permanent: true,
   })),
+  // Yoast sitemaps (may still be submitted in Search Console)
+  ...["sitemap_index", "page-sitemap", "post-sitemap", "project-sitemap", "category-sitemap", "project_category-sitemap", "project_tag-sitemap"].map(
+    (name) => ({ source: `/${name}.xml`, destination: "/sitemap.xml", permanent: true }),
+  ),
   // Older site URLs still linked from content (404 on the live site today)
   { source: "/film-production", destination: "/film-tv/", permanent: true },
   { source: "/rigging-theatre-stages", destination: "/high-risk-works-and-specialist-rigging-design/", permanent: true },

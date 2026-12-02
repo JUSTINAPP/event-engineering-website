@@ -5,9 +5,20 @@ const upload = (p: string) => `${WP_ORIGIN}/wp-content/uploads/${p}`;
 
 export const SITE = {
   name: "Event Engineering",
+  legalName: "Event Engineering Pty Ltd",
+  description:
+    "Structural engineering, rigging design and project management for public art, events, film and TV, and high-risk works.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? WP_ORIGIN,
   logo: { src: upload("2024/05/EVENT-ENGINEERING_EXT_600x262.png"), width: 600, height: 262 },
   address: "241 – 243 Abercrombie St, Darlington, NSW 2008",
+  /** The same address, split up for structured data. */
+  postalAddress: {
+    streetAddress: "241–243 Abercrombie Street",
+    addressLocality: "Darlington",
+    addressRegion: "NSW",
+    postalCode: "2008",
+    addressCountry: "AU",
+  },
   phone: "+61 2 9690 1734",
   email: "info@eventengineering.com.au",
   newsletterText: "Hear about our projects and case studies.",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Karla, Montserrat, Open_Sans, Poppins, Raleway } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { LocalBusinessJsonLd } from "@/components/site/StructuredData";
 import { SITE } from "@/lib/content/site";
 import "./globals.css";
 
@@ -15,8 +16,7 @@ const karla = Karla({ variable: "--font-karla", subsets: ["latin"], weight: ["30
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: SITE.name, template: `%s | ${SITE.name}` },
-  description:
-    "Structural engineering, rigging design and project management for public art, events, film and TV, and high-risk works.",
+  description: SITE.description,
   openGraph: { siteName: SITE.name, locale: "en_AU", type: "website" },
 };
 
@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <LocalBusinessJsonLd />
       </body>
     </html>
   );

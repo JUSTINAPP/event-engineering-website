@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { SERVICE_SLUGS, TEAM_SLUGS } from "./config";
-import { pageLink, summary, type ContentSource } from "./source";
+import { pageLink, sitemapEntry, summary, type ContentSource } from "./source";
 import type { Page, Post, Project, Taxonomies } from "./types";
 
 const DIR = path.join(process.cwd(), "data", "content");
@@ -44,5 +44,13 @@ export const jsonSource: ContentSource = {
   },
   async taxonomies() {
     return load<Taxonomies>("taxonomies");
+  },
+  async sitemap() {
+    const [pages, projects, posts] = await Promise.all([
+      load<Page[]>("pages"),
+      load<Project[]>("projects"),
+      load<Post[]>("posts"),
+    ]);
+    return [...pages, ...projects, ...posts].map(sitemapEntry);
   },
 };

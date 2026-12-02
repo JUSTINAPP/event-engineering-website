@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { EMPTY_TERMS, SERVICE_SLUGS, SKIPPED, SLUG_RENAMES, TEAM_SLUGS } from "../../lib/content/config";
 import type { Block, Page, Post, Project, Section, Seo, Taxonomies, Term } from "../../lib/content/types";
+import { approvedAltText } from "./alt-text";
 import { excerpt, plainText } from "./clean-html";
 import { convertRenderedDivi, wpPathOf, type ConvertContext } from "./divi-html";
 import { convertShortcodeDivi, isShortcodeContent } from "./divi-shortcodes";
@@ -29,9 +30,25 @@ export type WpItem = {
   categories?: number[];
   project_category?: number[];
   project_tag?: number[];
-  yoast_head_json?: { title?: string; description?: string; og_image?: { url: string }[] };
+  yoast_head_json?: Yoast;
 };
-export type WpTerm = { id: number; slug: string; name: string; description: string; count: number; link: string };
+type Yoast = {
+  title?: string;
+  description?: string;
+  og_title?: string;
+  og_description?: string;
+  og_image?: { url: string; width?: number; height?: number }[];
+  robots?: { index?: string };
+};
+export type WpTerm = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  count: number;
+  link: string;
+  yoast_head_json?: Yoast;
+};
 
 const read = <T>(name: string): T => JSON.parse(readFileSync(path.join(SRC, `${name}.json`), "utf8"));
 const decode = (s: string) => plainText(s);
@@ -66,7 +83,7 @@ export function buildContent(): BuiltContent {
     diviStyles: read<Record<string, RawStyles>>("divi-styles"),
   };
 
-  const media = new MediaLibrary(wp.media);
+  const media = new MediaLibrary(wp.media, approvedAltText());
   const skipped: string[] = [];
   const isSkipped = (type: string, slug: string) => {
     const reason = SKIPPED[`${type}:${slug}`];
@@ -126,13 +143,27 @@ export function buildContent(): BuiltContent {
     return kept;
   }
 
-  function seo(item: WpItem): Seo {
-    const y = item.yoast_head_json ?? {};
-    return {
+  /**
+   * SEO fields from Yoast. Yoast marks every news post noindex (so the live
+   * sitemap leaves them out); posts are meant to be indexed now, so their
+   * noindex isn't carried over. Nothing else is noindex in the export.
+   */
+  function seo(y: Yoast | undefined, type: "page" | "post" | "project" | "term"): Seo {
+    y ??= {};
+    const ogTitle = y.og_title ? decode(y.og_title) : undefined;
+    const ogDescription = y.og_description ? decode(y.og_description) : undefined;
+    const image = y.og_image?.[0];
+    const out: Seo = {
       title: y.title ? decode(y.title) : undefined,
       description: y.description ? decode(y.description) : undefined,
-      image: y.og_image?.[0]?.url,
+      ogTitle,
+      ogDescription,
+      image: image?.url,
+      imageWidth: image?.width,
+      imageHeight: image?.height,
+      noindex: type !== "post" && y.robots?.index === "noindex" ? true : undefined,
     };
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as Seo;
   }
 
   function textOf(sections: Section[]): string {
@@ -145,7 +176,7 @@ export function buildContent(): BuiltContent {
     return parts.join(" ").replace(/\s+/g, " ").trim();
   }
 
-  function base(item: WpItem, newPath: string, sections: Section[]) {
+  function base(item: WpItem, newPath: string, sections: Section[], type: "page" | "post" | "project") {
     const title = decode(item.title.rendered);
     // Prefer the hand-written WordPress excerpt; otherwise use the start of the body text.
     const wpExcerpt = plainText(item.excerpt?.rendered ?? "").replace(/\s*(\[(…|&hellip;|\.\.\.)\]|…)\s*$/, "").trim();
@@ -161,7 +192,7 @@ export function buildContent(): BuiltContent {
       date: item.date,
       modified: item.modified,
       featuredImage: media.image({ id: item.featured_media }),
-      seo: seo(item),
+      seo: seo(item.yoast_head_json, type),
       sections,
       excerpt: excerpt(text, wpExcerpt ? 400 : 180),
     };
@@ -170,7 +201,7 @@ export function buildContent(): BuiltContent {
   const pages: Page[] = wp.pages
     .filter((p) => !isSkipped("page", p.slug))
     .map((p) => ({
-      ...base(p, pagePath(p), convert(p, "page")),
+      ...base(p, pagePath(p), convert(p, "page"), "page"),
       kind: (SERVICE_SLUGS as readonly string[]).includes(p.slug)
         ? ("service" as const)
         : (TEAM_SLUGS as readonly string[]).includes(p.slug)
@@ -185,7 +216,7 @@ export function buildContent(): BuiltContent {
       // The shared "More work" grid is replaced by related projects in the template.
       const sections = convert(p, "project").filter((s) => s.role !== "more-work");
       return {
-        ...base(p, `/project/${rename("project", p.slug)}/`, sections),
+        ...base(p, `/project/${rename("project", p.slug)}/`, sections, "project"),
         categories: (p.project_category ?? []).map((id) => projectCatById.get(id)).filter((s): s is string => !!s),
         tags: (p.project_tag ?? [])
           .map((id) => wp.projectTags.find((t) => t.id === id)?.slug)
@@ -198,7 +229,7 @@ export function buildContent(): BuiltContent {
   const posts: Post[] = wp.posts
     .filter((p) => !isSkipped("post", p.slug))
     .map((p) => ({
-      ...base(p, `/${rename("post", p.slug)}/`, convert(p, "post")),
+      ...base(p, `/${rename("post", p.slug)}/`, convert(p, "post"), "post"),
       categories: (p.categories ?? []).map((id) => newsCatById.get(id)).filter((s): s is string => !!s),
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -210,6 +241,7 @@ export function buildContent(): BuiltContent {
     description: decode(t.description),
     count: t.count,
     path: p,
+    seo: seo(t.yoast_head_json, "term"),
   });
   const taxonomies: Taxonomies = {
     projectCategories: wp.projectCategories

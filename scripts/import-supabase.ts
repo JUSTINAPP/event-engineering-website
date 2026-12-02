@@ -19,7 +19,9 @@ import path from "node:path";
 import { SERVICE_SLUGS, TEAM_SLUGS } from "../lib/content/config";
 import type { Page, Post, Project, Term } from "../lib/content/types";
 import { redirects } from "../lib/redirects";
+import { approvedAltText } from "./content/alt-text";
 import { plainText } from "./content/clean-html";
+import { mediaKey } from "./content/media";
 import { buildContent } from "./content/build";
 import { adminClient, upsert } from "./supabase-admin";
 
@@ -43,6 +45,7 @@ type WpMediaFull = {
 };
 
 const content = buildContent();
+const approvedAlt = approvedAltText();
 const wpMedia: WpMediaFull[] = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "../data/wordpress-export/media.json"), "utf8"),
 );
@@ -54,7 +57,7 @@ const media = wpMedia.map((m) => ({
   url: m.source_url,
   file_name: decodeURIComponent(m.source_url.split("/").pop() ?? ""),
   title: plainText(m.title?.rendered ?? ""),
-  alt: (m.alt_text ?? "").trim(),
+  alt: (m.alt_text ?? "").trim() || approvedAlt.get(mediaKey(m.source_url)) || "",
   caption: plainText(m.caption?.rendered ?? ""),
   mime_type: m.mime_type,
   width: m.media_details?.width ?? null,
@@ -68,7 +71,14 @@ const media = wpMedia.map((m) => ({
   uploaded_at: m.date,
 }));
 
-const termRow = (t: Term) => ({ id: t.id, slug: t.slug, name: t.name, description: t.description, path: t.path });
+const termRow = (t: Term) => ({
+  id: t.id,
+  slug: t.slug,
+  name: t.name,
+  description: t.description,
+  path: t.path,
+  seo: t.seo ?? {},
+});
 const categories = [
   ...content.taxonomies.projectCategories.map((t, i) => ({ ...termRow(t), kind: "project", sort_order: i })),
   ...content.taxonomies.newsCategories.map((t, i) => ({ ...termRow(t), kind: "news", sort_order: i })),

@@ -21,7 +21,18 @@ export interface ContentSource {
   postByPath(path: string): Promise<Post | null>;
   postPaths(): Promise<string[]>;
   taxonomies(): Promise<Taxonomies>;
+  /** Every page, project and post, for the sitemap. */
+  sitemap(): Promise<SitemapEntry[]>;
 }
+
+export type SitemapEntry = { path: string; modified: string; image?: string; noindex?: boolean };
+
+export const sitemapEntry = (x: Page | Project | Post): SitemapEntry => ({
+  path: x.path,
+  modified: x.modified,
+  image: x.featuredImage?.src,
+  noindex: x.seo.noindex,
+});
 
 export const pageLink = (p: Page): PageLink => ({
   id: p.id,

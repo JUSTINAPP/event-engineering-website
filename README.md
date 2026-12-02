@@ -26,6 +26,13 @@ and otherwise from JSON built from the WordPress export. Both give the same page
 - `lib/redirects.ts`: redirects from old WordPress URLs, used by `next.config.ts`.
 - `proxy.ts`: sends a real 404 for any path not in `data/content/paths.json`. `npm run content` writes it from the export, or from Supabase's `route_paths` view when Supabase is configured (`scripts/sync-paths.ts`), so new Supabase pages go live on the next build.
 
+## SEO
+
+- Titles, descriptions and sharing images come from the Yoast data in the export (`seo` on each page, project, post and archive; `lib/metadata.ts`). Yoast marked every news post noindex; that isn't carried over, so posts are indexed and in the sitemap.
+- `app/sitemap.ts` (`/sitemap.xml`, every page including news posts) and `app/robots.ts` (`/robots.txt`). The old Yoast sitemap URLs redirect to `/sitemap.xml`.
+- `components/site/StructuredData.tsx`: LocalBusiness JSON-LD on every page, from `lib/content/site.ts`.
+- Alt text: `npx tsx scripts/alt-text-drafts.ts` lists images without alt text and drafts some in `data/alt-text.json` (review list with thumbnails: `docs/alt-text-review.md`). Approved entries (`"approved": true`) are applied by `npm run content`.
+
 Images still load from `www.eventengineering.com.au/wp-content/uploads/`.
 The contact and newsletter forms are UI only; submitting does nothing yet.
 

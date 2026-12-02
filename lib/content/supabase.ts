@@ -4,7 +4,7 @@
  * Maps rows back to the same types as the JSON source.
  */
 import { createClient, type PostgrestError } from "@supabase/supabase-js";
-import type { ContentSource } from "./source";
+import type { ContentSource, SitemapEntry } from "./source";
 import type { Img, Page, PageLink, Post, Project, ProjectSummary, Section, Seo, Summary, Taxonomies, Term } from "./types";
 
 type Join<K extends string> = { position: number } & Record<K, { slug: string } | null>;
@@ -21,7 +21,7 @@ type FullRow = ItemRow & { wp_path: string | null; modified_at: string; seo: Seo
 type PageRow = FullRow & { kind: "page" | "service"; parent_id: number | null };
 type ProjectRow = FullRow & { project_categories: Join<"categories">[]; project_tags: Join<"tags">[] };
 type NewsRow = FullRow & { news_categories: Join<"categories">[] };
-type TermRow = { id: number; slug: string; name: string; description: string; path: string };
+type TermRow = { id: number; slug: string; name: string; description: string; path: string; seo: Seo };
 
 const ITEM = "id, slug, path, title, excerpt, featured_image, published_at";
 const FULL = `${ITEM}, wp_path, modified_at, seo, sections`;
@@ -148,7 +148,7 @@ export function supabaseSource(url: string, key: string): ContentSource {
     },
 
     async taxonomies() {
-      const TERM = "id, slug, name, description, path";
+      const TERM = "id, slug, name, description, path, seo";
       const [cats, tags] = await Promise.all([
         db.from("categories").select(`${TERM}, kind, project_categories(count), news_categories(count)`).order("sort_order").order("name"),
         db.from("tags").select(`${TERM}, project_tags(count)`).order("name"),
@@ -162,6 +162,7 @@ export function supabaseSource(url: string, key: string): ContentSource {
         description: r.description,
         path: r.path,
         count: count(r, rel),
+        seo: r.seo,
       });
       const catRows = check<(Counted & { kind: "project" | "news" })[]>(cats);
       return {
@@ -169,6 +170,16 @@ export function supabaseSource(url: string, key: string): ContentSource {
         newsCategories: catRows.filter((r) => r.kind === "news").map((r) => term(r, "news_categories")),
         projectTags: check<Counted[]>(tags).map((r) => term(r, "project_tags")),
       } satisfies Taxonomies;
+    },
+
+    async sitemap() {
+      const COLS = "path, modified:modified_at, image:featured_image->>src, noindex:seo->noindex";
+      const results = await Promise.all(["pages", "team", "projects", "news"].map((t) => db.from(t).select(COLS)));
+      return results.flatMap((r) =>
+        check<{ path: string; modified: string; image: string | null; noindex: boolean | null }[]>(r).map(
+          (x): SitemapEntry => ({ path: x.path, modified: x.modified, image: x.image ?? undefined, noindex: x.noindex ?? undefined }),
+        ),
+      );
     },
   };
 }

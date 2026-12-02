@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TermPage } from "@/components/TermPage";
 import { getProjectTerm, getTaxonomies } from "@/lib/content";
+import { termMetadata } from "@/lib/metadata";
 
 /**
  * Every valid path is listed in generateStaticParams and prerendered, so params
@@ -15,7 +16,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/project_category/[slug]">): Promise<Metadata> {
   const term = await getProjectTerm("category", (await params).slug);
-  return term ? { title: `${term.name} projects`, alternates: { canonical: term.path } } : {};
+  return term ? termMetadata(term) : {};
 }
 
 export default async function ProjectCategoryPage({ params }: PageProps<"/project_category/[slug]">) {

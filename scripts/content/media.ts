@@ -28,7 +28,14 @@ export class MediaLibrary {
   private byId = new Map<number, WpMedia>();
   unmatched = new Set<string>();
 
-  constructor(items: WpMedia[]) {
+  /**
+   * @param altText approved alt text for images that have none in WordPress,
+   *   keyed by mediaKey(url) (from data/alt-text.json)
+   */
+  constructor(
+    items: WpMedia[],
+    private altText = new Map<string, string>(),
+  ) {
     for (const m of items) {
       this.byId.set(m.id, m);
       const urls = [m.source_url, ...Object.values(m.media_details?.sizes ?? {}).map((s) => s.source_url ?? "")];
@@ -47,7 +54,7 @@ export class MediaLibrary {
       if (!input.url) return undefined;
       const src = input.url.replace(/×/g, "x");
       if (src.includes("/wp-content/uploads/")) this.unmatched.add(mediaKey(src));
-      return { src: absolute(src), alt: input.alt?.trim() ?? "" };
+      return { src: absolute(src), alt: input.alt?.trim() || this.altText.get(mediaKey(src)) || "" };
     }
     if (!m.mime_type.startsWith("image/")) return undefined;
     const d = m.media_details ?? {};
@@ -60,7 +67,7 @@ export class MediaLibrary {
     if (d.width) set.set(d.width, m.source_url);
     return {
       src: m.source_url,
-      alt: (input.alt?.trim() || m.alt_text?.trim() || "").replace(/\s+/g, " "),
+      alt: (input.alt?.trim() || m.alt_text?.trim() || this.altText.get(mediaKey(m.source_url)) || "").replace(/\s+/g, " "),
       width: d.width,
       height: d.height,
       srcSet: set.size > 1 ? [...set].map(([w, u]) => `${u} ${w}w`).join(", ") : undefined,

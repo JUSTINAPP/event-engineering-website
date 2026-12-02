@@ -12,11 +12,12 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { supabasePublicConfig } from "../supabase/config";
 import { jsonSource } from "./json";
-import type { ContentSource } from "./source";
+import type { ContentSource, SitemapEntry } from "./source";
 import { supabaseSource } from "./supabase";
 import type { Page, PageLink, Post, Project, ProjectSummary, Summary, Taxonomies, Term } from "./types";
 
 export type * from "./types";
+export type { SitemapEntry } from "./source";
 
 const supabase = supabasePublicConfig();
 const source: ContentSource = supabase ? supabaseSource(supabase.url, supabase.key) : jsonSource;
@@ -138,6 +139,20 @@ export async function getTaxonomies(): Promise<Taxonomies> {
   "use cache";
   cached("taxonomies");
   return source.taxonomies();
+}
+
+/** Every indexable page, project and post, plus the project archives, for sitemap.xml. */
+export async function getSitemapEntries(): Promise<SitemapEntry[]> {
+  "use cache";
+  cached("pages");
+  cacheTag("projects");
+  cacheTag("posts");
+  cacheTag("taxonomies");
+  const [items, t] = await Promise.all([source.sitemap(), source.taxonomies()]);
+  const terms = [...t.projectCategories, ...t.projectTags].map(
+    (x): SitemapEntry => ({ path: x.path, modified: "", noindex: x.seo?.noindex }),
+  );
+  return [...items, ...terms].filter((x) => !x.noindex);
 }
 
 export async function getProjectTerm(kind: "category" | "tag", slug: string): Promise<Term | null> {

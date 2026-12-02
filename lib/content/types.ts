@@ -153,7 +153,21 @@ export type Section = {
   rows: Row[];
 };
 
-export type Seo = { title?: string; description?: string; image?: string };
+/** SEO fields (from Yoast on the WordPress site). Missing values fall back to the title, excerpt and featured image. */
+export type Seo = {
+  /** Full <title>, already including the site name */
+  title?: string;
+  description?: string;
+  /** Social sharing title and description, when they differ from the above */
+  ogTitle?: string;
+  ogDescription?: string;
+  /** Social sharing image URL and size */
+  image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Keep out of search results and the sitemap */
+  noindex?: boolean;
+};
 
 type Base = {
   id: number;
@@ -176,7 +190,7 @@ export type Page = Base & { kind: "page" | "service" | "team"; parentId?: number
 export type Project = Base & { categories: string[]; tags: string[] };
 export type Post = Base & { categories: string[] };
 
-export type Term = { id: number; slug: string; name: string; description: string; count: number; path: string };
+export type Term = { id: number; slug: string; name: string; description: string; count: number; path: string; seo?: Seo };
 
 export type Taxonomies = {
   projectCategories: Term[];
