@@ -42,3 +42,6 @@ supabase/.branches/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated from data/wordpress-export by `npm run content`
+/data/content/

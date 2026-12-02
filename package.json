@@ -1,0 +1,33 @@
+{
+  "name": "event-engineering-website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "content": "tsx scripts/build-content.ts",
+    "predev": "npm run content",
+    "prebuild": "npm run content",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "entities": "^9.0.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
