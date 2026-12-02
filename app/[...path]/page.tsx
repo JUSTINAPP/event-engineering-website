@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Sections } from "@/components/Blocks";
-import { WpImage } from "@/components/WpImage";
 import { getPageByPath, getPagePaths, getPostByPath, getPostPaths } from "@/lib/content";
-import { formatDate } from "@/lib/format";
 import { metadataFor } from "@/lib/metadata";
 
 /**
@@ -41,38 +38,11 @@ export async function generateMetadata({ params }: PageProps<"/[...path]">): Pro
 export default async function ContentPage({ params }: PageProps<"/[...path]">) {
   const r = await resolve(params);
   if (!r) notFound();
-
-  if (r.kind === "post") {
-    const post = r.item;
-    return (
-      <article className="post">
-        <header className="container post__header">
-          <Link href="/news/" className="back">
-            ← News
-          </Link>
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-        </header>
-        {post.featuredImage && (
-          <div className="container post__image">
-            <WpImage image={post.featuredImage} sizes="(min-width: 1200px) 1200px, 100vw" priority />
-          </div>
-        )}
-        <Sections sections={post.sections} />
-      </article>
-    );
-  }
-
-  const page = r.item;
+  // Posts carry their own title and images in their Divi content, as on the live site.
+  const kind = r.kind === "post" ? "post" : r.item.kind;
   return (
-    <article className={`page page--${page.kind}`}>
-      {page.kind === "team" && (
-        <div className="container">
-          <Link href="/about/" className="back">
-            ← Our team
-          </Link>
-        </div>
-      )}
-      <Sections sections={page.sections} heroImage={page.featuredImage} />
+    <article className={`page page--${kind}`}>
+      <Sections sections={r.item.sections} currentPath={r.item.path} />
     </article>
   );
 }

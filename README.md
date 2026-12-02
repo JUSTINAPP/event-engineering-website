@@ -16,8 +16,10 @@ npm run lint
 
 Content currently comes from the WordPress export, not Supabase.
 
-- `data/wordpress-export/`: raw WordPress REST API JSON (see `docs/content-inventory.md`).
-- `scripts/build-content.ts`: converts it, including the Divi page-builder markup, into clean blocks in `data/content/` (generated, gitignored).
+- `data/wordpress-export/`: raw WordPress REST API JSON (see `docs/content-inventory.md`), plus `divi-styles.json`.
+- `scripts/fetch-divi-styles.ts`: one-off export step. Reads the Divi design settings the REST API doesn't return (section/row/slide backgrounds, text styles, card hover effects, spacing) from the live site's per-page CSS into `divi-styles.json`. Re-run it if the live pages' design changes; it fetches CSS text only.
+- `scripts/build-content.ts`: converts it, including the Divi page-builder markup and design settings, into clean blocks in `data/content/` (generated, gitignored).
+- `app/globals.css`: the theme, matched to the live Divi site's computed styles.
 - `lib/content/`: the only place the app reads content from. Swap its loaders for Supabase queries later and keep the function signatures and the types in `lib/content/types.ts`.
 - `lib/content/config.ts`: service and team page lists, skipped items and slug fixes.
 - `lib/redirects.ts`: redirects from old WordPress URLs, used by `next.config.ts`.

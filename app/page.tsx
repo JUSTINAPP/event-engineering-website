@@ -12,5 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const page = await getPageByPath("/");
   if (!page) notFound();
-  return <Sections sections={page.sections} heroImage={page.featuredImage} />;
+  return (
+    <div className="page page--home">
+      <Sections sections={page.sections} currentPath="/" />
+    </div>
+  );
 }

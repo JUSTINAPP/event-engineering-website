@@ -3,11 +3,14 @@
  * render them, with WordPress "texturized" quotes) into Sections.
  */
 import { decodeHTML } from "entities";
-import type { Block, Img, Row, Section } from "../../lib/content/types";
+import type { Align, Block, Img, Row, Section } from "../../lib/content/types";
 import { cleanHtml, rewriteHref, toEmbed } from "./clean-html";
 import { columnWidth, type ConvertContext } from "./divi-html";
+import { background, cardStyle, htmlStyle, numbering, padding, rowMaxWidth, type Numbering } from "./divi-styles";
 
-type Node = { tag: string; attrs: Record<string, string>; children: Node[]; content: string };
+/** `n`: the module's number among modules of the same tag, in document order (as Divi numbers them). */
+type Node = { tag: string; attrs: Record<string, string>; children: Node[]; content: string; n: number };
+type Ctx = ConvertContext & { styles: Numbering };
 
 const QUOTES = /&#8220;|&#8221;|&#8243;|&#8242;|&quot;|[“”″]/g;
 
@@ -18,8 +21,9 @@ export function isShortcodeContent(html: string) {
 function parse(raw: string): Node {
   // Normalise texturized quotes inside shortcode brackets only (prose keeps its curly quotes).
   const src = raw.replace(/\[[^[\]]*\]/g, (sc) => sc.replace(QUOTES, '"'));
-  const root: Node = { tag: "root", attrs: {}, children: [], content: "" };
+  const root: Node = { tag: "root", attrs: {}, children: [], content: "", n: 0 };
   const stack: Node[] = [root];
+  const counters: Record<string, number> = {};
   const re = /\[(\/)?(et_pb_\w+)((?:\s+[\w-]+="[^"]*")*)\s*(\/)?\]/g;
   let last = 0;
   for (let m: RegExpExecArray | null; (m = re.exec(src)); ) {
@@ -33,7 +37,7 @@ function parse(raw: string): Node {
     }
     const attrs: Record<string, string> = {};
     for (const a of attrStr.matchAll(/([\w-]+)="([^"]*)"/g)) attrs[a[1]] = decodeAttr(a[2]);
-    const node: Node = { tag, attrs, children: [], content: "" };
+    const node: Node = { tag, attrs, children: [], content: "", n: (counters[tag] = (counters[tag] ?? -1) + 1) };
     stack[stack.length - 1].children.push(node);
     if (!selfClose) stack.push(node);
   }
@@ -45,19 +49,35 @@ function decodeAttr(v: string) {
   return decodeHTML(v.replace(/%91/g, "[").replace(/%93/g, "]").replace(/%22/g, '"'));
 }
 
-export function convertShortcodeDivi(raw: string, ctx: ConvertContext, categorySlugById: Map<number, string>): Section[] {
+export function convertShortcodeDivi(raw: string, baseCtx: ConvertContext, categorySlugById: Map<number, string>): Section[] {
   const root = parse(raw);
+  const ctx: Ctx = { ...baseCtx, styles: numbering(baseCtx.rawStyles) };
   const sections: Section[] = [];
   for (const sec of root.children.filter((n) => n.tag === "et_pb_section")) {
     const section: Section = { rows: [] };
     if (sec.attrs.fullwidth === "on") section.fullwidth = true;
     if (sec.attrs.global_module === "206109") section.role = "more-work";
-    if (sec.attrs.background_image) section.background = ctx.media.image({ url: sec.attrs.background_image });
+    const pos = sec.attrs.background_position?.replace("_", " ").split(" ").reverse().join(" ");
+    section.background = background(ctx.styles("section", sec.n)?.self, ctx.media, sec.attrs.background_image || undefined, pos);
+    section.padding = padding(ctx.styles("section", sec.n)?.self);
     const rows = sec.children.filter((n) => n.tag === "et_pb_row" || n.tag === "et_pb_row_inner");
     const convert = (n: Node) => convertModule(n, ctx, categorySlugById);
     if (rows.length) {
       for (const r of rows) {
         const row: Row = { columns: [] };
+        if (/et_pb_row_fullwidth/.test(r.attrs.module_class ?? "")) row.width = "wide";
+        if (/dm-3-col-mob/.test(r.attrs.module_class ?? "")) row.mobileColumns = true;
+        const gutter = r.attrs.use_custom_gutter === "on" ? Number(r.attrs.gutter_width) : 3;
+        if (gutter === 1 || gutter === 2 || gutter === 4) row.gutter = gutter;
+        const rw = r.tag === "et_pb_row" ? (ctx.styles("row", r.n)?.self?.width ?? r.attrs.width) : r.attrs.width;
+        if (rw === "100%") row.width = "full";
+        else if (rw && /^\d+(\.\d+)?%$/.test(rw) && rw !== "80%" && row.width !== "wide") row.widthPct = parseFloat(rw) / 100;
+        const rmax = rowMaxWidth((r.tag === "et_pb_row" ? ctx.styles("row", r.n)?.self?.["max-width"] : undefined) ?? r.attrs.max_width);
+        if (rmax !== undefined && row.width !== "full") row.maxWidth = rmax;
+        const rpad = r.tag === "et_pb_row" ? padding(ctx.styles("row", r.n)?.self) : undefined;
+        if (rpad) row.padding = rpad;
+        const rbg = r.tag === "et_pb_row" ? background(ctx.styles("row", r.n)?.self, ctx.media) : undefined;
+        if (rbg) row.background = rbg;
         for (const c of r.children.filter((n) => n.tag.startsWith("et_pb_column"))) {
           const mods = c.children.flatMap((n) => (n.tag === "et_pb_row_inner" ? n.children.flatMap((cc) => cc.children) : [n]));
           row.columns.push({ width: columnWidth(c.attrs.type ?? "4_4"), blocks: mods.flatMap(convert) });
@@ -76,24 +96,31 @@ export function convertShortcodeDivi(raw: string, ctx: ConvertContext, categoryS
   return sections;
 }
 
-function html(n: Node, ctx: ConvertContext) {
+function html(n: Node, ctx: Ctx) {
   return cleanHtml(n.content, ctx) || undefined;
 }
 
-function image(url: string | undefined, alt: string | undefined, ctx: ConvertContext): Img | undefined {
+function image(url: string | undefined, alt: string | undefined, ctx: Ctx): Img | undefined {
   return url ? ctx.media.image({ url, alt }) : undefined;
 }
 
-function link(label: string | undefined, href: string | undefined, ctx: ConvertContext) {
+function link(label: string | undefined, href: string | undefined, ctx: Ctx) {
   return label?.trim() && href ? { label: label.trim(), href: rewriteHref(href, ctx) } : undefined;
 }
 
-function convertModule(n: Node, ctx: ConvertContext, categorySlugById: Map<number, string>): Block[] {
+function convertModule(n: Node, ctx: Ctx, categorySlugById: Map<number, string>): Block[] {
+  const blocks = convertModuleInner(n, ctx, categorySlugById);
+  const align = (["center", "right"] as Align[]).find((x) => x === (n.attrs.text_orientation || n.attrs.button_alignment));
+  return align ? blocks.map((b) => ({ ...b, align: b.align ?? align })) : blocks;
+}
+
+function convertModuleInner(n: Node, ctx: Ctx, categorySlugById: Map<number, string>): Block[] {
   const a = n.attrs;
   switch (n.tag.replace(/^et_pb_/, "")) {
     case "text": {
       const h = html(n, ctx);
-      return h ? [{ type: "html", html: h }] : [];
+      const dark = a.background_layout === "dark" || undefined;
+      return h ? [{ type: "html", html: h, dark, ...htmlStyle(ctx.styles("text", n.n)) }] : [];
     }
     case "heading":
       return a.title ? [{ type: "heading", level: 2, text: a.title }] : [];
@@ -101,7 +128,13 @@ function convertModule(n: Node, ctx: ConvertContext, categorySlugById: Map<numbe
       const buttons = [link(a.button_one_text, a.button_one_url, ctx), link(a.button_two_text, a.button_two_url, ctx)].filter(
         (l): l is NonNullable<typeof l> => !!l,
       );
-      return a.title ? [{ type: "heading", level: 1, text: a.title, subtitle: a.subhead || undefined, html: html(n, ctx), buttons }] : [];
+      const height = Number(a.height?.match(/^(\d+)px$/)?.[1]) || undefined;
+      const [pt, , pb] = (a.custom_padding ?? "").split("|").map((v) => (/^\d+px$/.test(v) ? parseInt(v) : undefined));
+      const pad = pt !== undefined || pb !== undefined ? { top: pt, bottom: pb } : undefined;
+      const color = /^#[0-9a-f]{3,8}$/i.test(a.background_color ?? "") ? a.background_color.toLowerCase() : undefined;
+      return a.title
+        ? [{ type: "heading", level: 1, text: a.title, subtitle: a.subhead || undefined, html: html(n, ctx), buttons, height, color, padding: pad }]
+        : [];
     }
     case "image":
     case "fullwidth_image": {
@@ -113,7 +146,7 @@ function convertModule(n: Node, ctx: ConvertContext, categorySlugById: Map<numbe
         .split(",")
         .map((id) => ctx.media.image({ id: Number(id.trim()) }))
         .filter((x): x is Img => !!x);
-      return images.length ? [{ type: "gallery", images }] : [];
+      return images.length ? [{ type: "gallery", images, layout: a.fullwidth === "on" ? "slider" : "grid" }] : [];
     }
     case "video": {
       const e = a.src ? toEmbed(a.src) : null;
@@ -134,6 +167,7 @@ function convertModule(n: Node, ctx: ConvertContext, categorySlugById: Map<numbe
         html: html(n, ctx),
         image: image(a.image, a.alt, ctx),
         href: a.url || a.link_option_url ? rewriteHref(a.url || a.link_option_url, ctx) : undefined,
+        ...cardStyle(ctx.styles("blurb", n.n)),
       }];
     case "button": {
       const l = link(a.button_text, a.button_url, ctx);
@@ -156,8 +190,9 @@ function convertModule(n: Node, ctx: ConvertContext, categorySlugById: Map<numbe
         slides: n.children.map((s) => ({
           title: s.attrs.heading || undefined,
           html: html(s, ctx),
-          image: image(s.attrs.image || s.attrs.background_image, s.attrs.image_alt, ctx),
+          image: image(s.attrs.image, s.attrs.image_alt, ctx),
           button: link(s.attrs.button_text, s.attrs.button_link, ctx),
+          background: background(ctx.styles("slide", s.n)?.self, ctx.media, s.attrs.background_image || undefined),
         })),
       }];
     case "portfolio":
@@ -167,10 +202,19 @@ function convertModule(n: Node, ctx: ConvertContext, categorySlugById: Map<numbe
         .split(",")
         .map((id) => categorySlugById.get(Number(id)))
         .filter((s): s is string => !!s);
-      return [{ type: "projects", title: a.title || undefined, categories: categories.length ? categories : undefined }];
+      const fullwidth = n.tag === "et_pb_fullwidth_portfolio";
+      const border = fullwidth ? ctx.styles("fullwidth_portfolio", n.n)?.image?.["border-width"] : undefined;
+      return [{
+        type: "projects",
+        title: a.title || undefined,
+        categories: categories.length ? categories : undefined,
+        // Divi's fullwidth portfolio is a carousel unless "fullwidth" (carousel) is switched off.
+        layout: fullwidth && a.fullwidth !== "off" ? "carousel" : "grid",
+        gap: border ? parseFloat(border) : undefined,
+      }];
     }
     case "blog":
-      return [{ type: "posts" }];
+      return [{ type: "posts", layout: "grid" }];
     case "divider":
       return [{ type: "divider" }];
     case "contact_form":

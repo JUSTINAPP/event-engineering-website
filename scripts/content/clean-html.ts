@@ -33,14 +33,22 @@ export function cleanHtml(dirty: string, ctx: LinkContext): string {
     allowedTags: [
       "p", "br", "strong", "em", "u", "a", "ul", "ol", "li",
       "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "hr", "sup", "sub",
-      "table", "thead", "tbody", "tr", "th", "td", "img", "figure", "figcaption", "iframe",
+      "table", "thead", "tbody", "tr", "th", "td", "img", "figure", "figcaption", "iframe", "span",
     ],
     allowedAttributes: {
+      // Authors centre and colour text inline in Divi; keep only those two properties.
+      ...Object.fromEntries(["p", "h1", "h2", "h3", "h4", "h5", "h6", "span", "li"].map((t) => [t, ["style"]])),
       a: ["href", "target", "rel"],
       img: ["src", "alt", "width", "height", "srcset", "sizes", "loading", "decoding"],
       iframe: ["src", "title", "allow", "allowfullscreen", "loading"],
       th: ["colspan", "rowspan"],
       td: ["colspan", "rowspan"],
+    },
+    allowedStyles: {
+      "*": {
+        "text-align": [/^(left|right|center|justify)$/],
+        color: [/^#[0-9a-f]{3,8}$/i, /^rgba?\([\d\s.,%]+\)$/i],
+      },
     },
     allowedIframeHostnames: OK_IFRAME_HOSTS,
     allowedSchemes: ["http", "https", "mailto", "tel"],
@@ -77,14 +85,18 @@ export function cleanHtml(dirty: string, ctx: LinkContext): string {
     },
     exclusiveFilter: (frame) =>
       (frame.tag === "img" && !frame.attribs.src) ||
-      (["p", "strong", "em", "h2", "h3", "h4", "h5", "h6"].includes(frame.tag) &&
+      (["p", "strong", "em", "span", "h2", "h3", "h4", "h5", "h6"].includes(frame.tag) &&
         !frame.text.replace(/[\s ]/g, "") &&
-        !frame.mediaChildren?.length),
+        !frame.mediaChildren?.length &&
+        // Keep <p>&nbsp;</p>: authors use it as vertical spacing, as the live site shows.
+        !(frame.tag === "p" && frame.text.includes(" "))),
   });
   return wrapLooseText(out)
     .replace(/(<br\s*\/?>\s*){2,}/g, "<br />")
-    .replace(/<p>(\s|&nbsp;|<br \/>)*<\/p>/g, "")
-    .replace(/\s+/g, " ")
+    // Drop empty paragraphs, but keep <p>&nbsp;</p> spacers (the live site shows them as gaps)
+    .replace(/<p>([ \t\r\n]|<br \/>)*<\/p>/g, "")
+    // Collapse whitespace but keep non-breaking spaces (they hold the spacer paragraphs open)
+    .replace(/[ \t\r\n]+/g, " ")
     .trim();
 }
 

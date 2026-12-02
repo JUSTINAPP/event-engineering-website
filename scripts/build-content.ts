@@ -11,6 +11,7 @@ import type { Block, Page, Post, Project, Section, Seo, Taxonomies, Term } from 
 import { excerpt, plainText } from "./content/clean-html";
 import { convertRenderedDivi, wpPathOf, type ConvertContext } from "./content/divi-html";
 import { convertShortcodeDivi, isShortcodeContent } from "./content/divi-shortcodes";
+import type { RawStyles } from "./content/divi-styles";
 import { MediaLibrary, type WpMedia } from "./content/media";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -27,6 +28,7 @@ type WpItem = {
   featured_media?: number;
   title: { rendered: string };
   content: { rendered: string };
+  excerpt?: { rendered: string };
   categories?: number[];
   project_category?: number[];
   project_tag?: number[];
@@ -45,6 +47,8 @@ const wp = {
   projectCategories: read<WpTerm[]>("project_categories"),
   projectTags: read<WpTerm[]>("project_tags"),
   categories: read<WpTerm[]>("categories"),
+  /** Divi design settings read from the live site's CSS (scripts/fetch-divi-styles.ts). */
+  diviStyles: read<Record<string, RawStyles>>("divi-styles"),
 };
 
 const media = new MediaLibrary(wp.media);
@@ -98,9 +102,10 @@ function isOldFooter(s: Section): boolean {
 }
 
 const removedFooters: string[] = [];
-function convert(item: WpItem): Section[] {
+function convert(item: WpItem, type: "page" | "post" | "project"): Section[] {
   const html = item.content.rendered;
-  const sections = isShortcodeContent(html) ? convertShortcodeDivi(html, ctx, projectCatById) : convertRenderedDivi(html, ctx);
+  const itemCtx = { ...ctx, rawStyles: wp.diviStyles[`${type}:${item.slug}`] };
+  const sections = isShortcodeContent(html) ? convertShortcodeDivi(html, itemCtx, projectCatById) : convertRenderedDivi(html, itemCtx);
   const kept = sections.filter((s) => !isOldFooter(s));
   if (kept.length !== sections.length) removedFooters.push(item.slug);
   return kept;
@@ -127,9 +132,11 @@ function textOf(sections: Section[]): string {
 
 function base(item: WpItem, newPath: string, sections: Section[]) {
   const title = decode(item.title.rendered);
-  let text = textOf(sections);
+  // Prefer the hand-written WordPress excerpt; otherwise use the start of the body text.
+  const wpExcerpt = plainText(item.excerpt?.rendered ?? "").replace(/\s*(\[(…|&hellip;|\.\.\.)\]|…)\s*$/, "").trim();
+  let text = wpExcerpt || textOf(sections);
   // Divi content often repeats the title as its first line
-  if (text.toLowerCase().startsWith(title.toLowerCase())) text = text.slice(title.length).trim();
+  if (!wpExcerpt && text.toLowerCase().startsWith(title.toLowerCase())) text = text.slice(title.length).trim();
   return {
     id: item.id,
     slug: newPath.split("/").filter(Boolean).pop() ?? "",
@@ -141,14 +148,14 @@ function base(item: WpItem, newPath: string, sections: Section[]) {
     featuredImage: media.image({ id: item.featured_media }),
     seo: seo(item),
     sections,
-    excerpt: excerpt(text),
+    excerpt: excerpt(text, wpExcerpt ? 400 : 180),
   };
 }
 
 const pages: Page[] = wp.pages
   .filter((p) => !isSkipped("page", p.slug))
   .map((p) => ({
-    ...base(p, pagePath(p), convert(p)),
+    ...base(p, pagePath(p), convert(p, "page")),
     kind: (SERVICE_SLUGS as readonly string[]).includes(p.slug)
       ? ("service" as const)
       : (TEAM_SLUGS as readonly string[]).includes(p.slug)
@@ -161,7 +168,7 @@ const projects: Project[] = wp.projects
   .filter((p) => !isSkipped("project", p.slug))
   .map((p) => {
     // The shared "More work" grid is replaced by related projects in the template.
-    const sections = convert(p).filter((s) => s.role !== "more-work");
+    const sections = convert(p, "project").filter((s) => s.role !== "more-work");
     return {
       ...base(p, `/project/${rename("project", p.slug)}/`, sections),
       categories: (p.project_category ?? []).map((id) => projectCatById.get(id)).filter((s): s is string => !!s),
@@ -176,7 +183,7 @@ const newsCatById = new Map(wp.categories.map((c) => [c.id, c.slug]));
 const posts: Post[] = wp.posts
   .filter((p) => !isSkipped("post", p.slug))
   .map((p) => ({
-    ...base(p, `/${rename("post", p.slug)}/`, convert(p)),
+    ...base(p, `/${rename("post", p.slug)}/`, convert(p, "post")),
     categories: (p.categories ?? []).map((id) => newsCatById.get(id)).filter((s): s is string => !!s),
   }))
   .sort((a, b) => b.date.localeCompare(a.date));

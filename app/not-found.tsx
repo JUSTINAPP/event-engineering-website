@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <section className="section">
-      <div className="container prose">
+      <div className="row prose" style={{ textAlign: "center" }}>
         <h1>Page not found</h1>
         <p>The page you were looking for doesn’t exist or has moved.</p>
         <p>

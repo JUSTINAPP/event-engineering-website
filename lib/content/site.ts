@@ -1,25 +1,45 @@
 /** Site-wide settings (taken from the live site's header, footer and contact page). */
 import { WP_ORIGIN } from "./config";
 
+const upload = (p: string) => `${WP_ORIGIN}/wp-content/uploads/${p}`;
+
 export const SITE = {
   name: "Event Engineering",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? WP_ORIGIN,
-  logo: {
-    src: `${WP_ORIGIN}/wp-content/uploads/2024/05/EVENT-ENGINEERING_EXT_600x262.png`,
-    width: 600,
-    height: 262,
-  },
+  logo: { src: upload("2024/05/EVENT-ENGINEERING_EXT_600x262.png"), width: 600, height: 262 },
   address: "241 – 243 Abercrombie St, Darlington, NSW 2008",
   phone: "+61 2 9690 1734",
   email: "info@eventengineering.com.au",
   newsletterText: "Hear about our projects and case studies.",
-  /** Main navigation, in the live site's order. `services` expands to the six service pages. */
+  /** Main navigation, in the live site's order (the live menu has no dropdowns). */
   nav: [
     { label: "About", href: "/about/" },
-    { label: "Engineering Services", href: "/engineering-services/", children: "services" as const },
+    { label: "Engineering Services", href: "/engineering-services/" },
     { label: "Portfolio", href: "/engineering-portfolio/" },
     { label: "Partners & Clients", href: "/clients-people-we-work-with/" },
     { label: "News", href: "/news/" },
     { label: "Contact", href: "/contact-us/" },
   ],
+  footer: {
+    accreditations: [
+      { src: upload("2024/05/Professional_engineers_1000x370.png"), width: 1000, height: 370, alt: "Board of Professional Engineers of Queensland" },
+      { src: upload("2024/05/VBA_Logo-1.png"), width: 382, height: 100, alt: "Victorian Building Authority" },
+      { src: upload("2024/05/Asset2-640w.png"), width: 1334, height: 632, alt: "Engineers Australia" },
+    ],
+    about:
+      "Event Engineering offers over 25 years of expertise in delivering unique solutions through a team-based approach, from concept development to complete project management and engineering design.",
+    links: [
+      { label: "Services", href: "/engineering-services/" },
+      { label: "Engineering Portfolio", href: "/engineering-portfolio/" },
+      { label: "People We Work With", href: "/clients-people-we-work-with/" },
+      { label: "Charity Work", href: "/engineering-services/charity-work/" },
+      { label: "World Records & Patents", href: "/world-records-patents/" },
+      { label: "Careers", href: "/careers/" },
+    ],
+    contactAddress: "241 – 243 Abercrombie Street, Darlington NSW 2008",
+    social: [
+      { label: "Instagram", href: "https://www.instagram.com/eventengineeringaustralia" },
+      { label: "Facebook", href: "https://www.facebook.com/eventengineeringsydney/" },
+    ],
+  },
 };
