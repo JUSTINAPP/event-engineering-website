@@ -1,0 +1,1923 @@
+[
+  {
+    "id": 33,
+    "count": 57,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/event-home-page/",
+    "name": "Event Home Page",
+    "slug": "event-home-page",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Event Home Page Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/event-home-page/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Event Home Page Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/event-home-page/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/\",\"name\":\"Event Home Page Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Event Home Page\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Event Home Page Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/event-home-page/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Event Home Page Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/event-home-page/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/event-home-page/",
+            "url": "https://www.eventengineering.com.au/project_category/event-home-page/",
+            "name": "Event Home Page Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/event-home-page/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/event-home-page/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Event Home Page"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/33",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=33"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 34,
+    "count": 6,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/extreme-events/",
+    "name": "Extreme Events",
+    "slug": "extreme-events",
+    "taxonomy": "project_category",
+    "parent": 33,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Extreme Events Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/extreme-events/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Extreme Events Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/extreme-events/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/extreme-events\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/extreme-events\\/\",\"name\":\"Extreme Events Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/extreme-events\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/extreme-events\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Event Home Page\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Extreme Events\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Extreme Events Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/extreme-events/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Extreme Events Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/extreme-events/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/extreme-events/",
+            "url": "https://www.eventengineering.com.au/project_category/extreme-events/",
+            "name": "Extreme Events Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/extreme-events/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/extreme-events/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Event Home Page",
+                "item": "https://www.eventengineering.com.au/project_category/event-home-page/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Extreme Events"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/34",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "up": [
+        {
+          "embeddable": true,
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/33"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=34"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 35,
+    "count": 34,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/art-architecture/",
+    "name": "Art &amp; Architecture",
+    "slug": "art-architecture",
+    "taxonomy": "project_category",
+    "parent": 33,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Art &amp; Architecture Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/art-architecture/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Art &amp; Architecture Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/art-architecture/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/art-architecture\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/art-architecture\\/\",\"name\":\"Art &amp; Architecture Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/art-architecture\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/art-architecture\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Event Home Page\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Art &amp; Architecture\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Art &amp; Architecture Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/art-architecture/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Art &amp; Architecture Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/art-architecture/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/art-architecture/",
+            "url": "https://www.eventengineering.com.au/project_category/art-architecture/",
+            "name": "Art &amp; Architecture Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/art-architecture/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/art-architecture/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Event Home Page",
+                "item": "https://www.eventengineering.com.au/project_category/event-home-page/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Art &amp; Architecture"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/35",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "up": [
+        {
+          "embeddable": true,
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/33"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=35"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 36,
+    "count": 31,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/events/",
+    "name": "Events",
+    "slug": "events",
+    "taxonomy": "project_category",
+    "parent": 33,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Events Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/events/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Events Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/events/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/events\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/events\\/\",\"name\":\"Events Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/events\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/events\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Event Home Page\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/event-home-page\\/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Events\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Events Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/events/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Events Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/events/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/events/",
+            "url": "https://www.eventengineering.com.au/project_category/events/",
+            "name": "Events Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/events/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/events/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Event Home Page",
+                "item": "https://www.eventengineering.com.au/project_category/event-home-page/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Events"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/36",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "up": [
+        {
+          "embeddable": true,
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/33"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=36"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 37,
+    "count": 5,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/cave-urban/",
+    "name": "Cave Urban",
+    "slug": "cave-urban",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Cave Urban Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/cave-urban/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Cave Urban Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/cave-urban/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/cave-urban\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/cave-urban\\/\",\"name\":\"Cave Urban Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/cave-urban\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/cave-urban\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Cave Urban\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Cave Urban Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/cave-urban/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Cave Urban Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/cave-urban/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/cave-urban/",
+            "url": "https://www.eventengineering.com.au/project_category/cave-urban/",
+            "name": "Cave Urban Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/cave-urban/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/cave-urban/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Cave Urban"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/37",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=37"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 41,
+    "count": 4,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/film/",
+    "name": "Film",
+    "slug": "film",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Film Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/film/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Film Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/film/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/film\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/film\\/\",\"name\":\"Film Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/film\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/film\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Film\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Film Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/film/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Film Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/film/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/film/",
+            "url": "https://www.eventengineering.com.au/project_category/film/",
+            "name": "Film Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/film/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/film/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Film"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/41",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=41"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 42,
+    "count": 10,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/tv/",
+    "name": "TV",
+    "slug": "tv",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>TV Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/tv/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"TV Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/tv/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/tv\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/tv\\/\",\"name\":\"TV Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/tv\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/tv\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"TV\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "TV Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/tv/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "TV Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/tv/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/tv/",
+            "url": "https://www.eventengineering.com.au/project_category/tv/",
+            "name": "TV Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/tv/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/tv/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "TV"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/42",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=42"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 49,
+    "count": 2,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/caroline-rothwell/",
+    "name": "Caroline Rothwell",
+    "slug": "caroline-rothwell",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Caroline Rothwell Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/caroline-rothwell/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Caroline Rothwell Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/caroline-rothwell/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/caroline-rothwell\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/caroline-rothwell\\/\",\"name\":\"Caroline Rothwell Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/caroline-rothwell\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/caroline-rothwell\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Caroline Rothwell\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Caroline Rothwell Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/caroline-rothwell/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Caroline Rothwell Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/caroline-rothwell/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/caroline-rothwell/",
+            "url": "https://www.eventengineering.com.au/project_category/caroline-rothwell/",
+            "name": "Caroline Rothwell Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/caroline-rothwell/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/caroline-rothwell/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Caroline Rothwell"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/49",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=49"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 50,
+    "count": 6,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/stages/",
+    "name": "Stages",
+    "slug": "stages",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Stages Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/stages/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Stages Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/stages/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/stages\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/stages\\/\",\"name\":\"Stages Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/stages\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/stages\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Stages\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Stages Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/stages/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Stages Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/stages/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/stages/",
+            "url": "https://www.eventengineering.com.au/project_category/stages/",
+            "name": "Stages Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/stages/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/stages/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Stages"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/50",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=50"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 51,
+    "count": 0,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/housing/",
+    "name": "Housing",
+    "slug": "housing",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Housing Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/housing/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Housing Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/housing/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/housing\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/housing\\/\",\"name\":\"Housing Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/housing\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/housing\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Housing\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Housing Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/housing/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Housing Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/housing/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/housing/",
+            "url": "https://www.eventengineering.com.au/project_category/housing/",
+            "name": "Housing Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/housing/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/housing/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Housing"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/51",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=51"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 52,
+    "count": 3,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/fitouts/",
+    "name": "Fitouts",
+    "slug": "fitouts",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Fitouts Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/fitouts/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Fitouts Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/fitouts/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/fitouts\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/fitouts\\/\",\"name\":\"Fitouts Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/fitouts\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/fitouts\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Fitouts\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Fitouts Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/fitouts/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Fitouts Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/fitouts/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/fitouts/",
+            "url": "https://www.eventengineering.com.au/project_category/fitouts/",
+            "name": "Fitouts Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/fitouts/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/fitouts/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Fitouts"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/52",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=52"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 66,
+    "count": 11,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/permanent-public-art/",
+    "name": "Permanent Public Art",
+    "slug": "permanent-public-art",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Permanent Public Art Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/permanent-public-art/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Permanent Public Art Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/permanent-public-art/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/permanent-public-art\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/permanent-public-art\\/\",\"name\":\"Permanent Public Art Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/permanent-public-art\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/permanent-public-art\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Permanent Public Art\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Permanent Public Art Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/permanent-public-art/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Permanent Public Art Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/permanent-public-art/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/permanent-public-art/",
+            "url": "https://www.eventengineering.com.au/project_category/permanent-public-art/",
+            "name": "Permanent Public Art Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/permanent-public-art/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/permanent-public-art/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Permanent Public Art"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/66",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=66"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 67,
+    "count": 8,
+    "description": "",
+    "link": "https://www.eventengineering.com.au/project_category/temporary-public-art/",
+    "name": "Temporary Public Art",
+    "slug": "temporary-public-art",
+    "taxonomy": "project_category",
+    "parent": 0,
+    "meta": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO Premium plugin v27.6 (Yoast SEO v28.9) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->\n<title>Temporary Public Art Archives - Event Engineering</title>\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://www.eventengineering.com.au/project_category/temporary-public-art/\" />\n<meta property=\"og:locale\" content=\"en_US\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"Temporary Public Art Archives\" />\n<meta property=\"og:url\" content=\"https://www.eventengineering.com.au/project_category/temporary-public-art/\" />\n<meta property=\"og:site_name\" content=\"Event Engineering\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"CollectionPage\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/temporary-public-art\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/temporary-public-art\\/\",\"name\":\"Temporary Public Art Archives - Event Engineering\",\"isPartOf\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/temporary-public-art\\/#breadcrumb\"},\"inLanguage\":\"en-US\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/project_category\\/temporary-public-art\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https:\\/\\/www.eventengineering.com.au\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Temporary Public Art\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#website\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"name\":\"Event Engineering Sydney\",\"description\":\"Structural &amp; Event Engineering Company\",\"publisher\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/www.eventengineering.com.au\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#organization\",\"name\":\"Event Engineering Pty Ltd\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"contentUrl\":\"https:\\/\\/www.eventengineering.com.au\\/wp-content\\/uploads\\/2019\\/01\\/event-logo-black.png\",\"width\":1000,\"height\":451,\"caption\":\"Event Engineering Pty Ltd\"},\"image\":{\"@id\":\"https:\\/\\/www.eventengineering.com.au\\/#\\/schema\\/logo\\/image\\/\"},\"sameAs\":[\"https:\\/\\/www.facebook.com\\/eventengineeringsydney\\/\",\"https:\\/\\/www.instagram.com\\/event_engineering_sydney\\/\"]}]}</script>\n<!-- / Yoast SEO Premium plugin. -->",
+    "yoast_head_json": {
+      "title": "Temporary Public Art Archives - Event Engineering",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://www.eventengineering.com.au/project_category/temporary-public-art/",
+      "og_locale": "en_US",
+      "og_type": "article",
+      "og_title": "Temporary Public Art Archives",
+      "og_url": "https://www.eventengineering.com.au/project_category/temporary-public-art/",
+      "og_site_name": "Event Engineering",
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.eventengineering.com.au/project_category/temporary-public-art/",
+            "url": "https://www.eventengineering.com.au/project_category/temporary-public-art/",
+            "name": "Temporary Public Art Archives - Event Engineering",
+            "isPartOf": {
+              "@id": "https://www.eventengineering.com.au/#website"
+            },
+            "breadcrumb": {
+              "@id": "https://www.eventengineering.com.au/project_category/temporary-public-art/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.eventengineering.com.au/project_category/temporary-public-art/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.eventengineering.com.au/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Temporary Public Art"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.eventengineering.com.au/#website",
+            "url": "https://www.eventengineering.com.au/",
+            "name": "Event Engineering Sydney",
+            "description": "Structural &amp; Event Engineering Company",
+            "publisher": {
+              "@id": "https://www.eventengineering.com.au/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://www.eventengineering.com.au/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.eventengineering.com.au/#organization",
+            "name": "Event Engineering Pty Ltd",
+            "url": "https://www.eventengineering.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-US",
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/",
+              "url": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "contentUrl": "https://www.eventengineering.com.au/wp-content/uploads/2019/01/event-logo-black.png",
+              "width": 1000,
+              "height": 451,
+              "caption": "Event Engineering Pty Ltd"
+            },
+            "image": {
+              "@id": "https://www.eventengineering.com.au/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/eventengineeringsydney/",
+              "https://www.instagram.com/event_engineering_sydney/"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category/67",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/taxonomies/project_category"
+        }
+      ],
+      "wp:post_type": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/project?project_category=67"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "name": "jeremy_event",
+    "url": "",
+    "description": "",
+    "link": "https://www.eventengineering.com.au/author/jeremy_event/",
+    "slug": "jeremy_event",
+    "meta": [],
+    "yoast_head": null,
+    "yoast_head_json": null,
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users/1",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users"
+        }
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "name": "Jonas Allen",
+    "url": "",
+    "description": "",
+    "link": "https://www.eventengineering.com.au/author/jonas/",
+    "slug": "jonas",
+    "meta": [],
+    "yoast_head": null,
+    "yoast_head_json": null,
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users/2",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "name": "Holiday",
+    "url": "",
+    "description": "",
+    "link": "https://www.eventengineering.com.au/author/holiday/",
+    "slug": "holiday",
+    "meta": [],
+    "yoast_head": null,
+    "yoast_head_json": null,
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users/3",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users"
+        }
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "name": "Brema",
+    "url": "",
+    "description": "",
+    "link": "https://www.eventengineering.com.au/author/brema/",
+    "slug": "brema",
+    "meta": [],
+    "yoast_head": null,
+    "yoast_head_json": null,
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users/4",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://www.eventengineering.com.au/wp-json/wp/v2/users"
+        }
+      ]
+    }
+  }
+]
