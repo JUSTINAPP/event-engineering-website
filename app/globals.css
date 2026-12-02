@@ -1508,6 +1508,46 @@ b {
   width: 100%;
 }
 
+.contact-form fieldset,
+.newsletter fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset:disabled input,
+fieldset:disabled textarea,
+fieldset:disabled .button {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.form-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #c0392b;
+}
+
+.form-status:empty {
+  display: none;
+}
+
+.form-status {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+/* Honeypot: kept off-screen (not display:none, which some bots skip) */
+.form-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* ------------------------------------------------------------ popup (Divi Areas, exit intent) */
 
 .popup {

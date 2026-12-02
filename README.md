@@ -34,7 +34,18 @@ and otherwise from JSON built from the WordPress export. Both give the same page
 - Alt text: `npx tsx scripts/alt-text-drafts.ts` lists images without alt text and drafts some in `data/alt-text.json` (review list with thumbnails: `docs/alt-text-review.md`). Approved entries (`"approved": true`) are applied by `npm run content`.
 
 Images still load from `www.eventengineering.com.au/wp-content/uploads/`.
-The contact and newsletter forms are UI only; submitting does nothing yet.
+
+## Forms
+
+The contact form (`/contact-us/`) and the newsletter sign-up (exit-intent popup) use Server Actions in `lib/forms/actions.ts`:
+
+- Server-side validation (`lib/forms/validate.ts`); errors show under the fields and the typed values are kept.
+- A honeypot field catches bots: they get the normal result but nothing is saved or sent.
+- Submissions are saved to Supabase's `form_submissions` table with the secret key, then Resend emails the team (`FORMS_EMAIL_TO`). The contact email's reply-to is the sender. If the email fails, the submission is still saved and the error is logged.
+- The contact form then goes to `/thank-you/`, as on the old site.
+
+The forms show disabled, with the email address and phone number instead, until `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are all set. Pages are prerendered, so redeploy after setting them.
+There's no rate limiting beyond the honeypot yet.
 
 ## Supabase
 
