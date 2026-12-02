@@ -184,7 +184,13 @@ export type Taxonomies = {
   newsCategories: Term[];
 };
 
+/** A page as linked from menus and listings (services, team). */
+export type PageLink = Pick<Page, "id" | "slug" | "path" | "title" | "excerpt" | "featuredImage">;
+
 /** Lightweight project/post info for grids and lists. */
 export type Summary = Pick<Base, "id" | "slug" | "path" | "title" | "date" | "featuredImage" | "excerpt"> & {
   categories: string[];
 };
+
+/** A project summary plus its tags, for filtering grids. */
+export type ProjectSummary = Summary & { tags: string[] };

@@ -1,119 +1,105 @@
 /**
  * The only place the app loads content from.
  *
- * Today this reads the JSON produced by scripts/build-content.ts (data/content/).
- * To move to Supabase, replace `load()` and the queries below; keep the
- * exported function signatures and the types in ./types.
+ * Reads Supabase when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ * are set (./supabase.ts), and otherwise the JSON built from the WordPress export
+ * by scripts/build-content.ts (./json.ts). Both return the types in ./types.
+ *
+ * Results are cached. JSON only changes on a new build; Supabase content is
+ * refreshed hourly, or straight away with revalidateTag("pages" | "projects" |
+ * "posts" | "taxonomies").
  */
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
-import { SERVICE_SLUGS, TEAM_SLUGS } from "./config";
-import type { Page, Post, Project, Summary, Taxonomies, Term } from "./types";
+import { supabasePublicConfig } from "../supabase/config";
+import { jsonSource } from "./json";
+import type { ContentSource } from "./source";
+import { supabaseSource } from "./supabase";
+import type { Page, PageLink, Post, Project, ProjectSummary, Summary, Taxonomies, Term } from "./types";
 
 export type * from "./types";
 
-const DIR = path.join(process.cwd(), "data", "content");
+const supabase = supabasePublicConfig();
+const source: ContentSource = supabase ? supabaseSource(supabase.url, supabase.key) : jsonSource;
 
-async function load<T>(name: "pages" | "projects" | "posts" | "taxonomies"): Promise<T> {
-  return JSON.parse(await readFile(path.join(DIR, `${name}.json`), "utf8")) as T;
+/** Cache a content read under a tag. */
+function cached(tag: string) {
+  if (supabase) cacheLife("hours");
+  else cacheLife("max");
+  cacheTag(tag);
 }
 
 const norm = (p: string) => ("/" + p.replace(/^\/+|\/+$/g, "") + "/").replace("//", "/");
-
-function summary(x: Project | Post): Summary {
-  return {
-    id: x.id,
-    slug: x.slug,
-    path: x.path,
-    title: x.title,
-    date: x.date,
-    featuredImage: x.featuredImage,
-    excerpt: x.excerpt,
-    categories: x.categories,
-  };
-}
 
 // ---------------------------------------------------------------- pages
 
 export async function getPageByPath(p: string): Promise<Page | null> {
   "use cache";
-  cacheLife("max");
-  cacheTag("pages");
-  const pages = await load<Page[]>("pages");
-  return pages.find((x) => x.path === norm(p)) ?? null;
+  cached("pages");
+  return source.pageByPath(norm(p));
 }
 
 /** Paths of all pages (incl. team and services), for static generation. */
 export async function getPagePaths(): Promise<string[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("pages");
-  return (await load<Page[]>("pages")).map((p) => p.path);
+  cached("pages");
+  return source.pagePaths();
 }
-
-type PageLink = Pick<Page, "id" | "slug" | "path" | "title" | "excerpt" | "featuredImage">;
-const pageLink = (p: Page): PageLink => ({
-  id: p.id,
-  slug: p.slug,
-  path: p.path,
-  title: p.title,
-  excerpt: p.excerpt,
-  featuredImage: p.featuredImage,
-});
 
 export async function getServices(): Promise<PageLink[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("pages");
-  const pages = await load<Page[]>("pages");
-  return SERVICE_SLUGS.map((s) => pages.find((p) => p.slug === s)).filter((p): p is Page => !!p).map(pageLink);
+  cached("pages");
+  return source.services();
 }
 
 export async function getTeam(): Promise<PageLink[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("pages");
-  const pages = await load<Page[]>("pages");
-  return TEAM_SLUGS.map((s) => pages.find((p) => p.slug === s)).filter((p): p is Page => !!p).map(pageLink);
+  cached("pages");
+  return source.team();
 }
 
 // ---------------------------------------------------------------- projects
 
+const toSummary = (p: ProjectSummary): Summary => ({
+  id: p.id,
+  slug: p.slug,
+  path: p.path,
+  title: p.title,
+  date: p.date,
+  featuredImage: p.featuredImage,
+  excerpt: p.excerpt,
+  categories: p.categories,
+});
+
 export async function getProjects(): Promise<Summary[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("projects");
-  return (await load<Project[]>("projects")).map(summary);
+  cached("projects");
+  return (await source.projects()).map(toSummary);
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
   "use cache";
-  cacheLife("max");
-  cacheTag("projects");
-  return (await load<Project[]>("projects")).find((p) => p.slug === slug) ?? null;
+  cached("projects");
+  return source.project(slug);
 }
 
-/** Projects for a grid: explicit slugs in order, else by category, else all. */
+/** Projects for a grid: explicit slugs in order, else by tag, else by category, else all. */
 export async function getProjectGrid(opts: { slugs?: string[]; categories?: string[]; tag?: string }): Promise<Summary[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("projects");
-  const all = await load<Project[]>("projects");
+  cached("projects");
+  const all = await source.projects();
   if (opts.slugs?.length) {
-    return opts.slugs.map((s) => all.find((p) => p.slug === s)).filter((p): p is Project => !!p).map(summary);
+    return opts.slugs.map((s) => all.find((p) => p.slug === s)).filter((p) => !!p).map(toSummary);
   }
-  if (opts.tag) return all.filter((p) => p.tags.includes(opts.tag!)).map(summary);
-  if (opts.categories?.length) return all.filter((p) => p.categories.some((c) => opts.categories!.includes(c))).map(summary);
-  return all.map(summary);
+  if (opts.tag) return all.filter((p) => p.tags.includes(opts.tag!)).map(toSummary);
+  if (opts.categories?.length) return all.filter((p) => p.categories.some((c) => opts.categories!.includes(c))).map(toSummary);
+  return all.map(toSummary);
 }
 
 /** Other projects sharing the most categories, newest first. */
 export async function getRelatedProjects(slug: string, limit = 6): Promise<Summary[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("projects");
-  const all = await load<Project[]>("projects");
+  cached("projects");
+  const all = await source.projects();
   const me = all.find((p) => p.slug === slug);
   if (!me) return [];
   // "event-home-page" is a WordPress display flag, not a real category
@@ -123,39 +109,35 @@ export async function getRelatedProjects(slug: string, limit = 6): Promise<Summa
     .map((p) => ({ p, score: p.categories.filter((c) => cats.includes(c)).length }))
     .sort((a, b) => b.score - a.score || b.p.date.localeCompare(a.p.date))
     .slice(0, limit)
-    .map(({ p }) => summary(p));
+    .map(({ p }) => toSummary(p));
 }
 
 // ---------------------------------------------------------------- news
 
 export async function getPosts(): Promise<Summary[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("posts");
-  return (await load<Post[]>("posts")).map(summary);
+  cached("posts");
+  return source.posts();
 }
 
 export async function getPostByPath(p: string): Promise<Post | null> {
   "use cache";
-  cacheLife("max");
-  cacheTag("posts");
-  return (await load<Post[]>("posts")).find((x) => x.path === norm(p)) ?? null;
+  cached("posts");
+  return source.postByPath(norm(p));
 }
 
 export async function getPostPaths(): Promise<string[]> {
   "use cache";
-  cacheLife("max");
-  cacheTag("posts");
-  return (await load<Post[]>("posts")).map((p) => p.path);
+  cached("posts");
+  return source.postPaths();
 }
 
 // ---------------------------------------------------------------- taxonomies
 
 export async function getTaxonomies(): Promise<Taxonomies> {
   "use cache";
-  cacheLife("max");
-  cacheTag("taxonomies");
-  return load<Taxonomies>("taxonomies");
+  cached("taxonomies");
+  return source.taxonomies();
 }
 
 export async function getProjectTerm(kind: "category" | "tag", slug: string): Promise<Term | null> {

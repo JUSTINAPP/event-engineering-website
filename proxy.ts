@@ -8,8 +8,9 @@
  * to the not-found page with status 404.
  *
  * Redirects in next.config.ts run before this, so old WordPress URLs still
- * redirect. When content moves to Supabase, regenerate this list at build time
- * (or swap it for a lookup) so new pages aren't 404'd.
+ * redirect. With Supabase configured, `npm run content` fills the list from
+ * Supabase (scripts/sync-paths.ts), so a page added in Supabase is served
+ * after the next build.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import paths from "./data/content/paths.json";
