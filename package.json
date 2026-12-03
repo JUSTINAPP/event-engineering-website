@@ -9,6 +9,7 @@
     "lint": "eslint",
     "content": "tsx scripts/build-content.ts && tsx scripts/sync-paths.ts",
     "db:import": "tsx scripts/import-supabase.ts",
+    "jobs:details": "tsx scripts/job-details.ts",
     "images:migrate": "tsx scripts/migrate-images.ts",
     "predev": "npm run content",
     "prebuild": "npm run content",

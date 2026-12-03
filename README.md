@@ -68,3 +68,11 @@ Anyone can read published content; only the secret key can write. `form_submissi
 
 Content reads are cached for an hour in Supabase mode; call `revalidateTag("pages" | "projects" | "posts" | "taxonomies")` to refresh sooner.
 `next.config.ts` still takes redirects from `lib/redirects.ts`; the `redirects` table is a copy for managing them in Supabase later.
+
+### Jobs
+
+Each project has a `client`, `location`, `year`, `types` (the service page slugs) and a `show_on_website` switch.
+
+- The public only sees projects with both `published` and `show_on_website` on; the database enforces it. New projects start with `show_on_website` off.
+- After switching a project on, redeploy: its page is a 404 until the next build. Lists update within an hour.
+- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`, and lists the uncertain ones in `docs/job-details-review.md`. Add `-- --apply` to save them to Supabase; it only fills blank fields.

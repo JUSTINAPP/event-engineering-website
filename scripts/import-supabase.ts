@@ -173,7 +173,15 @@ async function main() {
   await step(`tags (${tags.length})`, () => upsert(db, "tags", tags));
   await step(`pages (${pages.length})`, () => upsert(db, "pages", pages, "id", 10));
   await step(`team (${team.length})`, () => upsert(db, "team", team, "id", 10));
-  await step(`projects (${projects.length})`, () => upsert(db, "projects", projects, "id", 10));
+  await step(`projects (${projects.length})`, async () => {
+    // New projects go on the website; ones already there keep their "show on website" setting.
+    const { data, error } = await db.from("projects").select("id");
+    if (error) throw new Error(`projects: ${error.message}`);
+    const existing = new Set(data.map((r) => r.id));
+    const added = projects.filter((p) => !existing.has(p.id)).map((p) => ({ ...p, show_on_website: true }));
+    await upsert(db, "projects", added, "id", 10);
+    await upsert(db, "projects", projects.filter((p) => existing.has(p.id)), "id", 10);
+  });
   await step(`project categories (${projectCategories.length})`, () =>
     replaceLinks("project_categories", "project_id", projects.map((p) => p.id), projectCategories),
   );
