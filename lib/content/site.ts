@@ -2,7 +2,7 @@
 import { WP_ORIGIN } from "./config";
 
 /** WordPress uploads, or their copies in Supabase Storage once scripts/migrate-images.ts has run. */
-const UPLOADS = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") ?? `${WP_ORIGIN}/wp-content/uploads`;
+const UPLOADS = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") || `${WP_ORIGIN}/wp-content/uploads`;
 const upload = (p: string) => `${UPLOADS}/${p}`;
 
 export const SITE = {
