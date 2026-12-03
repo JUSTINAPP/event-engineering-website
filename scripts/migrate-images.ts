@@ -1,7 +1,7 @@
 /**
  * Copy every WordPress image into Supabase Storage and point the content at the copies.
  *
- *   npm run images:migrate -- --dry-run     # count what would be copied; changes nothing
+ *   npm run images:migrate -- --dry-run     # count and size what would be copied; changes nothing
  *   npm run images:migrate                  # download, upload, then rewrite URLs
  *
  * Options:
@@ -152,6 +152,27 @@ async function main() {
   const todo = [...files].filter(([p]) => !inStorage.has(storageKey(p)));
   console.log(`${files.size} images; ${files.size - todo.length} already in storage, ${todo.length} to copy.`);
   if (dryRun) {
+    console.log("Checking file sizes…");
+    let bytes = 0;
+    let largest = 0;
+    let missing = 0;
+    let unknown = 0;
+    await pool(todo, concurrency, async ([, url]) => {
+      try {
+        const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
+        const size = Number(res.headers.get("content-length"));
+        if (res.status === 404) missing++;
+        else if (!res.ok || !size) unknown++;
+        else {
+          bytes += size;
+          largest = Math.max(largest, size);
+        }
+      } catch {
+        unknown++;
+      }
+    });
+    const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`;
+    console.log(`Total ${mb(bytes)}, largest file ${mb(largest)}; ${missing} missing on WordPress, ${unknown} of unknown size.`);
     console.log("Dry run: nothing downloaded, uploaded or changed.");
     return;
   }
