@@ -71,7 +71,7 @@ Content reads are cached for an hour in Supabase mode; call `revalidateTag("page
 
 ### Jobs
 
-Each project has a `client`, `location`, `year`, `types` (the service page slugs) and a `show_on_website` switch.
+Each project has a `client`, `location`, `year`, `types` (the service page slugs, plus `fitouts`) and a `show_on_website` switch.
 
 - The public only sees projects with both `published` and `show_on_website` on; the database enforces it. New projects start with `show_on_website` off.
 - After switching a project on, redeploy: its page is a 404 until the next build. Lists update within an hour.

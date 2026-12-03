@@ -9,7 +9,7 @@
  * answers into data/job-details.json first.
  *
  * --apply needs NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY and
- * supabase/migrations/20261203000006_job_details.sql.
+ * the migrations in supabase/migrations/.
  *
  * Each detail comes from the first of these that has it:
  * 1. data/job-details.json: read from the page text by hand, plus corrections
@@ -21,13 +21,14 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { SERVICE_SLUGS, WP_ORIGIN } from "../lib/content/config";
+import { type SERVICE_SLUGS, WP_ORIGIN } from "../lib/content/config";
 import type { Project } from "../lib/content/types";
 import { buildContent } from "./content/build";
 import { plainText } from "./content/clean-html";
 import { adminClient } from "./supabase-admin";
 
-type JobType = (typeof SERVICE_SLUGS)[number];
+/** The service pages, plus fitouts (which has no service page). */
+type JobType = (typeof SERVICE_SLUGS)[number] | "fitouts";
 type Details = { client?: string; location?: string; year?: number; types?: JobType[] };
 type Field = keyof Details;
 type Guess = { value: string | number | JobType[]; why: string };
@@ -44,6 +45,7 @@ const TYPE_NAMES: Record<JobType, string> = {
   "high-risk-works-and-specialist-rigging-design": "High-risk/rigging",
   "project-management": "Project management",
   reporting: "Reporting",
+  fitouts: "Fitouts",
 };
 
 const CATEGORY_TYPES: Record<string, JobType> = {
@@ -57,6 +59,7 @@ const CATEGORY_TYPES: Record<string, JobType> = {
   stages: "events",
   film: "film-tv",
   tv: "film-tv",
+  fitouts: "fitouts",
 };
 
 // ---------------------------------------------------------------- reading the page
@@ -106,7 +109,7 @@ const projects = buildContent().projects.sort((a, b) => a.title.localeCompare(b.
 const unknown = Object.keys(entries).filter((slug) => !projects.some((p) => p.slug === slug));
 if (unknown.length) throw new Error(`data/job-details.json: no project called ${unknown.join(", ")}`);
 for (const [slug, e] of Object.entries(entries)) {
-  const bad = (e.types ?? []).filter((t) => !SERVICE_SLUGS.includes(t));
+  const bad = (e.types ?? []).filter((t) => !(t in TYPE_NAMES));
   if (bad.length) throw new Error(`data/job-details.json: ${slug} has unknown type ${bad.join(", ")}`);
 }
 

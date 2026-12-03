@@ -1,10 +1,10 @@
 # Job details we still need
 
-57 jobs on the website are missing a detail. Write the answer after the colon, and leave it blank if you don't know.
+56 jobs on the website are missing a detail. Write the answer after the colon, and leave it blank if you don't know.
 
 - **Client:** who hired Event Engineering, which isn't always the artist or the brand.
 - **Year:** when the work was done.
-- **Type:** one or more of Public art, Film & TV, Events, High-risk/rigging, Project management, Reporting. If none fits, say what it was.
+- **Type:** one or more of Public art, Film & TV, Events, High-risk/rigging, Project management, Reporting, Fitouts. If none fits, say what it was.
 
 “Maybe” is only a guess from the website, so please confirm or correct it.
 
@@ -83,10 +83,6 @@
 ## [High Water](https://www.eventengineering.com.au/project/high-water/)
 
 - **Client** (maybe Michael Thomas Hill):
-
-## [HSBC Wynyard Fitout](https://www.eventengineering.com.au/project/hsbc-wynyard-fitout/)
-
-- **Type**:
 
 ## [I’m a Celebrity – Australia](https://www.eventengineering.com.au/project/im-a-celebrity-australia/)
 
@@ -193,7 +189,6 @@
 
 - **Client** (maybe Shellharbour Workers' Club):
 - **Year** (page published in 2017):
-- **Type**:
 
 ## [Spider Descent – Australian Museum](https://www.eventengineering.com.au/project/spider-descent-australian-museum/)
 
