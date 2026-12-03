@@ -1,0 +1,38 @@
+{
+  "name": "event-engineering-website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "content": "tsx scripts/build-content.ts && tsx scripts/sync-paths.ts",
+    "db:import": "tsx scripts/import-supabase.ts",
+    "images:migrate": "tsx scripts/migrate-images.ts",
+    "predev": "npm run content",
+    "prebuild": "npm run content",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "cheerio": "^1.2.0",
+    "entities": "^9.0.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@next/env": "^16.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
