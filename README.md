@@ -75,4 +75,5 @@ Each project has a `client`, `location`, `year`, `types` (the service page slugs
 
 - The public only sees projects with both `published` and `show_on_website` on; the database enforces it. New projects start with `show_on_website` off.
 - After switching a project on, redeploy: its page is a 404 until the next build. Lists update within an hour.
-- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`, and lists the uncertain ones in `docs/job-details-review.md`. Add `-- --apply` to save them to Supabase; it only fills blank fields.
+- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`. Add `-- --apply` to save them to Supabase; it only fills blank fields.
+- `docs/job-details-review.md` lists what's still blank, for staff to fill in. Copy their answers into `data/job-details.json`, then run with `-- --apply --review` to save them and rewrite the list.
