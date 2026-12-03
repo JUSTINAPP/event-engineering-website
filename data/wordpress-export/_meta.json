@@ -1,0 +1,68 @@
+{
+  "source": "https://www.eventengineering.com.au",
+  "fetched_at": "2026-12-02T08:38:00+00:00",
+  "endpoints": {
+    "pages": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/pages",
+      "x_wp_total": 35,
+      "fetched": 35,
+      "unique_ids": 35
+    },
+    "projects": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/project",
+      "x_wp_total": 99,
+      "fetched": 99,
+      "unique_ids": 99
+    },
+    "project_categories": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/project_category",
+      "x_wp_total": 13,
+      "fetched": 13,
+      "unique_ids": 13
+    },
+    "project_tags": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/project_tag",
+      "x_wp_total": 8,
+      "fetched": 8,
+      "unique_ids": 8
+    },
+    "posts": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/posts",
+      "x_wp_total": 11,
+      "fetched": 11,
+      "unique_ids": 11
+    },
+    "categories": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/categories",
+      "x_wp_total": 2,
+      "fetched": 2,
+      "unique_ids": 2
+    },
+    "tags": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/tags",
+      "x_wp_total": 0,
+      "fetched": 0,
+      "unique_ids": 0
+    },
+    "media": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/media",
+      "x_wp_total": 1599,
+      "fetched": 1598,
+      "unique_ids": 1598
+    },
+    "users": {
+      "url": "https://www.eventengineering.com.au/wp-json/wp/v2/users",
+      "x_wp_total": 4,
+      "fetched": 4,
+      "unique_ids": 4
+    }
+  },
+  "sitemaps": [
+    "https://www.eventengineering.com.au/sitemap_index.xml",
+    "https://www.eventengineering.com.au/page-sitemap.xml",
+    "https://www.eventengineering.com.au/project-sitemap.xml",
+    "https://www.eventengineering.com.au/category-sitemap.xml",
+    "https://www.eventengineering.com.au/project_category-sitemap.xml",
+    "https://www.eventengineering.com.au/project_tag-sitemap.xml"
+  ]
+}
