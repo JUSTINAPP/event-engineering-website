@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Background, Block, Font, Padding, Section, TextStyle } from "@/lib/content";
-import { ContactForm } from "./forms/ContactForm";
+import { EnquiryForm } from "./forms/EnquiryForm";
 import { NewsletterForm } from "./forms/NewsletterForm";
-import { formsEnabled } from "@/lib/forms/config";
+import { enquiriesEnabled, newsletterEnabled } from "@/lib/forms/config";
 import { Popup } from "./Popup";
 import { PostList } from "./PostList";
 import { Portfolio, ProjectGrid } from "./ProjectGrid";
@@ -359,8 +359,8 @@ export function BlockView({ block: b, currentPath }: { block: Block } & Options)
     case "posts":
       return <PostList limit={b.limit} layout={b.layout} exclude={currentPath} />;
     case "contact-form":
-      return <ContactForm fields={b.fields} submitLabel={b.submitLabel} enabled={formsEnabled()} />;
+      return <EnquiryForm submitLabel={b.submitLabel} enabled={enquiriesEnabled()} />;
     case "newsletter":
-      return <NewsletterForm text={b.text} enabled={formsEnabled()} />;
+      return <NewsletterForm text={b.text} enabled={newsletterEnabled()} />;
   }
 }

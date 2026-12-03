@@ -1,4 +1,5 @@
-/** Server-side validation for the contact and newsletter forms (the browser's checks are only a convenience). */
+/** Server-side validation for the enquiry and newsletter forms (the browser's checks are only a convenience). */
+import { JOB_TYPE_NAMES } from "../content/job-types";
 
 /** Hidden field that people never see or fill in; bots that fill every field give themselves away. */
 export const HONEYPOT = "company_website";
@@ -37,30 +38,57 @@ function checkLength(values: Values, key: string, max: number, required: string 
   }
 }
 
-export type Contact = { name: string; email: string; message: string; extra: Values };
+/** Enquiry fields besides name, email and message, with their labels for the notification email. */
+const DETAILS = {
+  phone: "Phone",
+  company: "Company",
+  project_type: "Project type",
+  location: "Location",
+  start_date: "Start date",
+  end_date: "End date",
+} as const;
 
-export function validateContact(values: Values): { ok: true; data: Contact } | { ok: false; errors: Errors } {
+/** A real calendar date as sent by a date input (YYYY-MM-DD). */
+const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
+
+/** Project types offered in the form; "other" covers anything else. */
+export const PROJECT_TYPES: Record<string, string> = { ...JOB_TYPE_NAMES, other: "Other / not sure" };
+
+export type Enquiry = { name: string; email: string; message: string; details: [label: string, value: string][]; fields: Values };
+
+export function validateEnquiry(values: Values): { ok: true; data: Enquiry } | { ok: false; errors: Errors } {
   const errors: Errors = {};
   checkLength(values, "name", 200, "Please enter your name.", errors);
   checkEmail(values.email, errors);
-  checkLength(values, "message", 5000, "Please enter a message.", errors);
-  const { name, email, message, ...rest } = values;
-  // Any other fields a form adds later: keep them, within reason.
-  const extra = Object.fromEntries(Object.entries(rest).slice(0, 20).map(([k, v]) => [k.slice(0, 50), v.slice(0, 1000)]));
+  checkLength(values, "phone", 50, null, errors);
+  checkLength(values, "company", 200, null, errors);
+  checkLength(values, "location", 200, null, errors);
+  checkLength(values, "message", 5000, "Please describe your project.", errors);
+  if (values.project_type && !Object.hasOwn(PROJECT_TYPES, values.project_type)) errors.project_type = "Please choose from the list.";
+  for (const key of ["start_date", "end_date"]) {
+    if (values[key] && !isDate(values[key])) errors[key] = "Please enter a valid date.";
+  }
+  if (!errors.start_date && !errors.end_date && values.start_date && values.end_date && values.end_date < values.start_date) {
+    errors.end_date = "The end date is before the start date.";
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, data: { name: name!, email: email!, message: message!, extra } };
+
+  const { name, email, message } = values as { name: string; email: string; message: string };
+  const keys = (Object.keys(DETAILS) as (keyof typeof DETAILS)[]).filter((k) => values[k]);
+  return {
+    ok: true,
+    data: {
+      name,
+      email,
+      message,
+      details: keys.map((k) => [DETAILS[k], k === "project_type" ? PROJECT_TYPES[values[k]] : values[k]]),
+      fields: { name, email, message, ...Object.fromEntries(keys.map((k) => [k, values[k]])) },
+    },
+  };
 }
 
 export function validateNewsletter(values: Values): { ok: true; email: string } | { ok: false; errors: Errors } {
   const errors: Errors = {};
   checkEmail(values.email, errors);
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, email: values.email! };
-}
-
-/** Canonical field name for a form label, so the server knows which field is which. */
-export function fieldName(label: string): string {
-  if (/e-?mail/i.test(label)) return "email";
-  if (/message|enquiry|comment/i.test(label)) return "message";
-  if (/name/i.test(label)) return "name";
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 }

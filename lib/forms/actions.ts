@@ -2,13 +2,17 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { SITE } from "../content/site";
 import { formsConfig, type FormsConfig } from "./config";
+import { fileProblem, MAX_FILES, type FileInfo } from "./files";
 import { sendNotification } from "./notify";
 import type { FormState } from "./state";
-import { formValues, isSpam, validateContact, validateNewsletter, type Values } from "./validate";
+import { formValues, isSpam, validateEnquiry, validateNewsletter, type Values } from "./validate";
 
+/** Private Storage bucket (supabase/migrations/20261203000008_enquiry_files.sql) */
+const BUCKET = "enquiry-files";
+
+const UPLOAD_FAILED = `Sorry, your files didn't upload. Please try again, or send without them and email them to ${SITE.email}.`;
 const FAILED = `Sorry, that didn't send. Please try again, or email us at ${SITE.email}.`;
 
 /** The page the form was sent from, e.g. /contact-us/ */
@@ -22,14 +26,21 @@ async function pagePath(): Promise<string | null> {
   }
 }
 
-async function save(cfg: FormsConfig, row: { form: "contact" | "newsletter"; email: string; name?: string; message?: string; fields: Values }) {
-  const db = createClient(cfg.supabase.url, cfg.supabase.key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await db.from("form_submissions").insert({ ...row, page_path: await pagePath() });
+const admin = (cfg: FormsConfig) =>
+  createClient(cfg.supabase.url, cfg.supabase.key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+const storage = (cfg: FormsConfig) => admin(cfg).storage.from(BUCKET);
+
+type Row = { form: "contact" | "newsletter"; email: string; name?: string; message?: string; fields: Values; files?: string[] };
+
+async function save(cfg: FormsConfig, row: Row) {
+  const { error } = await admin(cfg).from("form_submissions").insert({ ...row, page_path: await pagePath() });
   if (error) throw new Error(`form_submissions: ${error.message}`);
 }
 
-/** Email the team; a failed email is logged, not shown, because the submission is already saved. */
+/** Email the team, if email is set up; a failed email is logged, not shown, because the submission is already saved. */
 async function notify(cfg: FormsConfig, message: Parameters<typeof sendNotification>[1]) {
+  if (!cfg.email) return;
   try {
     await sendNotification(cfg.email, message);
   } catch (e) {
@@ -39,21 +50,67 @@ async function notify(cfg: FormsConfig, message: Parameters<typeof sendNotificat
 
 const oneLine = (s: string) => s.replace(/\s+/g, " ").slice(0, 100);
 
-export async function submitContact(_prev: FormState, data: FormData): Promise<FormState> {
+/** Where prepareUploads puts a drawing: <uuid>/<file name> */
+const FILE_PATH = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,120}$/;
+
+/** A name Storage accepts, keeping the extension. */
+const safeName = (name: string) => name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").slice(-100);
+
+export type Uploads = { status: "ready"; links: { path: string; url: string }[] } | { status: "stop"; state: FormState };
+
+/**
+ * Step 1 of an enquiry with drawings: check the form, then give the browser a
+ * one-time link per file. Files go straight to Storage because they're far over
+ * the request size limits for Server Actions and Vercel.
+ */
+export async function prepareUploads(data: FormData, files: FileInfo[]): Promise<Uploads> {
+  const stop = (state: FormState): Uploads => ({ status: "stop", state });
+  const cfg = formsConfig();
+  if (!cfg) return stop({ status: "disabled" });
+  if (isSpam(data)) return stop({ status: "success" });
+
+  const values = formValues(data);
+  const result = validateEnquiry(values);
+  if (!result.ok) return stop({ status: "error", errors: result.errors, values });
+  const problem = files.length > MAX_FILES ? `Please attach up to ${MAX_FILES} files.` : files.map(fileProblem).find(Boolean);
+  if (problem) return stop({ status: "error", errors: { files: problem }, values });
+
+  const bucket = storage(cfg);
+  const links = await Promise.all(
+    files.map(async (f) => {
+      const path = `${crypto.randomUUID()}/${safeName(f.name)}`;
+      const { data: link, error } = await bucket.createSignedUploadUrl(path);
+      if (error) console.error("Enquiry upload link:", error.message);
+      return link && { path, url: link.signedUrl };
+    }),
+  );
+  if (links.some((l) => !l)) return stop({ status: "error", errors: { files: UPLOAD_FAILED }, values });
+  return { status: "ready", links: links.filter((l) => l !== null) };
+}
+
+/** Step 2: save the enquiry with the paths of its uploaded drawings, and email the team if email is set up. */
+export async function submitEnquiry(data: FormData, files: string[]): Promise<FormState> {
   const cfg = formsConfig();
   if (!cfg) return { status: "disabled" };
   // Bots get the same result as people, so they don't learn they were caught.
-  if (isSpam(data)) redirect("/thank-you/");
+  if (isSpam(data)) return { status: "success" };
 
   const values = formValues(data);
-  const result = validateContact(values);
+  const result = validateEnquiry(values);
   if (!result.ok) return { status: "error", errors: result.errors, values };
-  const { name, email, message, extra } = result.data;
+  const { name, email, message, details, fields } = result.data;
+
+  if (files.length > MAX_FILES || !files.every((f) => typeof f === "string" && FILE_PATH.test(f))) {
+    return { status: "error", errors: { files: UPLOAD_FAILED }, values };
+  }
+  const found = await Promise.all(files.map(async (f) => !(await storage(cfg).info(f)).error));
+  if (found.includes(false)) return { status: "error", errors: { files: UPLOAD_FAILED }, values };
 
   try {
-    await save(cfg, { form: "contact", name, email, message, fields: values });
+    // `files` is left out when there are none, so enquiries without drawings don't depend on its migration.
+    await save(cfg, { form: "contact", name, email, message, fields, ...(files.length ? { files } : {}) });
   } catch (e) {
-    console.error("Contact form:", e);
+    console.error("Enquiry form:", e);
     return { status: "error", message: FAILED, values };
   }
   await notify(cfg, {
@@ -62,19 +119,20 @@ export async function submitContact(_prev: FormState, data: FormData): Promise<F
     text: [
       `Name: ${name}`,
       `Email: ${email}`,
-      ...Object.entries(extra).map(([k, v]) => `${k}: ${v}`),
+      ...details.map(([label, value]) => `${label}: ${value}`),
       "",
       message,
       "",
-      "Sent from the contact form on the website. Reply to this email to answer.",
+      ...(files.length ? [`Drawings (Supabase Storage, ${BUCKET} bucket):`, ...files, ""] : []),
+      "Sent from the enquiry form on the website. Reply to this email to answer.",
     ].join("\n"),
   });
-  redirect("/thank-you/");
+  return { status: "success" };
 }
 
 export async function subscribeNewsletter(_prev: FormState, data: FormData): Promise<FormState> {
   const cfg = formsConfig();
-  if (!cfg) return { status: "disabled" };
+  if (!cfg?.email) return { status: "disabled" };
   if (isSpam(data)) return { status: "success" };
 
   const values = formValues(data);

@@ -3,14 +3,11 @@ import { supabaseSecretConfig } from "../supabase/config";
 
 export type FormsConfig = {
   supabase: { url: string; key: string };
-  email: { apiKey: string; from: string; to: string[] };
+  /** null until Resend is set up: submissions are saved but nobody is emailed. */
+  email: { apiKey: string; from: string; to: string[] } | null;
 };
 
-/**
- * Everything the forms need: Supabase (to save submissions) and Resend (to send
- * the notification email). The forms stay disabled until all of it is set
- * (see .env.example).
- */
+/** Supabase (to save submissions) and, when set, Resend (to email the team). See .env.example. */
 export function formsConfig(): FormsConfig | null {
   const supabase = supabaseSecretConfig();
   const apiKey = process.env.RESEND_API_KEY;
@@ -19,8 +16,11 @@ export function formsConfig(): FormsConfig | null {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!supabase || !apiKey || !from || !to.length) return null;
-  return { supabase, email: { apiKey, from, to } };
+  if (!supabase) return null;
+  return { supabase, email: apiKey && from && to.length ? { apiKey, from, to } : null };
 }
 
-export const formsEnabled = () => formsConfig() !== null;
+/** The enquiry form only needs Supabase. */
+export const enquiriesEnabled = () => formsConfig() !== null;
+/** Newsletter sign-ups wait for email. */
+export const newsletterEnabled = () => !!formsConfig()?.email;

@@ -37,15 +37,16 @@ Images load from `www.eventengineering.com.au/wp-content/uploads/` until `npm ru
 
 ## Forms
 
-The contact form (`/contact-us/`) and the newsletter sign-up (exit-intent popup) use Server Actions in `lib/forms/actions.ts`:
+The project enquiry form (`/contact-us/`) and the newsletter sign-up (exit-intent popup) use Server Actions in `lib/forms/actions.ts`:
 
 - Server-side validation (`lib/forms/validate.ts`); errors show under the fields and the typed values are kept.
 - A honeypot field catches bots: they get the normal result but nothing is saved or sent.
-- Submissions are saved to Supabase's `form_submissions` table with the secret key, then Resend emails the team (`FORMS_EMAIL_TO`). The contact email's reply-to is the sender. If the email fails, the submission is still saved and the error is logged.
-- The contact form then goes to `/thank-you/`, as on the old site.
+- Submissions are saved to Supabase's `form_submissions` table with the secret key, then Resend emails the team (`FORMS_EMAIL_TO`). The enquiry email's reply-to is the sender. If the email fails, the submission is still saved and the error is logged.
+- Drawings (`lib/forms/files.ts`: PDF, DWG or images, up to 5 files of 20 MB) go straight from the browser to the private `enquiry-files` bucket, using one-time links from the server. The submission's `files` column has their paths. Open them in the Supabase dashboard.
+- The enquiry form then goes to `/thank-you/`, as on the old site.
 
-The forms show disabled, with the email address and phone number instead, until `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are all set. Pages are prerendered, so redeploy after setting them.
-There's no rate limiting beyond the honeypot yet.
+The enquiry form needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`; until then it shows disabled, with the email address and phone number. **Until `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set too, nobody is emailed about enquiries, so check `form_submissions` in Supabase.** Newsletter sign-ups stay off until then. Pages are prerendered, so redeploy after changing these.
+There's no rate limiting beyond the honeypot yet. Files from enquiries that were never sent stay in the bucket.
 
 ## Supabase
 
