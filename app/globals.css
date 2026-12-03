@@ -1168,6 +1168,67 @@ b {
   }
 }
 
+/* Portfolio filters */
+.portfolio-filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 15px 20px;
+  align-items: end;
+  width: 92%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 0 25px;
+}
+
+.portfolio-filter p {
+  margin: 0;
+  padding: 0;
+}
+
+.portfolio-filter label {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.portfolio-filter select {
+  width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  /* Under 16px, iPhones zoom in on focus */
+  font: 400 16px var(--font-alt);
+  color: #353740;
+  background: #fff;
+  border: 1px solid #bbb;
+  border-radius: 0;
+}
+
+.portfolio-filter__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 15px;
+  align-items: center;
+  min-height: 46px;
+}
+
+.portfolio-filter button {
+  padding: 10px 0;
+  font: inherit;
+  color: var(--heading);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .portfolio-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ------------------------------------------------------------ news (Divi blog grid + home post carousel) */
 
 .news-grid {

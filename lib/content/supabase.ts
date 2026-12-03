@@ -4,6 +4,7 @@
  * Maps rows back to the same types as the JSON source.
  */
 import { createClient, type PostgrestError } from "@supabase/supabase-js";
+import type { JobType } from "./job-types";
 import type { ContentSource, SitemapEntry } from "./source";
 import type { Img, Page, PageLink, Post, Project, ProjectSummary, Section, Seo, Summary, Taxonomies, Term } from "./types";
 
@@ -20,6 +21,7 @@ type ItemRow = {
 type FullRow = ItemRow & { wp_path: string | null; modified_at: string; seo: Seo; sections: Section[] };
 type PageRow = FullRow & { kind: "page" | "service"; parent_id: number | null };
 type ProjectRow = FullRow & { project_categories: Join<"categories">[]; project_tags: Join<"tags">[] };
+type JobRow = { client: string | null; location: string | null; types: JobType[] };
 type NewsRow = FullRow & { news_categories: Join<"categories">[] };
 type TermRow = { id: number; slug: string; name: string; description: string; path: string; seo: Seo };
 
@@ -95,8 +97,8 @@ export function supabaseSource(url: string, key: string): ContentSource {
     },
 
     async projects() {
-      const rows = check<(ItemRow & Pick<ProjectRow, "project_categories" | "project_tags">)[]>(
-        await db.from("projects").select(`${ITEM}, ${PROJECT_TERMS}`).order("published_at", { ascending: false }),
+      const rows = check<(ItemRow & JobRow & Pick<ProjectRow, "project_categories" | "project_tags">)[]>(
+        await db.from("projects").select(`${ITEM}, client, location, types, ${PROJECT_TERMS}`).order("published_at", { ascending: false }),
       );
       return rows.map(
         (r): ProjectSummary => ({
@@ -109,6 +111,9 @@ export function supabaseSource(url: string, key: string): ContentSource {
           excerpt: r.excerpt,
           categories: slugs(r.project_categories, "categories"),
           tags: slugs(r.project_tags, "tags"),
+          client: r.client ?? undefined,
+          location: r.location ?? undefined,
+          types: r.types,
         }),
       );
     },

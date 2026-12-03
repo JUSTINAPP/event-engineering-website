@@ -6,7 +6,7 @@ import { NewsletterForm } from "./forms/NewsletterForm";
 import { formsEnabled } from "@/lib/forms/config";
 import { Popup } from "./Popup";
 import { PostList } from "./PostList";
-import { ProjectGrid } from "./ProjectGrid";
+import { Portfolio, ProjectGrid } from "./ProjectGrid";
 import { Slider } from "./Slider";
 import { Carousel } from "./Carousel";
 import { WpImage } from "./WpImage";
@@ -353,6 +353,8 @@ export function BlockView({ block: b, currentPath }: { block: Block } & Options)
     case "divider":
       return <hr className="divider" />;
     case "projects":
+      // A grid of every project is the portfolio
+      if (b.layout === "grid" && !b.slugs && !b.categories) return <Portfolio gap={b.gap} />;
       return <ProjectGrid title={b.title} slugs={b.slugs} categories={b.categories} layout={b.layout} gap={b.gap} />;
     case "posts":
       return <PostList limit={b.limit} layout={b.layout} exclude={currentPath} />;
