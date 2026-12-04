@@ -1,5 +1,5 @@
 /**
- * Real 404s for unknown URLs.
+ * Real 404s for unknown URLs, and the sign-in check for /admin.
  *
  * With Cache Components every route is a prerendered shell, so an unknown path
  * under a dynamic route (e.g. /[...path]) would otherwise be served as HTTP 200
@@ -9,19 +9,62 @@
  *
  * Redirects in next.config.ts run before this, so old WordPress URLs still
  * redirect. With Supabase configured, `npm run content` fills the list from
- * Supabase (scripts/sync-paths.ts), so a page added in Supabase is served
- * after the next build.
+ * Supabase (scripts/sync-paths.ts). Jobs switched on since the last build are
+ * looked up in Supabase; other new pages are served after the next build.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import paths from "./data/content/paths.json";
+import { supabasePublicConfig } from "./lib/supabase/config";
+import { sessionClient } from "./lib/supabase/session";
 
 const known = new Set<string>(paths);
 
-export function proxy(request: NextRequest) {
+const notFound = (request: NextRequest) => NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const p = pathname.endsWith("/") ? pathname : `${pathname}/`;
-  if (known.has(p)) return NextResponse.next();
-  return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+  if (p.startsWith("/admin/")) return admin(request, p);
+  if (known.has(p) || (await isNewJob(p))) return NextResponse.next();
+  return notFound(request);
+}
+
+/** A job switched on since the last build. The public key only sees jobs that are on the website. */
+async function isNewJob(p: string): Promise<boolean> {
+  const cfg = supabasePublicConfig();
+  if (!cfg || !/^\/project\/[a-z0-9-]+\/$/.test(p)) return false;
+  try {
+    const res = await fetch(`${cfg.url}/rest/v1/projects?select=id&path=eq.${p}`, {
+      headers: { apikey: cfg.key },
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok && ((await res.json()) as unknown[]).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+const SIGNED_OUT = ["/admin/login/", "/admin/auth/confirm/"];
+
+/**
+ * Keeps the session fresh and sends signed-out visitors to the login page. Pages
+ * and Server Actions check again that the person is staff (lib/admin/auth.ts).
+ */
+async function admin(request: NextRequest, p: string) {
+  let response = NextResponse.next({ request });
+  const db = sessionClient({
+    getAll: () => request.cookies.getAll(),
+    setAll(list, headers) {
+      list.forEach(({ name, value }) => request.cookies.set(name, value));
+      response = NextResponse.next({ request });
+      list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
+    },
+  });
+  if (!db) return notFound(request);
+  if (SIGNED_OUT.includes(p)) return response;
+  const { data } = await db.auth.getUser();
+  return data.user ? response : NextResponse.redirect(new URL("/admin/login/", request.url));
 }
 
 export const config = {

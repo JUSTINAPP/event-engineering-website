@@ -1,0 +1,79 @@
+/* Plain layout for /admin, to be restyled later. Phones first. */
+
+.admin {
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #222;
+}
+.admin a { color: #0b62a8; }
+.admin h1, .admin h2 {
+  padding: 0;
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+.admin h1 { margin: 0 0 16px; font-size: 24px; }
+.admin h2 { font-size: 17px; }
+.admin ul, .admin ol { margin: 0; padding: 0; list-style: none; }
+.admin fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.admin legend { padding: 0; }
+
+.admin__main { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+.admin__main--narrow { max-width: 420px; }
+.admin__nav { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #ddd; }
+.admin__nav > * { padding: 6px 0; }
+.admin .admin__new { font-weight: 600; }
+
+/* Forms. 16px inputs stop iPhones zooming in. */
+.admin input:not([type="checkbox"], [type="radio"], [type="file"]), .admin select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.admin button { min-height: 44px; padding: 8px 18px; border: 1px solid #222; border-radius: 4px; background: #222; font: inherit; color: #fff; cursor: pointer; }
+.admin button:disabled { opacity: 0.5; cursor: default; }
+.admin .admin__link { min-height: 0; padding: 4px 0; border: 0; background: none; color: #0b62a8; text-align: left; }
+.admin__form { display: grid; gap: 16px; }
+.admin__help { font-size: 14px; color: #666; }
+.admin p { margin: 0 0 12px; }
+.admin__form p { margin: 0; }
+.admin__error { display: block; color: #b00020; }
+.admin__types { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.admin__types legend { float: left; width: 100%; }
+.admin__types label, .admin__switch { padding: 6px 0; }
+.admin__gaps, .admin__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: start; }
+.admin__filters { margin-bottom: 16px; }
+.admin__save { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+/* Lists */
+.admin__rows > li { padding: 18px 0; border-top: 1px solid #ddd; }
+.admin__jobs a { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #ddd; color: inherit; }
+.admin__jobs img, .admin__noimage { flex: none; width: 80px; height: 60px; object-fit: cover; background: #eee; }
+.admin__jobs a > span:last-child { display: grid; min-width: 0; font-size: 14px; }
+.admin__jobs strong { font-size: 16px; }
+.admin__jobs em { padding: 1px 6px; border-radius: 3px; background: #eee; font-size: 12px; font-style: normal; }
+.admin__fields { margin: 8px 0; }
+.admin__fields dt { float: left; margin-right: 6px; color: #666; }
+.admin__fields dd { margin: 0; }
+.admin .admin__message { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Photos */
+.admin__drop { display: block; margin: 6px 0 12px; padding: 20px; border: 2px dashed #999; border-radius: 4px; text-align: center; cursor: pointer; }
+.admin__drop input { display: block; max-width: 100%; margin: 10px auto 0; }
+.admin__photos ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.admin__photos li { display: grid; gap: 4px; }
+.admin__photos li[draggable] { cursor: grab; }
+.admin__photos li[data-dragged] { opacity: 0.4; }
+.admin__photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee; }
+.admin__photos li span { display: flex; gap: 4px; }
+.admin__photos li button { flex: 1; padding: 0; border-color: #999; background: #fff; color: #222; }

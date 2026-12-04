@@ -1,12 +1,8 @@
 /**
- * Fill in each project's client, location, year and types.
+ * Fill in each project's client, location, year and types from the old website.
  *
  *   npm run jobs:details               # count what's filled and blank; changes nothing
  *   npm run jobs:details -- --apply    # save to Supabase, blank fields only
- *   npm run jobs:details -- --review   # rewrite docs/job-details-review.md
- *
- * Staff write answers in the review file and --review replaces it, so copy any
- * answers into data/job-details.json first.
  *
  * --apply needs NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY and
  * the migrations in supabase/migrations/.
@@ -16,12 +12,11 @@
  * 2. "Client:", "Where:" and "Year:" labels on the page
  * 3. WordPress categories (types only)
  *
- * Anything uncertain (a "guess" in the JSON) is a hint in the review file and not saved.
- * To confirm one, add it to the project's entry, e.g. "client": "Cave Urban".
+ * Anything uncertain (a "guess" in the JSON) isn't saved. It's a hint on /admin/needs-details/,
+ * where staff fill in what's still blank.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import { WP_ORIGIN } from "../lib/content/config";
 import { JOB_TYPE_NAMES, type JobType } from "../lib/content/job-types";
 import type { Project } from "../lib/content/types";
 import { buildContent } from "./content/build";
@@ -35,7 +30,6 @@ type Entry = Details & { guess?: Partial<Record<Field, Guess>>; /** A note for w
 
 const FIELDS: Field[] = ["client", "location", "year", "types"];
 const ROOT = path.resolve(import.meta.dirname, "..");
-const REVIEW = "docs/job-details-review.md";
 
 const CATEGORY_TYPES: Record<string, JobType> = {
   "art-architecture": "public-art",
@@ -113,44 +107,7 @@ const jobs = projects.map((project) => {
   };
   return { project, entry, details };
 });
-type Job = (typeof jobs)[number];
-
-// ---------------------------------------------------------------- review list
-
 const LABELS: Record<Field, string> = { client: "Client", location: "Location", year: "Year", types: "Type" };
-
-const missing = (j: Job) => FIELDS.filter((f) => blank(j.details[f]));
-
-/** What might help someone answer: a likely value, or when the page went up. */
-function hint({ project, entry }: Job, field: Field): string {
-  const value = entry.guess?.[field]?.value;
-  if (Array.isArray(value) ? value.length : value) {
-    return ` (maybe ${Array.isArray(value) ? value.map((t) => JOB_TYPE_NAMES[t]).join(", ") : value})`;
-  }
-  return field === "year" ? ` (page published in ${project.date.slice(0, 4)})` : "";
-}
-
-function review(): string {
-  const todo = jobs.filter((j) => missing(j).length);
-  return [
-    "# Job details we still need",
-    "",
-    `${todo.length} jobs on the website are missing a detail. Write the answer after the colon, and leave it blank if you don't know.`,
-    "",
-    "- **Client:** who hired Event Engineering, which isn't always the artist or the brand.",
-    "- **Year:** when the work was done.",
-    `- **Type:** one or more of ${Object.values(JOB_TYPE_NAMES).join(", ")}. If none fits, say what it was.`,
-    "",
-    "“Maybe” is only a guess from the website, so please confirm or correct it.",
-    "",
-    ...todo.flatMap((j) => [
-      `## [${j.project.title.replace(/\|/g, "\\|")}](${WP_ORIGIN}${j.project.wpPath})`,
-      "",
-      ...missing(j).map((f) => `- **${LABELS[f]}**${hint(j, f)}:`),
-      "",
-    ]),
-  ].join("\n");
-}
 
 // ---------------------------------------------------------------- save
 
@@ -179,10 +136,6 @@ async function main() {
   for (const f of FIELDS) {
     const n = jobs.filter((j) => blank(j.details[f])).length;
     console.log(`${LABELS[f]}: ${jobs.length - n} filled, ${n} blank`);
-  }
-  if (process.argv.includes("--review")) {
-    writeFileSync(path.join(ROOT, REVIEW), review());
-    console.log(`Wrote ${REVIEW}`);
   }
   if (process.argv.includes("--apply")) await apply();
 }

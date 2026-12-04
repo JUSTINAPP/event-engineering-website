@@ -24,7 +24,7 @@ and otherwise from JSON built from the WordPress export. Both give the same page
 - `lib/content/`: the only place the app reads content from. `index.ts` picks `supabase.ts` or `json.ts`; both return the types in `types.ts`.
 - `lib/content/config.ts`: service and team page lists, skipped items and slug fixes.
 - `lib/redirects.ts`: redirects from old WordPress URLs, used by `next.config.ts`.
-- `proxy.ts`: sends a real 404 for any path not in `data/content/paths.json`. `npm run content` writes it from the export, or from Supabase's `route_paths` view when Supabase is configured (`scripts/sync-paths.ts`), so new Supabase pages go live on the next build.
+- `proxy.ts`: sends a real 404 for any path not in `data/content/paths.json`. `npm run content` writes it from the export, or from Supabase's `route_paths` view when Supabase is configured (`scripts/sync-paths.ts`), so new Supabase pages go live on the next build. Jobs switched on in `/admin` don't wait for one: unknown `/project/…` paths are looked up in Supabase.
 
 ## SEO
 
@@ -42,10 +42,10 @@ The project enquiry form (`/contact-us/`) and the newsletter sign-up (exit-inten
 - Server-side validation (`lib/forms/validate.ts`); errors show under the fields and the typed values are kept.
 - A honeypot field catches bots: they get the normal result but nothing is saved or sent.
 - Submissions are saved to Supabase's `form_submissions` table with the secret key, then Resend emails the team (`FORMS_EMAIL_TO`). The enquiry email's reply-to is the sender. If the email fails, the submission is still saved and the error is logged.
-- Drawings (`lib/forms/files.ts`: PDF, DWG or images, up to 5 files of 20 MB) go straight from the browser to the private `enquiry-files` bucket, using one-time links from the server. The submission's `files` column has their paths. Open them in the Supabase dashboard.
+- Drawings (`lib/forms/files.ts`: PDF, DWG or images, up to 5 files of 20 MB) go straight from the browser to the private `enquiry-files` bucket, using one-time links from the server. The submission's `files` column has their paths. Staff open them from `/admin/enquiries/`.
 - The enquiry form then goes to `/thank-you/`, as on the old site.
 
-The enquiry form needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`; until then it shows disabled, with the email address and phone number. **Until `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set too, nobody is emailed about enquiries, so check `form_submissions` in Supabase.** Newsletter sign-ups stay off until then. Pages are prerendered, so redeploy after changing these.
+The enquiry form needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`; until then it shows disabled, with the email address and phone number. **Until `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set too, nobody is emailed about enquiries, so check `/admin/enquiries/`.** Newsletter sign-ups stay off until then. Pages are prerendered, so redeploy after changing these.
 There's no rate limiting beyond the honeypot yet. Files from enquiries that were never sent stay in the bucket.
 
 ## Supabase
@@ -65,7 +65,7 @@ Not set up yet. To set it up:
 
 Tables: `pages` (incl. services), `team`, `projects`, `news`, `categories` (project and news), `tags`, the join tables `project_categories`, `project_tags` and `news_categories`, `media` (the WordPress media library), `redirects` and `form_submissions`.
 Page bodies are stored as JSON (`sections`) in the same block model as `lib/content/types.ts`.
-Anyone can read published content; only the secret key can write. `form_submissions` is private.
+Anyone can read published content. Staff can also read everything in `projects` and `form_submissions`, and add and edit projects; everything else needs the secret key.
 
 Content reads are cached for an hour in Supabase mode; call `revalidateTag("pages" | "projects" | "posts" | "taxonomies")` to refresh sooner.
 `next.config.ts` still takes redirects from `lib/redirects.ts`; the `redirects` table is a copy for managing them in Supabase later.
@@ -75,7 +75,16 @@ Content reads are cached for an hour in Supabase mode; call `revalidateTag("page
 Each project has a `client`, `location`, `year`, `types` (the service page slugs, plus `fitouts`) and a `show_on_website` switch.
 
 - The public only sees projects with both `published` and `show_on_website` on; the database enforces it. New projects start with `show_on_website` off.
-- After switching a project on, redeploy: its page is a 404 until the next build. Lists update within an hour.
 - The portfolio page filters by type, client and area, kept in the URL. Locations are free text, so `lib/content/areas.ts` groups them into areas; add new places there.
-- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`. Add `-- --apply` to save them to Supabase; it only fills blank fields.
-- `docs/job-details-review.md` lists what's still blank, for staff to fill in. Copy their answers into `data/job-details.json`, then run with `-- --apply --review` to save them and rewrite the list.
+- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`. Add `-- --apply` to save them to Supabase; it only fills blank fields. Staff fill in the rest at `/admin/needs-details/`.
+
+## Staff backend (`/admin`)
+
+Staff log jobs, edit them, fill in missing details and read enquiries.
+
+- Sign-in is by emailed link. Add people with `npm run staff:add -- name@example.com`; add `--link` to print a sign-in link for localhost, since Supabase's built-in email only sends a few an hour.
+- In the Supabase dashboard, turn off **Allow new users to sign up** and add the site's address (locally `http://localhost:3000/**`) to the Auth redirect URLs.
+- Signing in isn't enough: the database only lets people in the `staff` table see or change anything private (`supabase/migrations/20261205000001_staff.sql`). `/admin` acts as the signed-in person and never uses the secret key.
+- Photos are resized in the browser and stored under `jobs/` in the public `media` bucket, so a draft's photos can be opened by anyone with the exact link.
+- Imported jobs keep their page layout and text: `/admin` changes their details, cover and photos (`lib/admin/photos.ts`). Jobs logged in `/admin` get a simple page (`jobPage` in `lib/admin/jobs.ts`).
+- New jobs have no categories, so they show in the portfolio but not in the service pages' category lists.

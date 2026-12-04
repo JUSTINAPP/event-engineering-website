@@ -39,7 +39,7 @@ function checkLength(values: Values, key: string, max: number, required: string 
 }
 
 /** Enquiry fields besides name, email and message, with their labels for the notification email. */
-const DETAILS = {
+export const DETAILS = {
   phone: "Phone",
   company: "Company",
   project_type: "Project type",

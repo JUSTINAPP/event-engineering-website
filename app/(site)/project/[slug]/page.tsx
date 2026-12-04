@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Sections } from "@/components/Blocks";
 import { getProject, getProjects, type Section } from "@/lib/content";
+import { escapeHtml } from "@/lib/format";
 import { metadataFor } from "@/lib/metadata";
 
 /**
@@ -59,8 +60,4 @@ export default async function ProjectPage({ params }: PageProps<"/project/[slug]
       <Sections sections={[...sections, MORE_WORK]} currentPath={project.path} />
     </article>
   );
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }

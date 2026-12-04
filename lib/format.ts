@@ -8,3 +8,14 @@ export function formatDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** "Café – Sydney" -> "cafe-sydney" */
+export const slugify = (s: string) =>
+  s
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

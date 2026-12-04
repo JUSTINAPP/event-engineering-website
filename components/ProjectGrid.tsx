@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { getPortfolio, getProjectGrid, getTaxonomies, type Summary } from "@/lib/content";
 import { areasOf } from "@/lib/content/areas";
 import { JOB_TYPE_NAMES } from "@/lib/content/job-types";
+import { slugify } from "@/lib/format";
 import { Carousel } from "./Carousel";
 import { PortfolioFilter, type Option } from "./PortfolioFilter";
 import { WpImage } from "./WpImage";
@@ -59,15 +60,7 @@ export async function ProjectFilters({ active }: { active?: string }) {
   );
 }
 
-const option = (label: string): Option => ({
-  label,
-  value: label
-    .normalize("NFD")
-    .toLowerCase()
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, ""),
-});
+const option = (label: string): Option => ({ label, value: slugify(label) });
 
 /** Every project, with type, client and location filters (the portfolio page). */
 export async function Portfolio({ gap }: { gap?: number }) {
