@@ -365,3 +365,44 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - The "plan first, then implement" line in Communication is marked superseded: plans now go in the PR or `docs/`, and work continues.
 
 **Next:** Backlog C, Stage 2 Project Finder: `docs/stage-2.md` first.
+
+## 6 December 2026: Stage 2 Project Finder started (paused, draft PR #18)
+
+**Objective:** Backlog C. Paused at Cooper's request (usage limit). The exact next steps are in the Handoff in `PROJECT_PROGRESS.md`.
+
+**Work done:**
+- **PR #17 (autonomous workflow)** merged on Cooper's "merge it" (`f85f958`).
+- **`docs/stage-2.md`:** requirements and acceptance criteria AC1–AC14.
+- **Migration `20261206000001_shares.sql`:**
+  - **`shares`:** protected with history, bin and undo. Staff only, and only withdrawing (`deleted_at`) is allowed.
+  - **`share_opens`:** stores only the time of each open.
+  - **`create_share()`** runs with the function owner's rights and checks staff and public jobs, and the request ID. **`share_page()`** returns only public fields of public jobs. **`record_share_open()`** skips staff. **`list_shares()`** lists shares for the finder.
+  - Applied to the **local** database only.
+- **`tests/shares.test.ts`:** 8 tests. 94/94 unit tests pass.
+- **Finder screen, actions, manifest and icons:** written; lint and typecheck pass. Not yet run in a browser.
+
+**Decisions:** every ASSUMPTION is listed in `docs/stage-2.md` and in PR #18 as a question for Dad and Jeremy.
+
+**Not done:**
+- the finder's CSS (the build fails without it)
+- the proxy and sign-in return
+- the share page and open route
+- noindex headers
+- browser tests and screenshots
+
+**Next:** the Handoff steps 1–10.
+
+## 6 December 2026: Finder recovery and noindex headers
+
+Codex verified a clean stage-2-finder branch at 46f5332. Handoff already had steps 1–5, including finder.css, so those were preserved. Added the requested Pausing and usage limits rule from PR #19 and noindex/nofollow response headers for Finder and share pages on every host. Lint, typecheck and 95 unit tests pass. Work continues on draft PR #18 with local browser tests, screenshots and build verification next. No new product assumptions.
+
+## 6 December 2026: Finder browser acceptance checks
+
+Added tests/e2e/finder.spec.ts. Both phone profiles exercise Finder sign-in return, matching search results, three-job limit, hidden-job exclusion, public share content, private-field exclusion, JavaScript opens versus plain requests and staff views, opens shown in Finder, withdrawal, Undo, dead links, noindex, sitemap exclusion and manifest/icon responses. Axe and horizontal-overflow checks pass at 375 px. Added synthetic TEST screenshots for both profiles. Lint and typecheck pass, and an isolated production build against local Supabase passes. Next: full browser regression suite and final review update. These are Chromium device emulations; physical phone installation and iOS standalone authentication remain unverified.
+
+
+## 6 December 2026: Finder ready for review
+
+Completed Backlog C's remaining local verification. All 62 browser tests pass, including the existing admin and security checks. Lint, typecheck, 95 unit tests and the isolated production build with local Supabase and email disabled pass. Phone screenshot inspection caught the white logo on the pale share-page background; a dark header fixes its contrast. The phone tests and screenshots were refreshed.
+
+Commits before this final review update: 32c59fb (noindex and pausing rule), f9424f5 (Finder acceptance coverage). PR #18 targets main. Backlog C is in review and the Handoff points to review rather than unfinished implementation. The optional admin navigation link is deferred as an ASSUMPTION. Physical installation and standalone iPhone authentication are unverified, and the previous claim that initiating email login from the standalone app solves that problem has been corrected to recommend Safari pending a device check. The migration is local only. No live database or hosting settings were accessed.

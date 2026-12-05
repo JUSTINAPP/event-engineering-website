@@ -12,6 +12,7 @@ export const RECORDS = {
   saved_filters: { name: "saved filter", title: (r: Row) => String(r.name), page: () => "/admin/enquiries/list/" },
   enquiry_notes: { name: "note", title: (r: Row) => String(r.body).slice(0, 80), page: () => null },
   media: { name: "image", title: (r: Row) => String(r.title || r.file_name), page: () => null },
+  shares: { name: "shared link", title: (r: Row) => String(r.label || r.note || "Shared link").slice(0, 80), page: () => "/finder/" },
 } satisfies Record<string, { name: string; title: (r: Row) => string; page: (id: string) => string | null }>;
 
 export type RecordTable = keyof typeof RECORDS;
