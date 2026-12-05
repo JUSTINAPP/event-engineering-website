@@ -70,11 +70,8 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
   - Manifest and icons: `app/finder/manifest.webmanifest/route.ts` (the data is in `lib/finder/manifest.ts`), `icon-192.png`, `icon-512.png` and `apple-icon.png` (routes using `lib/finder/icon.tsx`).
 - **Not started.** Next steps, in order:
   1. ~~`app/finder/finder.css`~~ **done** (2026-12-06). Make it phone-first: 375 px wide, 44 px tap targets, `.finder__*` classes as used in `Finder.tsx` and `page.tsx`, reusing the admin CSS variables.
-  2. **`proxy.ts`:**
-     - Treat `/finder/` like `/admin/`: refresh the session and send signed-out visitors to `/admin/login/`. At the same time set a short-lived cookie (for example `after-sign-in=/finder/`, path `/admin`, httpOnly, 1 hour).
-     - For `/share/<32 hex>/`, call `share_page` over REST, as `isNewJob()` does, and rewrite to a 404 if it returns null. *Why:* with Cache Components, a `notFound()` inside the page would still be sent with HTTP 200.
-     - Let the share page through otherwise.
-  3. **`app/admin/auth/confirm/route.ts`:** after a successful sign-in, redirect to `/finder/` if that cookie is set, then clear it.
+  2. ~~`proxy.ts`~~ **done:** `/finder/` is guarded like `/admin/` and sets the `after-sign-in` cookie (`lib/admin/signed-out.ts`). `/share/<code>/` is checked with `isLiveShare()`, and anything else gets a 404.
+  3. ~~Confirm route~~ **done:** it goes back to `/finder/` when that cookie is set.
   4. **`app/share/[code]/` (layout with Suspense, and page):**
      - no site menu; logo, note, then job cards (`WpImage`, title, excerpt as plain text, "See the full project" link to `path`), then the phone, email and contact link from `SITE`
      - if `jobs` is empty, say the projects are no longer available
