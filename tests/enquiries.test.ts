@@ -180,10 +180,15 @@ test("the money", async () => {
 });
 
 test("the list: staff only, and notes count as activity", async () => {
-  const active = async () => (await as<{ at: Date }>(db, COOPER, "select active_at as at from enquiry_list where id = $1", [id]))[0].at;
-  const was = await active();
   await note();
-  assert.ok((await active()) > was);
+  // Compared in the database: times there are to the microsecond, but a JavaScript Date keeps
+  // only milliseconds, so a note within a millisecond of the last change looked like no change.
+  const [{ latest }] = await as<{ latest: boolean }>(
+    db, COOPER,
+    "select l.active_at = (select max(n.created_at) from enquiry_notes n where n.enquiry_id = l.id) as latest from enquiry_list l where l.id = $1",
+    [id],
+  );
+  assert.equal(latest, true, "the enquiry's last activity is the note just added");
   assert.equal((await as(db, STRANGER, "select * from enquiry_list")).length, 0);
   await assert.rejects(as(db, "anon", "select * from enquiry_list"), /permission denied/);
 });
