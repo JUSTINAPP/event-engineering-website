@@ -25,7 +25,7 @@ Work top to bottom: take the first `todo`. Statuses: `todo`, `in progress`, `in 
 | --- | --- | --- |
 | A | **Dad's account settings.** <br>• Make Cooper a **Member** of the Vercel team. <br>• Turn **off sign-ups** in Supabase Auth (§10 A3). <br>• Add the production address to Supabase Auth's **redirect URLs**. <br>• Decide whether the GitHub repository should be **private**. | blocked: waiting on Dad (Vercel/Supabase/GitHub settings) |
 | B | **Production environment variables, then `/admin` on production.** <br>• Move `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**. Mark the secret key **Sensitive** and give it the Production target only. <br>• Add the Production target to the shared `CRON_SECRET`. <br>• Invite staff on live (`npm run staff:add`). <br>• Redeploy, then verify sign-in and `/admin` on production, and that the daily clean-up runs. | blocked: needs A; Vercel settings and live staff changes need Cooper |
-| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | todo |
+| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | in progress (`cooper/stage-2-finder`) |
 | D | **Stop the report-only CSP flooding the dev log** (development only): about 90–150 "unsafe-eval" messages per page load are forwarded to the dev server log (§13). | todo |
 | E | **Enforce the CSP** (switch from report-only) once production is verified. Review what it reports on public pages and `/admin` first. | blocked: needs B verified on production |
 | F | **Enquiry emails:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere, so nobody is emailed about enquiries. | blocked: sends email and may cost money; needs Cooper |
@@ -46,19 +46,29 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 *Updated 2026-12-06 by Claude Code.*
 
-- **Doing now:** finishing the workflow setup PR (#17, branch `cooper/autonomous-workflow`). It's docs plus one dev-only config line and its test.
-- **Next step:** start Backlog C, the first unblocked task:
-  1. Branch `cooper/stage-2-finder` off `main`.
-  2. Write `docs/stage-2.md` (requirements and acceptance criteria) and commit it.
-  3. Build `/finder`.
-- **Facts the next session needs for C:**
-  - `search_jobs(q, filters, sort, max_rows)` is in migration `20261205000004`.
-  - Only `authenticated` (and `service_role`) can execute it, so `/finder` is a staff page.
-  - The public share page must not call it as a visitor. Show only the chosen jobs, through a new server-side or database path that exposes the minimum.
-  - Use `requireStaff()` (`lib/admin/auth.ts`) and the existing `/admin` components (`PageHead`, `Empty`, `Dialog`).
-- **Half-done:** nothing.
+- **Doing now:** Backlog C, Stage 2 Project Finder, on branch `cooper/stage-2-finder`.
+  - **ASSUMPTION:** the branch is stacked on `cooper/autonomous-workflow` (PR #17), because the Backlog lives there. Retarget the PR to `main` once #17 merges.
+- **Done on the branch:** `docs/stage-2.md`, with requirements and acceptance criteria AC1–AC14.
+- **Next steps, in order:**
+  1. Migration `supabase/migrations/20261206000001_shares.sql`: `shares` and `share_opens`, plus `create_share()`, `share_page()` and `record_share_open()`, as in stage-2.md items 22–24. Add `shares` to `lib/admin/records.ts`.
+  2. Unit tests in `tests/shares.test.ts` (AC4–7, 10, 14), on PGlite.
+  3. `proxy.ts`:
+     - protect `/finder/` like `/admin/`, with the cookie for returning there after sign-in
+     - let `/share/<32 hex>/` through
+  4. Pages:
+     - `app/finder/` (layout, page, manifest and icons)
+     - `app/share/[code]/` (public page, noindex)
+     - an open route at `app/api/share-open/route.ts`
+  5. Browser tests in `tests/e2e/finder.spec.ts`, and phone screenshots in `docs/screenshots/stage-2/`.
+  6. Lint, typecheck, build and all tests. Then open the PR, with the ASSUMPTIONs listed.
+- **Half-done:** nothing beyond the commits on the branch.
+- **Facts for C:**
+  - `search_jobs(q, filters, sort, max_rows)` (migration `20261205000004`) is executable only by `authenticated`/`service_role`.
+  - A public job is `published and show_on_website and deleted_at is null`.
+  - Staff tables follow the `saved_filters` pattern in `20261205000006`: RLS with `is_staff()`, column grants, then `protect_table()`.
+  - The newest migration on `main` is `20261205000010`.
 - **Local environment:**
-  - `npm run dev:local` was restarted on 2026-12-06 after deleting `.next/dev/cache`. It runs on port 3000 against local Supabase.
+  - `npm run dev:local` runs on port 3000 against local Supabase.
   - Get a sign-in link with `npm run staff:add -- cooper@example.com --link`, using the local environment (see `scripts/dev-local.ts`). Never paste one into a file.
 
 ---
