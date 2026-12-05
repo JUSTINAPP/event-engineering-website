@@ -278,3 +278,30 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - `/admin` in production
 
 **Next:** Cooper reviews `cooper/security-hardening` and the migration.
+
+## 5 December 2026, end of day: hardening merged, migration on live, environment check
+
+**Objective:** merge the security hardening, apply its migration to live, verify, and record what production still needs.
+
+**Work done:**
+- **PR #14** (`cooper/security-hardening`): opened, checks passed (Security Review included), and merged as a merge commit (`68fcf16`) on Cooper's "merge it". Production deployment Ready.
+- **Live database**, with Cooper's approval:
+  - fresh backup `backups/live-2026-12-05-1816-schema.sql` and `-data.sql` (gitignored)
+  - the dry run listed only `20261205000010`
+  - applied with `supabase db push`; live has 18 of 18
+
+**Verified (read-only):**
+- **Jobs:** a visitor's key on live sees 98 jobs, and the production sitemap lists 98 job pages.
+- **Trigger functions** callable by `anon`/`authenticated`: 0. The remaining advisor warnings are intended (`is_staff`, `export_tables`, `restore_version`, `staff_names`, leaked-password protection).
+- **Correction to the request:** `anon` has **no** INSERT on `form_submissions` or `upload_links`, and never had. Migration `20261203000003` revoked it on 3 December, `20261205000009` never granted it, and the 18:16 backup, taken before the migration, has no such grant. The public form writes on the server with `SUPABASE_SECRET_KEY` (`lib/supabase/config.ts`), so nothing changed and nothing is broken.
+- **Production headers** (`curl`): all the new ones are present, alongside noindex and HSTS.
+- **Vercel scan of `main`:** "No open vulnerabilities match these filters"; #14 is closed. Ten stale findings (#1–#10) on deleted branches still show at project level.
+- **Environment variables (names and targets only):**
+  - the three Supabase variables are **Preview only**
+  - the team-shared `CRON_SECRET` **is linked to this project, for Preview only**
+  - Production and Development have **none**
+  - the Resend variables are set nowhere
+
+**Decisions:** none new. Production environment variables, Auth settings and staff wait for approval.
+
+**Next:** see `PROJECT_PROGRESS.md` §1 "Next session".
