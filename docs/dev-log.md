@@ -1,8 +1,12 @@
 # Dev log
 
+One dated entry per meaningful task, newest last. The current state is in [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) §1.
+
 ## 5 December 2026: the staff backend at /admin
 
 Six pieces of work today, each on its own branch and each building on the one before. None is merged into `main` yet, and none of today's database changes are on the live database.
+
+> *Superseded later that day:* all of it was merged into `main` through PR #10, and every migration is on live. See the entry below and [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md).
 
 | Branch | Commit | What it adds |
 | --- | --- | --- |
@@ -167,3 +171,71 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - The enquiry screens load the newest 1,000 enquiries.
 
 **Housekeeping:** a `next dev` started by an earlier session on port 3000 was still serving an out-of-date build. Restart it before testing on it.
+
+## 5 December 2026, evening: release check and shared knowledge base
+
+**Objective:** recover the context after the Claude → Codex → Claude handover, set up a knowledge base in the repository that every agent shares, and check the release and its security review without changing production.
+
+**Work done (branch `cooper/knowledge-base`, documentation only):**
+- Added [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) as the single source of truth, and `CLAUDE.md`, which imports `AGENTS.md`, so Claude Code and Codex follow the same rules. Added a knowledge-base workflow section to `AGENTS.md`, keeping Codex's additions.
+- Archived Codex's `HANDOFF.md` word for word in `docs/history/`. `HANDOFF.md` now just points to the knowledge base.
+
+**Verified (read-only):**
+- `main` = `941cb9e` (PR #10), with files identical to `e248507`. Every branch is contained in `main`; PR #9 is the only open PR, and redundant.
+- **Production** (`event-engineering-website.vercel.app`, deployed from `941cb9e`): public pages return 200, with no console errors or broken images. The enquiry form shows "isn't switched on yet". `/admin`, export and cron return 404, because **no environment variables are set**. The real domain still runs WordPress.
+- **Live Supabase:** 17 of 17 migrations, nothing extra.
+- **Security Review:** one open finding on `main`, #14 (purge can delete another job's photos). The `e248507` fixes are closed (#11–#13). #1–#10 are on stale branches.
+- **Unit tests:** 73/73 in 22 of 23 runs, including 15 in a row in a dedicated loop. The one failure came in a run alongside other commands, and its output didn't record which test failed. Lint and typecheck pass.
+
+**Decisions:** none affecting the app. The knowledge base lives in the repository because agent memory doesn't move between tools.
+
+**Not tested in production:** sign-in, `/admin`, CRM, search and saving enquiries. Production isn't connected to Supabase, and testing them would need real logins or would create records.
+
+**Open issues:** finding #14; switching on `/admin` in production (needs approval); the intermittent unit test; public-page sideways scroll; closing PR #9 and deleting merged branches.
+
+**Next:** fix #14 on a new branch, with a regression test.
+
+## 5 December 2026, evening: security diagnosis and read-only audit
+
+**Objective:** find out why Vercel's Security Review fails on `main`, and audit `main`, live Supabase and production without changing anything.
+
+**Work done:** read-only checks only, and no code changes. Results are in [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) §10:
+- `vercel security vulnerabilities`, and the GitHub check run on `941cb9e`
+- `supabase db lint`, `db advisors --type security`, and read-only catalog queries on live
+- `npm audit --omit=dev`
+- `curl` of the production headers, `robots.txt` and meta tags
+- 20 more unit-test runs, four at a time
+
+**Verified:**
+- The Security Review check fails only because of finding #14. Its summary links to the open findings filtered to `main`, and #14 is the only one. #1–#10 are on merged branches, and their fixes (`safeHtml`, `stamp_bin`, `allow_uploads`/`unclaimed_uploads`) are in `main`.
+- The audit (ranked A1–A10 in §10) found three things to fix:
+  - Google can index `event-engineering-website.vercel.app`.
+  - Live Supabase allows sign-ups.
+  - Production sends no security headers beyond HSTS.
+- Database lint and `npm audit` are clean. RLS keeps strangers out of every private table and bucket.
+- Unit tests: 0 failures in 20 runs under load. The one earlier failure is still unexplained.
+
+**Decisions:** none. Every fix waits for Cooper's approval.
+
+**Files:** `docs/PROJECT_PROGRESS.md`, `docs/dev-log.md`.
+
+**Next:** with approval, `noindex` on `*.vercel.app`, then #14, each on its own branch from `main`.
+
+## 5 December 2026, evening: noindex on vercel.app (PR #11)
+
+**Objective:** keep `*.vercel.app` out of Google while the real domain still runs WordPress (audit item A1).
+
+**Work done:** on `cooper/noindex`, from `main`, commit `016374f`:
+- `next.config.ts` `headers()` sends `X-Robots-Tag: noindex` on every path when the host matches `.*\.vercel\.app`.
+- `robots.txt` is unchanged and still open, so crawlers can see the header.
+- Opened PR #11; not merged.
+- Installed `gh` and signed in, so agents can open PRs from now on.
+
+**Decisions:** a header rather than a `robots.txt` block, because Google can't see a noindex on a page it isn't allowed to crawl. Matching on the host means the real domain needs no change at cut-over.
+
+**Tests:**
+- New `tests/noindex.test.ts`: uses Next's own `matchHas`; failed before the change.
+- 76/76 unit tests, lint, typecheck, and a production build with no environment variables.
+- `next start` on that build: `.vercel.app` hosts get the header on `/`, `/robots.txt`, a project page and `/about/`; `www.eventengineering.com.au` doesn't.
+
+**Next:** after Cooper says "merge it" and production redeploys, run `curl -sI https://event-engineering-website.vercel.app/ | grep -i x-robots-tag`.
