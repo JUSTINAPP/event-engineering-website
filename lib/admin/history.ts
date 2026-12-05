@@ -1,6 +1,8 @@
 /** Puts the changes in audit_log into plain English. */
 import { JOB_TYPE_NAMES, type JobType } from "../content/job-types";
 import type { Section } from "../content/types";
+import { placeText, type Place } from "./job";
+import { TAG_LABELS } from "./tags";
 import { getPhotos } from "./photos";
 
 type Row = Record<string, unknown>;
@@ -16,15 +18,16 @@ export type Change = {
   after: Row | null;
 };
 
-const NAMES: Record<string, string> = { types: "Type", alt: "Alt text", featured_image: "Cover photo", sections: "Page" };
+const NAMES: Record<string, string> = { types: "Type", alt: "Alt text", featured_image: "Cover photo", sections: "Page", places: "Location details", ...TAG_LABELS };
 
 /** Not worth mentioning: they change by themselves. */
-const IGNORED = ["id", "created_at", "updated_at", "modified_at", "deleted_at"];
+const IGNORED = ["id", "created_at", "updated_at", "modified_at", "deleted_at", "checked"];
 
 const fieldName = (key: string) => NAMES[key] ?? (key[0].toUpperCase() + key.slice(1)).replaceAll("_", " ");
 
 function inWords(key: string, value: unknown): string {
   if (value === null || value === undefined) return "";
+  if (key === "places") return (value as Place[]).map(placeText).join("; ");
   if (Array.isArray(value)) return value.map((v) => (key === "types" ? (JOB_TYPE_NAMES[v as JobType] ?? v) : v)).join(", ");
   if (/^\d{4}-\d\d-\d\d$/.test(String(value))) {
     return new Date(`${value}T00:00:00Z`).toLocaleDateString("en-AU", { dateStyle: "medium", timeZone: "UTC" });

@@ -4,15 +4,15 @@ import { updateTag } from "next/cache";
 import type { Img } from "../content/types";
 import { requireStaff, type StaffDb } from "./auth";
 import { lastEdit } from "./edits";
-import { DETAIL_FIELDS, isJobType, type Job, type PhotoRef, type SaveState } from "./job";
+import { readFields, readYear, text } from "./fields";
+import { DETAIL_FIELDS, type FieldName, type Job, type PhotoRef, type SaveState } from "./job";
 import { getJob, jobPage, newSlug, type FullJob } from "./jobs";
 import { getPhotos, setPhotos } from "./photos";
+import { TAG_FIELDS } from "./tags";
 
 const BUCKET = "media";
 const MAX_PHOTOS = 60;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-
-const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 
 /** Refresh the public pages that show jobs. */
 function refreshSite() {
@@ -59,20 +59,6 @@ function toImages(db: StaffDb, refs: PhotoRef[], known: Img[], alt: string): (Im
 
 const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
 
-function checkYear(v: string, errors: Record<string, string>): number | null {
-  if (!v) return null;
-  const year = Number(v);
-  if (Number.isInteger(year) && year >= 1990 && year <= 2100) return year;
-  errors.year = "Please enter a year like 2024.";
-  return null;
-}
-
-function checkLengths(data: FormData, errors: Record<string, string>) {
-  for (const key of ["title", "client", "location"]) {
-    if (text(data, key).length > 200) errors[key] = "Please keep this under 200 characters.";
-  }
-}
-
 const failed = (e: { message: string }): SaveState => {
   console.error("Saving a job:", e.message);
   return { status: "error", message: "Sorry, that didn't save. Please try again." };
@@ -97,16 +83,17 @@ export async function saveJob(
   if (id !== null && (!old || old.deleted_at)) return { status: "error", message: "This job no longer exists." };
 
   const errors: Record<string, string> = {};
-  checkLengths(data, errors);
   const title = text(data, "title");
   if (!title) errors.title = "Please enter a title.";
+  if (title.length > 200) errors.title = "Please keep this under 200 characters.";
+  const details = readFields(data, ["client", "location", "types", ...TAG_FIELDS], errors, old);
   const start_date = text(data, "start_date") || null;
   const end_date = text(data, "end_date") || null;
   if (start_date && !isDate(start_date)) errors.start_date = "Please enter a valid date.";
   if (end_date && !isDate(end_date)) errors.end_date = "Please enter a valid date.";
   else if (end_date && !start_date) errors.start_date = "Please enter a start date too.";
   else if (end_date && start_date && end_date < start_date) errors.end_date = "The end date is before the start date.";
-  const year = start_date && !errors.start_date ? checkYear(start_date.slice(0, 4), errors) : checkYear(text(data, "year"), errors);
+  const year = start_date && !errors.start_date ? readYear(start_date.slice(0, 4), errors) : readYear(text(data, "year"), errors);
   if (errors.year && start_date) errors.start_date = "Please check the year.";
 
   if (!Array.isArray(photos) || photos.length > MAX_PHOTOS) errors.photos = `Please use up to ${MAX_PHOTOS} photos.`;
@@ -122,11 +109,11 @@ export async function saveJob(
 
   const gallery = images.filter((i) => i !== null);
   const fields = {
+    client: null,
+    location: old?.location ?? null,
+    ...details,
     title,
-    client: text(data, "client") || null,
-    location: text(data, "location") || null,
     year,
-    types: data.getAll("types").filter(isJobType),
     start_date,
     end_date,
     show_on_website,
@@ -157,25 +144,27 @@ export async function saveJob(
   };
 }
 
-/** Fill in a job's missing details. Blank answers leave the job as it was. */
-export async function fillDetails(id: number, data: FormData): Promise<SaveState> {
+/**
+ * Fill in a job's missing details. Blank answers leave the job as it was, unless `done`
+ * says there's nothing more to add. Then nothing asks about them again.
+ */
+export async function fillDetails(id: number, data: FormData, done: boolean): Promise<SaveState> {
   const { db, id: me } = await requireStaff();
   const [job, before] = await Promise.all([getJob(db, id), lastEdit(db, "projects", id)]);
   if (!job || job.deleted_at) return { status: "error", message: "This job no longer exists." };
 
   const errors: Record<string, string> = {};
-  checkLengths(data, errors);
-  const answers: Partial<Job> = {
-    client: text(data, "client") || null,
-    location: text(data, "location") || null,
-    year: checkYear(text(data, "year"), errors),
-    types: data.getAll("types").filter(isJobType),
-  };
+  const known: FieldName[] = [...DETAIL_FIELDS, ...TAG_FIELDS];
+  const asked = known.filter((f) => data.getAll("asked").includes(f));
+  const answers = readFields(data, asked, errors, job);
   if (Object.keys(errors).length) return { status: "error", errors };
-  const filled = DETAIL_FIELDS.filter((f) => (Array.isArray(answers[f]) ? answers[f].length : answers[f]));
-  if (!filled.length) return { status: "error", message: "Nothing to save yet." };
+  const patch: Partial<Job> = Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== null && !(Array.isArray(v) && !v.length)));
 
-  const patch = Object.fromEntries(filled.map((f) => [f, answers[f]]));
+  // Questions about details that are already there are answered by saving
+  const checked = new Set([...job.checked, ...asked.filter((f) => done || data.getAll("question").includes(f))]);
+  if (checked.size > job.checked.length) patch.checked = [...checked];
+  if (!Object.keys(patch).length) return { status: "error", message: "Nothing to save yet." };
+
   const sections = job.wp_path ? {} : { sections: jobPage({ ...job, ...patch }, getPhotos(job.sections)) };
   const { error } = await db.from("projects").update({ ...patch, ...sections }).eq("id", id);
   if (error) return failed(error);

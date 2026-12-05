@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toCsv } from "../lib/admin/export";
 import { describe, differences, willChange, type Change } from "../lib/admin/history";
+import { placeText } from "../lib/admin/job";
+import { suggestTags } from "../lib/admin/tags";
+import { areasOf } from "../lib/content/areas";
 import { ago } from "../lib/format";
+import locations from "../data/job-locations.json";
 
 const change = (c: Partial<Change>): Change => ({ id: 1, at: "", table_name: "projects", row_id: "1", action: "change", user_name: "Cooper", before: null, after: null, ...c });
 const page = (...photos: string[]) => [{ rows: [{ columns: [{ width: 1, blocks: [{ type: "gallery", images: photos.map((src) => ({ src, alt: "" })) }] }] }] }];
@@ -35,4 +39,18 @@ test("times", () => {
 test("CSV: quotes, and nothing a spreadsheet would run as a formula", () => {
   const csv = toCsv([{ id: 1, text: '=HYPERLINK("x")', phone: "+61 400 000 000", n: -5, list: ["a"] }, { id: 2, extra: "a,b" }]);
   assert.equal(csv, '﻿id,text,phone,n,list,extra\r\n1,"\'=HYPERLINK(""x"")",+61 400 000 000,-5,"[""a""]",\r\n2,,,,,"a,b"\r\n');
+});
+
+test("saving a location in /admin keeps the job in the same area on the portfolio page", () => {
+  for (const [text, list] of Object.entries(locations as Record<string, string[][]>)) {
+    const saved = list.map(([venue, suburb, state, country]) => placeText({ venue, suburb, state, country })).join("; ");
+    assert.deepEqual(areasOf(saved), areasOf(text), `${text} / ${saved}`);
+  }
+});
+
+test("tags come from what the description says, not words that look like it", () => {
+  assert.deepEqual(suggestTags("a", "Cloud", "An aircraft suspended inside the library").structure_types, { value: ["suspended"], phrase: "Cloud | An aircraft suspended inside the library", sure: true });
+  assert.deepEqual(suggestTags("a", "Halo", "Play with perception to suspend disbelief"), {});
+  assert.equal(suggestTags("a", "Catapult", "A 10.5 metre high catapult threw it an official distance of 76.94 metres").size_m!.value, 10.5);
+  assert.equal(suggestTags("a", "Float", "Part of the festival").duration!.sure, false);
 });

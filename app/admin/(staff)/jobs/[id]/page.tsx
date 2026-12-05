@@ -4,10 +4,12 @@ import { JobForm } from "@/components/admin/JobForm";
 import { BinButton, UnbinButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
 import { lastEdit } from "@/lib/admin/edits";
-import { getJob } from "@/lib/admin/jobs";
+import { fieldOptions, getJob } from "@/lib/admin/jobs";
 import { lastEdited } from "@/lib/admin/last-edited";
 import { getPhotos } from "@/lib/admin/photos";
 import { historyPath } from "@/lib/admin/records";
+import { similarJobs } from "@/lib/admin/search";
+import { SimilarJobs } from "@/components/admin/SimilarJobs";
 
 export const metadata = { title: "Edit job" };
 export const instant = false;
@@ -16,7 +18,7 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
   const { db } = await requireStaff();
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id)) notFound();
-  const [full, edit] = await Promise.all([getJob(db, id), lastEdit(db, "projects", id)]);
+  const [full, edit, options, similar] = await Promise.all([getJob(db, id), lastEdit(db, "projects", id), fieldOptions(db), similarJobs(db, id)]);
   if (!full) notFound();
   const { sections, wp_path, updated_at, deleted_at, ...job } = full;
   return (
@@ -34,7 +36,8 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
         </>
       ) : (
         <>
-          <JobForm key={id} version={updated_at} job={job} photos={getPhotos(sections)} imported={!!wp_path} />
+          <JobForm key={id} version={updated_at} job={job} options={options} photos={getPhotos(sections)} imported={!!wp_path} />
+          <SimilarJobs jobs={similar} />
           <p className="admin__bin">
             <BinButton table="projects" id={String(id)} name={job.title} note={job.show_on_website ? "It will come off the website." : undefined} />
           </p>

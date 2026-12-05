@@ -5,16 +5,16 @@
 const AREAS: [name: string, places: RegExp][] = [
   [
     "Sydney",
-    /sydney|bondi|rhodes|blacktown|cabramatta|parramatta|chatswood|ultimo|wynyard|martin place|barangaroo|\bmca\b|australian museum|\bqvb\b/i,
+    /sydney|bondi|rhodes|blacktown|cabramatta|parramatta|chatswood|ultimo|wynyard|martin place|barangaroo|\bmca\b|australian museum|\bqvb\b|\b(?:haymarket|eveleigh|chippendale|moore park|the rocks|darlinghurst|paddington|zetland|liverpool|potts point|dawes point|brookvale|oakhurst|alexandria|redfern|surry hills|newtown|pyrmont|manly|marrickville|darling harbour|circular quay), NSW\b/i,
   ],
   ["Regional NSW", /wollongong|shellharbour|newcastle/i],
-  ["Victoria", /melbourne|victoria|natimuk|geelong/i],
-  ["Queensland", /queensland|brisbane|gold coast|woodford|birdsville/i],
-  ["Western Australia", /perth|western australia/i],
-  ["South Australia", /adelaide|south australia/i],
-  ["Tasmania", /tasmania|hobart/i],
-  ["ACT", /canberra/i],
-  ["Northern Territory", /darwin|northern territory/i],
+  ["Victoria", /melbourne|(?<!queen )victoria|natimuk|geelong|(?:^|[,;] )VIC\b/i],
+  ["Queensland", /queensland|brisbane|gold coast|woodford|birdsville|(?:^|[,;] )QLD\b/i],
+  ["Western Australia", /perth|western australia|(?:^|[,;] )WA\b/i],
+  ["South Australia", /adelaide|south australia|(?:^|[,;] )SA\b/i],
+  ["Tasmania", /tasmania|hobart|(?:^|[,;] )TAS\b/i],
+  ["ACT", /canberra|(?:^|[,;] )ACT\b/i],
+  ["Northern Territory", /darwin|northern territory|(?:^|[,;] )NT\b/i],
   ["Overseas", /new zealand|auckland|fiji|qatar|germany|scotland|south africa|namibia/i],
 ];
 

@@ -26,7 +26,7 @@ import { adminClient } from "./supabase-admin";
 type Details = { client?: string; location?: string; year?: number; types?: JobType[] };
 type Field = keyof Details;
 type Guess = { value: string | number | JobType[]; why: string };
-type Entry = Details & { guess?: Partial<Record<Field, Guess>>; /** A note for whoever edits the JSON. */ check?: string };
+type Entry = Details & { guess?: Partial<Record<Field, Guess>>; /** Asked on /admin/needs-details/ until staff answer. */ question?: Partial<Record<Field, string>>; /** A note for whoever edits the JSON. */ check?: string };
 
 const FIELDS: Field[] = ["client", "location", "year", "types"];
 const ROOT = path.resolve(import.meta.dirname, "..");

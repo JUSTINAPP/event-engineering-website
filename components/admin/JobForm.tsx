@@ -3,14 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { photoUploads, saveJob } from "@/lib/admin/actions";
-import type { Job, PhotoRef, SaveState } from "@/lib/admin/job";
+import type { FieldName, FieldOptions, Job, PhotoRef, SaveState } from "@/lib/admin/job";
+import { TAG_FIELDS } from "@/lib/admin/tags";
 import type { Img } from "@/lib/content/types";
+import { JobField } from "./JobField";
 import { PhotoPicker, type Photo } from "./PhotoPicker";
 import { resize } from "./resize";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
-import { TypeChecks } from "./TypeChecks";
 
-type Props = { job: Job | null; photos: Img[]; /** From the old website */ imported?: boolean };
+type Props = { job: Job | null; options: FieldOptions; photos: Img[]; /** From the old website */ imported?: boolean };
 
 const SAVED_COVER = "saved-cover";
 
@@ -34,7 +35,7 @@ export function JobForm({ version = "new", ...props }: Props & { version?: strin
 }
 
 /** Photos upload as soon as they're added, so saving is quick. */
-function Fields({ job, photos: saved, imported, setDirty, onAdded }: Props & { setDirty: (dirty: boolean) => void; onAdded: () => void }) {
+function Fields({ job, options, photos: saved, imported, setDirty, onAdded }: Props & { setDirty: (dirty: boolean) => void; onAdded: () => void }) {
   const router = useRouter();
   const { toast } = useSafetyNets();
   const edits = useRef(0);
@@ -111,7 +112,13 @@ function Fields({ job, photos: saved, imported, setDirty, onAdded }: Props & { s
     });
   }
 
-  const field = (name: "title" | "client" | "location" | "start_date" | "end_date" | "year", label: string, input: ReactNode) => (
+  const detail = (name: FieldName) => (
+    <div key={name}>
+      <JobField field={name} value={name === "location" ? job?.places : job?.[name]} options={options} onEdit={edited} />
+      {state.errors?.[name] && <span className="admin__error">{state.errors[name]}</span>}
+    </div>
+  );
+  const field = (name: "title" | "start_date" | "end_date" | "year", label: string, input: ReactNode) => (
     <div>
       <label>
         {label}
@@ -132,9 +139,9 @@ function Fields({ job, photos: saved, imported, setDirty, onAdded }: Props & { s
     >
       {field("title", "Title", <input name="title" defaultValue={job?.title} required maxLength={200} />)}
       {imported && <p className="admin__help">This job came from the old website. Its page keeps the heading and text written there.</p>}
-      {field("client", "Client", <input name="client" defaultValue={job?.client ?? ""} maxLength={200} />)}
-      {field("location", "Location", <input name="location" defaultValue={job?.location ?? ""} maxLength={200} />)}
-      <TypeChecks value={job?.types} />
+      {detail("client")}
+      {detail("location")}
+      {detail("types")}
       <div className="admin__gaps">
         {field(
           "start_date",
@@ -144,6 +151,8 @@ function Fields({ job, photos: saved, imported, setDirty, onAdded }: Props & { s
         {field("end_date", "End date", <input name="end_date" type="date" defaultValue={job?.end_date ?? ""} />)}
         {!hasStart && field("year", "Or just the year", <input name="year" inputMode="numeric" maxLength={4} defaultValue={job?.year ?? ""} />)}
       </div>
+
+      {TAG_FIELDS.map(detail)}
 
       <PhotoPicker
         photos={photos}

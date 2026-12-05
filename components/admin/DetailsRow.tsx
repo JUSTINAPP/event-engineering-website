@@ -1,53 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { fillDetails } from "@/lib/admin/actions";
-import type { DetailField, SaveState } from "@/lib/admin/job";
-import { JOB_TYPE_NAMES, type JobType } from "@/lib/content/job-types";
+import type { FieldName, FieldOptions, SaveState } from "@/lib/admin/job";
+import { JobField } from "./JobField";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
-import { TypeChecks } from "./TypeChecks";
 
-export type Hints = { client?: string; location?: string; year?: number; types?: JobType[] };
+export type Ask = {
+  field: FieldName;
+  /** What it is now, when there's a question about it */
+  value?: unknown;
+  question?: string;
+  /** A likely answer: tap to use it */
+  maybe?: { value: unknown; label: string; why?: string };
+  help?: string;
+};
 
-const LABELS = { client: "Client", location: "Location", year: "Year" };
-
-/** One job's blank details. The row goes away once nothing is missing. */
-export function DetailsRow(props: { id: number; title: string; missing: DetailField[]; hints: Hints; published: string }) {
-  const { id, title, missing, hints, published } = props;
-  const form = useRef<HTMLFormElement>(null);
+/** What's missing from one job. The row goes away once there's nothing left to ask. */
+export function DetailsRow({ id, title, asks, options }: { id: number; title: string; asks: Ask[]; options: FieldOptions }) {
   const [state, setState] = useState<SaveState>({ status: "idle" });
+  const [used, setUsed] = useState<FieldName[]>([]);
   const [pending, start] = useTransition();
   const { toast } = useSafetyNets();
   const [, setDirty] = useUnsaved();
 
-  const use = (field: DetailField) => {
-    form.current!.querySelectorAll<HTMLInputElement>(`[name="${field}"]`).forEach((input) => {
-      if (field === "types") input.checked = hints.types!.includes(input.value as JobType);
-      else input.value = String(hints[field]);
-    });
-    setDirty(true);
-  };
-  const hint = (field: DetailField) => {
-    const value = hints[field];
-    if (!value || (Array.isArray(value) && !value.length)) return null;
-    return (
-      <button type="button" className="admin__link" onClick={() => use(field)}>
-        Maybe {Array.isArray(value) ? value.map((t) => JOB_TYPE_NAMES[t]).join(", ") : value}
-      </button>
-    );
-  };
-
   return (
     <form
-      ref={form}
       className="admin__form"
       onChange={() => setDirty(true)}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        const done = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "done";
         start(async () => {
-          const next = await fillDetails(id, data).catch((): SaveState => ({ status: "error", message: "Sorry, that didn't save. Please try again." }));
+          const next = await fillDetails(id, data, done).catch((): SaveState => ({ status: "error", message: "Sorry, that didn't save. Please try again." }));
           if (next.status === "saved") toast({ message: next.message!, undo: next.undo });
           start(() => {
             setState(next.status === "saved" ? { status: "idle" } : next);
@@ -60,27 +47,42 @@ export function DetailsRow(props: { id: number; title: string; missing: DetailFi
         <Link href={`/admin/jobs/${id}/`}>{title}</Link>
       </h2>
       <div className="admin__gaps">
-        {missing.map((field) =>
-          field === "types" ? (
-            <div key={field}>
-              <TypeChecks />
-              {hint(field)}
-            </div>
-          ) : (
-            <div key={field}>
-              <label>
-                {LABELS[field]}
-                <input name={field} inputMode={field === "year" ? "numeric" : undefined} maxLength={field === "year" ? 4 : 200} />
-              </label>
-              {hint(field) ?? (field === "year" && <span className="admin__help">Page published in {published}</span>)}
-              {state.errors?.[field] && <span className="admin__error">{state.errors[field]}</span>}
-            </div>
-          ),
-        )}
+        {asks.map(({ field, value, question, maybe, help }) => (
+          <div key={field} className={field === "location" ? "admin__wide" : undefined}>
+            <input type="hidden" name="asked" value={field} />
+            {question && <input type="hidden" name="question" value={field} />}
+            <JobField
+              key={String(used.includes(field))}
+              field={field}
+              value={used.includes(field) ? maybe!.value : value}
+              options={options}
+              onEdit={() => setDirty(true)}
+            />
+            {question && <p className="admin__help">{question}</p>}
+            {maybe && !used.includes(field) && (
+              <button
+                type="button"
+                className="admin__link"
+                onClick={() => {
+                  setUsed([...used, field]);
+                  setDirty(true);
+                }}
+              >
+                Maybe {maybe.label}
+              </button>
+            )}
+            {maybe?.why && <p className="admin__help">{maybe.why}</p>}
+            {help && <p className="admin__help">{help}</p>}
+            {state.errors?.[field] && <span className="admin__error">{state.errors[field]}</span>}
+          </div>
+        ))}
       </div>
       <div className="admin__save">
         <button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save"}
+        </button>
+        <button type="submit" value="done" className="admin__link" disabled={pending}>
+          Save, and stop asking about the rest
         </button>
         <span role="status">{state.message}</span>
       </div>

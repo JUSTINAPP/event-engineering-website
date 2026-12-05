@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { QuickSearch } from "@/components/admin/QuickSearch";
 import { SafetyNets } from "@/components/admin/SafetyNets";
 import { signOut } from "@/lib/admin/login";
 
@@ -9,6 +10,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     <SafetyNets>
       <nav className="admin__nav" aria-label="Staff">
         <Link href="/admin/">Jobs</Link>
+        <QuickSearch />
         <Link href="/admin/needs-details/">Needs details</Link>
         <Link href="/admin/enquiries/">Enquiries</Link>
         <Link href="/admin/bin/">Bin</Link>

@@ -14,6 +14,7 @@
     "db:export": "tsx scripts/db-export.ts",
     "db:purge": "tsx scripts/purge-bin.ts",
     "jobs:details": "tsx scripts/job-details.ts",
+    "jobs:tags": "tsx scripts/job-tags.ts",
     "staff:add": "tsx scripts/add-staff.ts",
     "images:migrate": "tsx scripts/migrate-images.ts",
     "predev": "npm run content",

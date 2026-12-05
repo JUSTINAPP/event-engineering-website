@@ -1,6 +1,7 @@
 /** Job fields and checks shared by the /admin screens (browser) and Server Actions. */
 import { JOB_TYPE_NAMES, type JobType } from "../content/job-types";
 import type { Img } from "../content/types";
+import { TAG_FIELDS, type ScaleLimits, type TagField, type Tags } from "./tags";
 
 export type Details = {
   client: string | null;
@@ -9,24 +10,42 @@ export type Details = {
   types: JobType[];
 };
 
-export type Job = Details & {
-  id: number;
-  slug: string;
-  path: string;
-  title: string;
-  start_date: string | null;
-  end_date: string | null;
-  show_on_website: boolean;
-  featured_image: Img | null;
-  published_at: string;
-};
+/** state is for Australia; country is for everywhere else. */
+export type Place = { venue: string; suburb: string; state: string; country: string };
+export const PLACE_PARTS = ["venue", "suburb", "state", "country"] as const;
+export const STATES = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"];
+
+/** "Carriageworks, Eveleigh, NSW" */
+export const placeText = (p: Place) => PLACE_PARTS.map((k) => p[k]).filter(Boolean).join(", ");
+
+export type Job = Details &
+  Tags & {
+    /** The location in parts. `location` is how the website shows it. */
+    places: Place[];
+    /** Details staff have checked, so nothing asks about them again. */
+    checked: string[];
+    id: number;
+    slug: string;
+    path: string;
+    title: string;
+    start_date: string | null;
+    end_date: string | null;
+    show_on_website: boolean;
+    featured_image: Img | null;
+    published_at: string;
+  };
 
 export const DETAIL_FIELDS = ["client", "location", "year", "types"] as const;
 export type DetailField = (typeof DETAIL_FIELDS)[number];
 
-const blank = (v: Details[DetailField]) => v === null || v === "" || (Array.isArray(v) && !v.length);
+export type FieldName = DetailField | TagField;
+/** What the job fields suggest as you type. */
+export type FieldOptions = { clients: string[]; materials: string[]; places: Place[]; scale: ScaleLimits };
 
-export const missingDetails = (job: Details): DetailField[] => DETAIL_FIELDS.filter((f) => blank(job[f]));
+const blank = (v: unknown) => v === null || v === "" || (Array.isArray(v) && !v.length);
+
+export const missingDetails = (job: Details & { checked: string[] }): DetailField[] => DETAIL_FIELDS.filter((f) => blank(job[f]) && !job.checked.includes(f));
+export const missingTags = (job: Tags & { checked: string[] }): TagField[] => TAG_FIELDS.filter((f) => blank(job[f]) && !job.checked.includes(f));
 
 export const isJobType = (v: unknown): v is JobType => typeof v === "string" && Object.hasOwn(JOB_TYPE_NAMES, v);
 

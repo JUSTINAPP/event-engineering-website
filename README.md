@@ -10,7 +10,7 @@ npm run dev        # http://localhost:3000 (runs `npm run content` first)
 npm run build      # production build (also runs `npm run content` first)
 npm run typecheck
 npm run lint
-npm test           # database triggers and history wording, in an in-memory Postgres
+npm test           # database triggers, search and wording, in an in-memory Postgres
 ```
 
 ### Local database
@@ -90,7 +90,25 @@ Each project has a `client`, `location`, `year`, `types` (the service page slugs
 
 - The public only sees projects with both `published` and `show_on_website` on; the database enforces it. New projects start with `show_on_website` off.
 - The portfolio page filters by type, client and area, kept in the URL. Locations are free text, so `lib/content/areas.ts` groups them into areas; add new places there.
-- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`. Add `-- --apply` to save them to Supabase; it only fills blank fields. Staff fill in the rest at `/admin/needs-details/`.
+- `npm run jobs:details` works out the details from the WordPress export and `data/job-details.json`. Add `-- --apply` to save them to Supabase; it only fills blank fields. Staff fill in the rest at `/admin/needs-details/`. A `question` in that file is asked there until someone answers it.
+
+### Tags, clients and locations
+
+- Engineering tags are columns on each job: `structure_types`, `settings` (indoor/outdoor), `duration` (temporary/permanent), `size_m` (largest dimension) and `materials`.
+- **What small, medium and large mean** is the one row in the `scale_limits` table. Change it in the Supabase dashboard and every job and filter follows.
+- `clients` and `locations` list each client and place once. Don't edit them: triggers keep them matching `projects.client` (several are separated by semicolons) and `projects.places`.
+- `projects.location` is the text the website shows. Changing a job's location in `/admin` rewrites it. The portfolio's areas come from that text (`lib/content/areas.ts`).
+- `npm run jobs:tags` suggests tags from the wording on each job's page (rules in `lib/admin/tags.ts`) and locations from `data/job-locations.json`, and lists them in `docs/job-tags-review.md`. Add `-- --apply` to save them. Like every script here, it uses the database in `.env.local`.
+
+### Search
+
+`search_jobs()` in the database does the searching, filtering, sorting and counting (`supabase/migrations/20261205000004_job_search.sql`), and `similar_jobs()` finds jobs with the most in common. Both work for any signed-in staff member, so the phone app can call them:
+
+```ts
+await supabase.rpc("search_jobs", { q: "hanging", filters: ["type:public-art"], sort: "best", max_rows: 20 });
+```
+
+Add synonyms in the `search_synonyms` table. In `/admin`, press Cmd+K (Ctrl+K on Windows) to search from any page.
 
 ## Staff backend (`/admin`)
 
