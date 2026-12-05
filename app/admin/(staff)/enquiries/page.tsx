@@ -1,4 +1,9 @@
+import Link from "next/link";
+import { BinButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
+import { lastEdits } from "@/lib/admin/edits";
+import { lastEdited } from "@/lib/admin/last-edited";
+import { historyPath } from "@/lib/admin/records";
 import { DETAILS, PROJECT_TYPES } from "@/lib/forms/validate";
 
 export const metadata = { title: "Enquiries" };
@@ -23,10 +28,12 @@ export default async function EnquiriesPage() {
   const { data, error } = await db
     .from("form_submissions")
     .select("id, form, name, email, message, fields, files, created_at")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw new Error(`form_submissions: ${error.message}`);
   const submissions = data as Submission[];
+  const edits = await lastEdits(db, "form_submissions", submissions.map((s) => s.id));
   return (
     <>
       <h1>Enquiries</h1>
@@ -37,7 +44,7 @@ export default async function EnquiriesPage() {
             <h2>{s.name || s.email}</h2>
             <p className="admin__help">
               {when(s.created_at)}
-              {s.form === "newsletter" && " · Newsletter sign-up"}
+              {s.form === "newsletter" && " · Newsletter sign-up"} · {lastEdited(edits.get(s.id), true)}
             </p>
             <dl className="admin__fields">
               <dt>Email</dt>
@@ -67,6 +74,10 @@ export default async function EnquiriesPage() {
                 ))}
               </ul>
             )}
+            <div className="admin__save">
+              <Link href={historyPath("form_submissions", s.id)}>History</Link>
+              <BinButton table="form_submissions" id={s.id} name={s.name || s.email} />
+            </div>
           </li>
         ))}
       </ul>

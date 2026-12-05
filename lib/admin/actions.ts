@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import type { Img } from "../content/types";
 import { requireStaff, type StaffDb } from "./auth";
+import { lastEdit } from "./edits";
 import { DETAIL_FIELDS, isJobType, type Job, type PhotoRef, type SaveState } from "./job";
 import { getJob, jobPage, newSlug, type FullJob } from "./jobs";
 import { getPhotos, setPhotos } from "./photos";
@@ -77,6 +78,12 @@ const failed = (e: { message: string }): SaveState => {
   return { status: "error", message: "Sorry, that didn't save. Please try again." };
 };
 
+/** The change just made to a job, so it can be undone. Not if saving changed nothing, or someone else has edited it since. */
+async function undoable(db: StaffDb, me: string, id: number, before?: number): Promise<number | undefined> {
+  const edit = await lastEdit(db, "projects", id);
+  return edit && edit.id !== before && edit.user_id === me ? edit.id : undefined;
+}
+
 /** Add a job (id null) or save changes to one. */
 export async function saveJob(
   id: number | null,
@@ -84,9 +91,10 @@ export async function saveJob(
   photos: PhotoRef[],
   cover: PhotoRef | null,
 ): Promise<SaveState & { id?: number }> {
-  const { db } = await requireStaff();
-  const old: FullJob | null = id === null ? null : await getJob(db, id);
-  if (id !== null && !old) return { status: "error", message: "This job no longer exists." };
+  const { db, id: me } = await requireStaff();
+  const [old, before]: [FullJob | null, number | undefined] =
+    id === null ? [null, undefined] : await Promise.all([getJob(db, id), lastEdit(db, "projects", id).then((e) => e?.id)]);
+  if (id !== null && (!old || old.deleted_at)) return { status: "error", message: "This job no longer exists." };
 
   const errors: Record<string, string> = {};
   checkLengths(data, errors);
@@ -141,14 +149,19 @@ export async function saveJob(
     if (error) return failed(error);
   }
   refreshSite();
-  return { status: "saved", id: savedId!, message: show_on_website ? "Saved. It's on the website." : "Saved as a draft." };
+  return {
+    status: "saved",
+    id: savedId!,
+    message: show_on_website ? "Saved. It's on the website." : "Saved as a draft.",
+    undo: await undoable(db, me, savedId!, before),
+  };
 }
 
 /** Fill in a job's missing details. Blank answers leave the job as it was. */
 export async function fillDetails(id: number, data: FormData): Promise<SaveState> {
-  const { db } = await requireStaff();
-  const job = await getJob(db, id);
-  if (!job) return { status: "error", message: "This job no longer exists." };
+  const { db, id: me } = await requireStaff();
+  const [job, before] = await Promise.all([getJob(db, id), lastEdit(db, "projects", id)]);
+  if (!job || job.deleted_at) return { status: "error", message: "This job no longer exists." };
 
   const errors: Record<string, string> = {};
   checkLengths(data, errors);
@@ -167,5 +180,5 @@ export async function fillDetails(id: number, data: FormData): Promise<SaveState
   const { error } = await db.from("projects").update({ ...patch, ...sections }).eq("id", id);
   if (error) return failed(error);
   refreshSite();
-  return { status: "saved", message: "Saved." };
+  return { status: "saved", message: `Saved ${job.title}.`, undo: await undoable(db, me, id, before?.id) };
 }

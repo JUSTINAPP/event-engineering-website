@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { toCsv } from "../lib/admin/export";
+import { describe, differences, willChange, type Change } from "../lib/admin/history";
+import { ago } from "../lib/format";
+
+const change = (c: Partial<Change>): Change => ({ id: 1, at: "", table_name: "projects", row_id: "1", action: "change", user_name: "Cooper", before: null, after: null, ...c });
+const page = (...photos: string[]) => [{ rows: [{ columns: [{ width: 1, blocks: [{ type: "gallery", images: photos.map((src) => ({ src, alt: "" })) }] }] }] }];
+
+test("changes read as plain English", () => {
+  assert.equal(describe(change({ before: { location: "Sydney" }, after: { location: "Melbourne" } })), "Cooper changed Location from Sydney to Melbourne");
+  assert.equal(
+    describe(change({ before: { client: null, types: ["events"], show_on_website: false }, after: { client: "Vivid", types: ["events", "film-tv"], show_on_website: true } })),
+    "Cooper set Client to Vivid, changed Type from Events to Events, Film & TV and put it on the website",
+  );
+  assert.equal(describe(change({ action: "bin" })), "Cooper put it in the bin");
+  assert.equal(describe(change({ action: "add", table_name: "form_submissions", user_name: null })), "Sent from the website");
+});
+
+test("photos are counted, and page text that follows the details isn't mentioned", () => {
+  assert.deepEqual(differences({ sections: page("a", "b") }, { sections: page("b", "c", "d") }), ["added 2 photos", "removed 1 photo"]);
+  assert.deepEqual(differences({ sections: page("a", "b") }, { sections: page("b", "a") }), ["reordered the photos"]);
+  assert.deepEqual(differences({ title: "A", sections: [] }, { title: "B", sections: [{ rows: [] }] }), ["changed Title from A to B"]);
+});
+
+test("restoring says what it will do", () => {
+  assert.deepEqual(willChange({ location: "Sydney", year: 2024 }, { location: null, year: 2023 }), ["change Location from Sydney to blank", "change Year from 2024 to 2023"]);
+});
+
+test("times", () => {
+  const now = Date.parse("2026-12-05T10:00:00Z");
+  assert.deepEqual(["2026-12-05T09:59:40Z", "2026-12-05T09:58:00Z", "2026-12-05T07:00:00Z", "2026-12-04T08:00:00Z", "2026-11-01T00:00:00Z"].map((t) => ago(t, now)), ["just now", "2 min ago", "3 hr ago", "yesterday", "1 Nov 2026"]);
+});
+
+test("CSV: quotes, and nothing a spreadsheet would run as a formula", () => {
+  const csv = toCsv([{ id: 1, text: '=HYPERLINK("x")', phone: "+61 400 000 000", n: -5, list: ["a"] }, { id: 2, extra: "a,b" }]);
+  assert.equal(csv, '﻿id,text,phone,n,list,extra\r\n1,"\'=HYPERLINK(""x"")",+61 400 000 000,-5,"[""a""]",\r\n2,,,,,"a,b"\r\n');
+});

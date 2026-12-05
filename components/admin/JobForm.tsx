@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { photoUploads, saveJob } from "@/lib/admin/actions";
 import type { Job, PhotoRef, SaveState } from "@/lib/admin/job";
 import type { Img } from "@/lib/content/types";
 import { PhotoPicker, type Photo } from "./PhotoPicker";
 import { resize } from "./resize";
+import { useSafetyNets, useUnsaved } from "./SafetyNets";
 import { TypeChecks } from "./TypeChecks";
 
-type Props = { job: Job | null; photos: Img[]; /** From the old website */ imported?: boolean; justAdded?: boolean };
+type Props = { job: Job | null; photos: Img[]; /** From the old website */ imported?: boolean };
 
 const SAVED_COVER = "saved-cover";
 
@@ -20,18 +21,36 @@ async function put(url: string, body: Blob) {
   if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
 }
 
-/** Log a new job or edit one. Photos upload as soon as they're added, so saving is quick. */
-export function JobForm({ job, photos: saved, imported, justAdded }: Props) {
+/**
+ * Log a new job or edit one. Starts again from what's saved when `version` changes
+ * (after saving, undo or restore), but never while there are unsaved changes.
+ */
+export function JobForm({ version = "new", ...props }: Props & { version?: string }) {
+  const [dirty, setDirty] = useUnsaved();
+  const [shown, setShown] = useState(version);
+  const [added, setAdded] = useState(0);
+  if (!dirty && shown !== version) setShown(version);
+  return <Fields key={`${shown}-${added}`} {...props} setDirty={setDirty} onAdded={() => setAdded((n) => n + 1)} />;
+}
+
+/** Photos upload as soon as they're added, so saving is quick. */
+function Fields({ job, photos: saved, imported, setDirty, onAdded }: Props & { setDirty: (dirty: boolean) => void; onAdded: () => void }) {
   const router = useRouter();
+  const { toast } = useSafetyNets();
+  const edits = useRef(0);
+  const edited = () => {
+    edits.current++;
+    setDirty(true);
+  };
   const [photos, setPhotos] = useState<Photo[]>(() => saved.map((i, n) => ({ key: `${n}-${i.src}`, url: thumb(i), ref: { src: i.src } })));
   // Imported jobs often have a cover that isn't one of the page's photos
-  const [oldCover, setOldCover] = useState(() => (job?.featured_image && !saved.some((i) => i.src === job.featured_image!.src) ? job.featured_image : null));
+  const [oldCover] = useState(() => (job?.featured_image && !saved.some((i) => i.src === job.featured_image!.src) ? job.featured_image : null));
   const [coverKey, setCoverKey] = useState<string | undefined>(() =>
     oldCover ? SAVED_COVER : photos.find((p) => "src" in p.ref! && p.ref.src === job?.featured_image?.src)?.key,
   );
   const [hasStart, setHasStart] = useState(!!job?.start_date);
   const [photoError, setPhotoError] = useState("");
-  const [state, setState] = useState<SaveState>(justAdded ? { status: "saved", message: "Saved." } : { status: "idle" });
+  const [state, setState] = useState<SaveState>({ status: "idle" });
   const [pending, start] = useTransition();
 
   const uploading = photos.filter((p) => !p.ref).length;
@@ -41,6 +60,7 @@ export function JobForm({ job, photos: saved, imported, justAdded }: Props) {
   async function addPhotos(files: File[]) {
     const added = files.map((file) => ({ file, key: crypto.randomUUID(), url: URL.createObjectURL(file) }));
     if (!added.length) return;
+    edited();
     setPhotoError("");
     setPhotos((all) => [...all, ...added.map(({ key, url }) => ({ key, url }))]);
     const remove = (keys: string[]) => setPhotos((all) => all.filter((p) => !keys.includes(p.key)));
@@ -67,18 +87,26 @@ export function JobForm({ job, photos: saved, imported, justAdded }: Props) {
   }
 
   function save(data: FormData) {
+    const saving = edits.current;
     start(async () => {
       const coverRef = cover === SAVED_COVER ? { src: oldCover!.src } : (photos.find((p) => p.key === cover)?.ref ?? null);
       const result = await saveJob(job?.id ?? null, data, photos.map((p) => p.ref!), coverRef).catch(
         (): Awaited<ReturnType<typeof saveJob>> => ({ status: "error", message: "Sorry, that didn't save. Please try again." }),
       );
-      if (result.status === "saved" && !job) {
-        router.replace(`/admin/jobs/${result.id}/?added`);
+      if (result.status !== "saved") {
+        start(() => setState(result));
         return;
       }
+      toast({ message: result.message!, undo: result.undo });
       start(() => {
-        setState(result);
-        if (result.status === "saved" && cover !== SAVED_COVER) setOldCover(null);
+        setState({ status: "idle" });
+        // Keep anything typed while it was saving
+        if (edits.current === saving) setDirty(false);
+        if (!job) {
+          // Next.js keeps this page as it was, so clear it for the next new job
+          onAdded();
+          router.replace(`/admin/jobs/${result.id}/`);
+        }
       });
     });
   }
@@ -96,6 +124,7 @@ export function JobForm({ job, photos: saved, imported, justAdded }: Props) {
   return (
     <form
       className="admin__form"
+      onChange={edited}
       onSubmit={(e) => {
         e.preventDefault();
         save(new FormData(e.currentTarget));
@@ -118,7 +147,10 @@ export function JobForm({ job, photos: saved, imported, justAdded }: Props) {
 
       <PhotoPicker
         photos={photos}
-        setPhotos={setPhotos}
+        setPhotos={(update) => {
+          setPhotos(update);
+          edited();
+        }}
         cover={cover}
         setCover={setCoverKey}
         oldCover={oldCover && { key: SAVED_COVER, url: thumb(oldCover) }}

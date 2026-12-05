@@ -10,7 +10,7 @@ export const getStaff = cache(async () => {
   if (!data.user) return null;
   const { data: isStaff, error } = await db.rpc("is_staff");
   if (error) throw new Error(`is_staff: ${error.message}`);
-  return isStaff === true ? { db, email: data.user.email ?? "" } : null;
+  return isStaff === true ? { db, id: data.user.id, email: data.user.email ?? "" } : null;
 });
 
 /** Call this in every admin page and Server Action; anyone else goes to the login page. */

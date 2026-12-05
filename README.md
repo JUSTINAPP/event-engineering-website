@@ -10,7 +10,21 @@ npm run dev        # http://localhost:3000 (runs `npm run content` first)
 npm run build      # production build (also runs `npm run content` first)
 npm run typecheck
 npm run lint
+npm test           # database triggers and history wording, in an in-memory Postgres
 ```
+
+### Local database
+
+`npm run dev` uses the hosted Supabase project in `.env.local`. To work without touching it, use a local copy in Docker:
+
+```bash
+npm run dev:local      # start: open Docker Desktop first. Prints a link to sign in to /admin
+                       # Ctrl+C stops the site
+npx supabase stop      # stop the local database, keeping its data
+npx supabase db reset  # wipe it; the next dev:local loads the WordPress export again
+```
+
+The first start takes a few minutes. Local keys aren't saved to a file, and no emails are sent.
 
 ## Content
 
@@ -65,7 +79,7 @@ Not set up yet. To set it up:
 
 Tables: `pages` (incl. services), `team`, `projects`, `news`, `categories` (project and news), `tags`, the join tables `project_categories`, `project_tags` and `news_categories`, `media` (the WordPress media library), `redirects` and `form_submissions`.
 Page bodies are stored as JSON (`sections`) in the same block model as `lib/content/types.ts`.
-Anyone can read published content. Staff can also read everything in `projects` and `form_submissions`, and add and edit projects; everything else needs the secret key.
+Anyone can read published content. Staff can also read everything in `projects` and `form_submissions`, add and edit projects, and put enquiries in the bin; everything else needs the secret key.
 
 Content reads are cached for an hour in Supabase mode; call `revalidateTag("pages" | "projects" | "posts" | "taxonomies")` to refresh sooner.
 `next.config.ts` still takes redirects from `lib/redirects.ts`; the `redirects` table is a copy for managing them in Supabase later.
@@ -88,3 +102,14 @@ Staff log jobs, edit them, fill in missing details and read enquiries.
 - Photos are resized in the browser and stored under `jobs/` in the public `media` bucket, so a draft's photos can be opened by anyone with the exact link.
 - Imported jobs keep their page layout and text: `/admin` changes their details, cover and photos (`lib/admin/photos.ts`). Jobs logged in `/admin` get a simple page (`jobPage` in `lib/admin/jobs.ts`).
 - New jobs have no categories, so they show in the portfolio but not in the service pages' category lists.
+
+### Safety nets
+
+`supabase/migrations/20261205000002_safety_nets.sql` covers `projects`, `form_submissions` and `media`:
+
+- **History:** triggers save every change to `audit_log` (who, when, before and after). Staff can read it; nobody can change it, not even the secret key. Names come from `npm run staff:add -- name@example.com --name=Cooper`.
+- **Undo:** saving shows an Undo button, and each record's History page can restore any version (`restore_version()`).
+- **Bin:** deleting sets `deleted_at`, which hides a record from the public. Records can't be deleted without it. After 30 days they're deleted for good with their uploaded files, by a daily Vercel task (`vercel.json`; set `CRON_SECRET`) or `npm run db:purge`. Deleting an enquiry for good also erases it from the history, except who put it in the bin and when.
+- **Export:** the Export link in `/admin`, or `npm run db:export`, saves every table as JSON and CSV in a dated zip. It includes enquiries, so keep it private. Photos and drawings aren't in it.
+
+To cover a new table that staff can edit, add `select public.protect_table('public.<table>');` to its migration and add it to `lib/admin/records.ts`. `npm test` fails until the first is done.

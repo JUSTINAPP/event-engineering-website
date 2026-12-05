@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { fillDetails } from "@/lib/admin/actions";
 import type { DetailField, SaveState } from "@/lib/admin/job";
 import { JOB_TYPE_NAMES, type JobType } from "@/lib/content/job-types";
+import { useSafetyNets, useUnsaved } from "./SafetyNets";
 import { TypeChecks } from "./TypeChecks";
 
 export type Hints = { client?: string; location?: string; year?: number; types?: JobType[] };
@@ -17,12 +18,15 @@ export function DetailsRow(props: { id: number; title: string; missing: DetailFi
   const form = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<SaveState>({ status: "idle" });
   const [pending, start] = useTransition();
+  const { toast } = useSafetyNets();
+  const [, setDirty] = useUnsaved();
 
   const use = (field: DetailField) => {
     form.current!.querySelectorAll<HTMLInputElement>(`[name="${field}"]`).forEach((input) => {
       if (field === "types") input.checked = hints.types!.includes(input.value as JobType);
       else input.value = String(hints[field]);
     });
+    setDirty(true);
   };
   const hint = (field: DetailField) => {
     const value = hints[field];
@@ -38,12 +42,17 @@ export function DetailsRow(props: { id: number; title: string; missing: DetailFi
     <form
       ref={form}
       className="admin__form"
+      onChange={() => setDirty(true)}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         start(async () => {
           const next = await fillDetails(id, data).catch((): SaveState => ({ status: "error", message: "Sorry, that didn't save. Please try again." }));
-          start(() => setState(next));
+          if (next.status === "saved") toast({ message: next.message!, undo: next.undo });
+          start(() => {
+            setState(next.status === "saved" ? { status: "idle" } : next);
+            if (next.status === "saved") setDirty(false);
+          });
         });
       }}
     >

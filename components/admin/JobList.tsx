@@ -13,6 +13,7 @@ type Item = {
   types: JobType[];
   draft: boolean;
   gaps: boolean;
+  edited: string;
   image?: string;
   clients: string[];
   areas: string[];
@@ -78,6 +79,7 @@ export function JobList({ jobs }: { jobs: Item[] }) {
               <span>
                 <strong>{j.title}</strong>
                 <span>{[j.client, j.location, j.year].filter(Boolean).join(" · ")}</span>
+                <span className="admin__help">{j.edited}</span>
                 {(j.draft || j.gaps) && (
                   <span>
                     {j.draft && <em>Draft</em>} {j.gaps && <em>Needs details</em>}

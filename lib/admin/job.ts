@@ -33,4 +33,4 @@ export const isJobType = (v: unknown): v is JobType => typeof v === "string" && 
 /** A photo on the job screen: one already saved, or one just uploaded to jobs/<upload>/ in the media bucket. */
 export type PhotoRef = { src: string } | { upload: string; width: number; height: number };
 
-export type SaveState = { status: "idle" | "saved" | "error"; message?: string; errors?: Record<string, string> };
+export type SaveState = { status: "idle" | "saved" | "error"; message?: string; errors?: Record<string, string>; /** The change to undo (audit_log.id) */ undo?: number };

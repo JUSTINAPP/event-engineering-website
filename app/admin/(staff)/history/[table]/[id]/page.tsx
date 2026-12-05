@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { RestoreButton } from "@/components/admin/RecordButtons";
+import { requireStaff } from "@/lib/admin/auth";
+import { describe, willChange, type Change } from "@/lib/admin/history";
+import { isRecordTable, RECORDS } from "@/lib/admin/records";
+import { ago } from "@/lib/format";
+
+export const metadata = { title: "History" };
+export const instant = false;
+
+const LIMIT = 100;
+
+export default async function HistoryPage({ params }: PageProps<"/admin/history/[table]/[id]">) {
+  const { db } = await requireStaff();
+  const { table, id } = await params;
+  if (!isRecordTable(table)) notFound();
+  const { data, error } = await db
+    .from("audit_log")
+    .select("id, at, table_name, row_id, action, user_name, before, after")
+    .eq("table_name", table)
+    .eq("row_id", id)
+    .order("id", { ascending: false })
+    .limit(LIMIT);
+  if (error) throw new Error(`audit_log: ${error.message}`);
+  const changes = data as Change[];
+  const current = changes[0]?.after;
+  const page = RECORDS[table].page(id);
+  return (
+    <>
+      <h1>{current ? RECORDS[table].title(current) : "History"}</h1>
+      <nav className="admin__tabs" aria-label="Record">
+        {page && <Link href={page}>{table === "projects" ? "Edit" : "Back"}</Link>}
+        <span aria-current="page">History</span>
+      </nav>
+      {!changes.length && <p>No history.</p>}
+      <ul className="admin__rows">
+        {changes.map((c) => {
+          const restore = current && c.after ? willChange(current, c.after) : [];
+          const full = new Date(c.at).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Sydney" });
+          return (
+            <li key={c.id}>
+              {describe(c)} · <time dateTime={c.at} title={full}>{ago(c.at)}</time>
+              {table !== "form_submissions" && restore.length > 0 && (
+                <div>
+                  <RestoreButton change={c.id} table={table} id={id} changes={restore} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {changes.length === LIMIT && <p className="admin__help">Showing the latest {LIMIT} changes.</p>}
+    </>
+  );
+}

@@ -1,0 +1,40 @@
+/**
+ * Deletes what's been in the bin for 30 days, with its uploaded files. Needs the
+ * secret key. Run daily by app/api/cron/purge, or by hand with `npm run db:purge`.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { BIN_DAYS, RECORDS, type RecordTable } from "./records";
+
+type Binned = { id: string | number; files?: string[] };
+
+/** Photos uploaded in /admin, including ones since removed from the job. Photos from the old website are shared, so they stay. */
+async function jobPhotos(db: SupabaseClient, id: string | number): Promise<string[]> {
+  const { data, error } = await db.from("audit_log").select("before, after").eq("table_name", "projects").eq("row_id", String(id));
+  if (error) throw new Error(`audit_log: ${error.message}`);
+  return [...new Set(JSON.stringify(data).match(/jobs\/[0-9a-f-]{36}\/(?:large|small)\.jpg/g))];
+}
+
+async function removeFiles(db: SupabaseClient, bucket: string, paths: string[]) {
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await db.storage.from(bucket).remove(paths.slice(i, i + 100));
+    if (error) throw new Error(`${bucket}: ${error.message}`);
+  }
+}
+
+export async function purgeBin(db: SupabaseClient): Promise<Record<string, number>> {
+  const cutoff = new Date(Date.now() - BIN_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const counts: Record<string, number> = {};
+  for (const table of Object.keys(RECORDS) as RecordTable[]) {
+    const { data, error } = await db.from(table).select("*").lt("deleted_at", cutoff);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    for (const row of data as Binned[]) {
+      // Files first: if that fails, the record is still here to try again tomorrow
+      if (table === "projects") await removeFiles(db, "media", await jobPhotos(db, row.id));
+      if (table === "form_submissions") await removeFiles(db, "enquiry-files", row.files ?? []);
+      const del = await db.from(table).delete().eq("id", row.id).lt("deleted_at", cutoff);
+      if (del.error) throw new Error(`${table}: ${del.error.message}`);
+    }
+    counts[table] = data.length;
+  }
+  return counts;
+}
