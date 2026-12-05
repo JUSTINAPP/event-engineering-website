@@ -45,7 +45,7 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 ## Handoff
 
-*Updated 2026-12-06 by Claude Code. Paused at Cooper's request, near his usage limit. Everything below is committed and pushed.*
+*Updated 2026-12-06 by Claude Code. Paused again at Cooper's request, after steps 1–5. Everything is committed and pushed. Resume at step 6.*
 
 - **Doing now:** Backlog C, Stage 2 Project Finder.
   - Branch: `cooper/stage-2-finder`.
@@ -73,12 +73,9 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
   1. ~~`app/finder/finder.css`~~ **done** (2026-12-06). Make it phone-first: 375 px wide, 44 px tap targets, `.finder__*` classes as used in `Finder.tsx` and `page.tsx`, reusing the admin CSS variables.
   2. ~~`proxy.ts`~~ **done:** `/finder/` is guarded like `/admin/` and sets the `after-sign-in` cookie (`lib/admin/signed-out.ts`). `/share/<code>/` is checked with `isLiveShare()`, and anything else gets a 404.
   3. ~~Confirm route~~ **done:** it goes back to `/finder/` when that cookie is set.
-  4. **`app/share/[code]/` (layout with Suspense, and page):**
-     - no site menu; logo, note, then job cards (`WpImage`, title, excerpt as plain text, "See the full project" link to `path`), then the phone, email and contact link from `SITE`
-     - if `jobs` is empty, say the projects are no longer available
-     - `robots: noindex, nofollow`
-     - a tiny client component that POSTs the code to `/api/share-open/` once on load. Guard it with a module-level set, because React Strict Mode runs effects twice in development.
-  5. **`app/api/share-open/route.ts`:** POST `{code}` → `serverClient().rpc("record_share_open", { code })`. Staff are skipped by the function itself. Return 204.
+  4. ~~Share page~~ **written:** `app/share/layout.tsx` (Suspense, noindex), `app/share/[code]/page.tsx` and `app/share/share.css`.
+  5. ~~Open route~~ **written:** `app/api/share-open/route.ts` and `components/finder/CountOpen.tsx`.
+     - Steps 4–5 pass lint and typecheck, but **have not been run in a browser or built yet**. First check them on `npm run dev:local`: make a share at `/finder/`, open `/share/<code>/` signed out, and check a dead code gives 404.
   6. **`next.config.ts` `headers()`:** add `X-Robots-Tag: noindex` for `/share/:path*` and `/finder/:path*`, plus a unit test like `tests/noindex.test.ts`.
   7. **Optional:** a "Project Finder" link in the `/admin` menu (`components/admin/StaffNav.tsx`, "more" menu). **ASSUMPTION** if added.
   8. **`tests/e2e/finder.spec.ts`:** AC1, AC2, AC3, AC5, AC6, AC8, AC9, AC11, AC12 and AC13 (axe and no sideways scroll at 375 px). Use E2E/TEST data and the local database only.

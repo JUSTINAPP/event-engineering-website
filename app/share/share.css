@@ -1,0 +1,30 @@
+/* A Project Finder link's page (docs/stage-2.md 13): clean, one column, phone first. */
+
+.share {
+  /* The brand's blue, dark enough to read on white (as in /admin) */
+  --link: #0a69ad;
+  --accent: #0a69ad;
+  min-height: 100vh;
+  background: #f3f3f3;
+  font-family: var(--font-body);
+  color: #333;
+}
+.share__main { display: grid; gap: 20px; width: 100%; max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+.share__loading { padding: 40px 16px; text-align: center; }
+.share__head img { display: block; width: 180px; height: auto; }
+.share h1 { margin: 0; font: 600 24px/1.3 var(--font-alt); color: #111; }
+.share__note { margin: 0; padding: 16px; border-left: 4px solid var(--link); background: #fff; font-size: 17px; line-height: 1.5; white-space: pre-line; }
+.share__gone { margin: 0; padding: 16px; background: #fff; }
+
+.share__jobs { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.share__jobs li { display: grid; gap: 10px; padding-bottom: 20px; background: #fff; }
+.share__jobs img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.share__jobs :is(h2, p, a) { margin: 0 16px; }
+.share__jobs h2 { font: 600 20px/1.3 var(--font-alt); color: #111; }
+.share__jobs p { line-height: 1.55; }
+.share a { color: var(--link); }
+.share__jobs a, .share__contact > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+.share__contact { display: grid; gap: 8px; padding: 16px; background: #fff; }
+.share__contact h2 { margin: 0; font: 600 18px/1.3 var(--font-alt); color: #111; }
+.share__contact p { margin: 0; line-height: 2; }
