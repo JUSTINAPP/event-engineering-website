@@ -253,7 +253,7 @@ Written by `npm run jobs:tags`. In quotes: the words on the job's page each tag 
   - Location: Sydney → **Sydney, NSW**
 - Waterfall – Lucas Grogan
   - Location: 180 Thomas Street Haymarket, Sydney → **180 Thomas Street, Haymarket, NSW**
-- Whitewashs
+- Whitewash
   - Location: Warringah Mall – Sydney → **Warringah Mall, Brookvale, NSW**
   - Structure type: **suspended** (“…surfboards connected in a suspended sculpture. Built and…”)
 - Wintergarden – Jade Oakley

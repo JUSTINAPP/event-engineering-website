@@ -50,3 +50,6 @@ next-env.d.ts
 
 # generated from data/wordpress-export by `npm run content`
 /data/content/
+
+# Database backups (npx supabase db dump). Private: they hold enquiries.
+backups/
