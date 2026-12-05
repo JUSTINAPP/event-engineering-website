@@ -31,11 +31,23 @@ const admin = (cfg: FormsConfig) =>
 
 const storage = (cfg: FormsConfig) => admin(cfg).storage.from(BUCKET);
 
-type Row = { form: "contact" | "newsletter"; email: string; name?: string; message?: string; fields: Values; files?: string[] };
+type Row = { form: "contact" | "newsletter"; email: string; name?: string; message?: string; fields: Values; files?: string[]; request_id?: string };
 
-async function save(cfg: FormsConfig, row: Row) {
-  const { error } = await admin(cfg).from("form_submissions").insert({ ...row, page_path: await pagePath() });
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/** Saves a submission. "already" if one with the same request_id was saved before, when the connection dropped. */
+async function save(cfg: FormsConfig, row: Row): Promise<"saved" | "already"> {
+  const table = admin(cfg).from("form_submissions");
+  const full = { ...row, page_path: await pagePath() };
+  let { error } = await table.insert(full);
+  // Before migration 20261205000008, there's no request_id to save. Saving the enquiry matters more.
+  if (error?.code === "PGRST204" && row.request_id) {
+    delete full.request_id;
+    ({ error } = await table.insert(full));
+  }
+  if (error?.code === "23505" && error.message.includes("request_id")) return "already";
   if (error) throw new Error(`form_submissions: ${error.message}`);
+  return "saved";
 }
 
 /** Email the team, if email is set up; a failed email is logged, not shown, because the submission is already saved. */
@@ -85,8 +97,11 @@ export async function prepareUploads(data: FormData, files: FileInfo[]): Promise
   return { status: "ready", links: links.filter((l) => l !== null) };
 }
 
-/** Step 2: save the enquiry with the paths of its uploaded drawings, and email the team if email is set up. */
-export async function submitEnquiry(data: FormData, files: string[]): Promise<FormState> {
+/**
+ * Step 2: save the enquiry with the paths of its uploaded drawings, and email the team if email is set up.
+ * `request` is the browser's id for this enquiry, so sending it again after a dropped connection saves it once.
+ */
+export async function submitEnquiry(data: FormData, files: string[], request = ""): Promise<FormState> {
   const cfg = formsConfig();
   if (!cfg) return { status: "disabled" };
   // Bots get the same result as people, so they don't learn they were caught.
@@ -105,7 +120,9 @@ export async function submitEnquiry(data: FormData, files: string[]): Promise<Fo
 
   try {
     // `files` is left out when there are none, so enquiries without drawings don't depend on its migration.
-    await save(cfg, { form: "contact", name, email, message, fields, ...(files.length ? { files } : {}) });
+    const row = { form: "contact" as const, name, email, message, fields, ...(files.length ? { files } : {}), ...(UUID.test(request) ? { request_id: request } : {}) };
+    // The team were emailed the first time
+    if ((await save(cfg, row)) === "already") return { status: "success" };
   } catch (e) {
     console.error("Enquiry form:", e);
     return { status: "error", message: FAILED, values };

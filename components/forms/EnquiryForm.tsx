@@ -42,6 +42,8 @@ export function EnquiryForm({ submitLabel = "Send", enabled }: { submitLabel?: s
   const [fileError, setFileError] = useState("");
   // Finished uploads, so trying again after an error doesn't send them twice
   const uploaded = useRef(new Map<File, string>());
+  // This enquiry's own id, so sending it again after a dropped connection saves it once. A changed enquiry gets a new one.
+  const request = useRef({ sent: "", id: "" });
 
   async function send(_prev: FormState, data: FormData): Promise<FormState> {
     try {
@@ -60,7 +62,10 @@ export function EnquiryForm({ submitLabel = "Send", enabled }: { submitLabel?: s
           }),
         );
       }
-      const state = await submitEnquiry(data, files.map((f) => uploaded.current.get(f)!));
+      const sent = JSON.stringify([formValues(data), files.map((f) => uploaded.current.get(f))]);
+      // randomUUID needs https, so not when testing from a phone on the local network
+      if (request.current.sent !== sent) request.current = { sent, id: crypto.randomUUID?.() ?? "" };
+      const state = await submitEnquiry(data, files.map((f) => uploaded.current.get(f)!), request.current.id);
       if (state.status === "success") router.push("/thank-you/");
       return state;
     } catch (e) {

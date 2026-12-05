@@ -11,7 +11,7 @@ Six pieces of work today, each on its own branch and each building on the one be
 | `cooper/job-tags-search` | `078d379` | Engineering tags, clients, locations and search |
 | `cooper/enquiries-crm` | `5e4cc74` | Enquiries as a pipeline staff work through |
 | `cooper/admin-polish` | `f733037` | Event Engineering's look, and phones |
-| `cooper/edge-cases` | `39d1b1f` | Fixes from trying to break it all |
+| `cooper/edge-cases` | `39d1b1f`, and the next commit | Fixes from trying to break it all, and a public form fix |
 
 ### 1. Staff backend
 
@@ -116,11 +116,13 @@ This session tried to break /admin: two people editing the same record, a phone 
   - "Received" dates show Sydney's date. Before, they were a day early for anything sent before about 11 am.
   - Won and Lost enquiries stop asking for follow-ups.
 - **Search and layout:** "jose" finds "José". Long names without spaces no longer push phone screens sideways.
+- **Public enquiry form:** pressing Send again after the connection drops saves the enquiry once, and emails the team once. If the customer changes it before sending again, the new version is saved too.
 
 **Decisions**
 
 - A job conflict asks the person, rather than merging both sets of changes automatically. Whatever they overwrite stays in the history.
 - On an enquiry, a change is refused only when one of the same fields has changed since the screen loaded. Edits to different fields don't clash.
+- The public form still saves enquiries if its migration (`20261205000008`) isn't on the database yet, so deploying the code first can't lose any. They just aren't checked for repeats until it is.
 
 **Checked and fine:** someone who isn't staff, signed in or not, gets nothing from any page, route, table, database function or file bucket. Undo after someone else's edit is refused. Offline saves keep what was typed.
 
@@ -129,7 +131,7 @@ This session tried to break /admin: two people editing the same record, a phone 
 **Before anything goes live (Dad's OK)**
 
 1. Review and merge the six branches in order, from `cooper/staff-backend` to `cooper/edge-cases`.
-2. Apply the migrations to the live database in order. `20261205000002` to `20261205000007` aren't on it. Whether `20261205000001_staff.sql` is wasn't recorded, so check.
+2. Apply the migrations to the live database in order. `20261205000002` to `20261205000008` aren't on it. Whether `20261205000001_staff.sql` is wasn't recorded, so check.
 3. Have someone check the suburbs in `docs/job-tags-review.md`, then run `npm run jobs:tags -- --apply` against the live database.
 
 **Set-up on the live site**
@@ -147,7 +149,6 @@ This session tried to break /admin: two people editing the same record, a phone 
 
 - Searching only symbols or emoji lists every job.
 - Staff can't clear an event date the customer gave, because the screen falls back to it.
-- The public enquiry form can still send a duplicate if the connection drops after sending. Staff see both, marked "Repeat contact".
 - There's no rate limiting on the public forms beyond the hidden honeypot field.
 - The enquiry screens load the newest 1,000 enquiries.
 
