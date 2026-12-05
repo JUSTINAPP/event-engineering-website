@@ -69,3 +69,30 @@ test("the daily clean-up deletes drawings from forms never sent, and nothing els
   });
   await bucket.remove(Object.values(paths));
 });
+
+test("the bin clean-up never deletes another job's photo, even if its path is pasted into a binned job's title", async () => {
+  const bucket = db.storage.from("media");
+  const [victim, own] = [crypto.randomUUID(), crypto.randomUUID()];
+  const paths = { victim: `jobs/${victim}/large.jpg`, own: `jobs/${own}/large.jpg` };
+  for (const p of Object.values(paths)) {
+    const { error } = await bucket.upload(p, Buffer.from("E2E photo"), { contentType: "image/jpeg", upsert: true });
+    if (error) throw error;
+  }
+  const image = (path: string) => ({ src: bucket.getPublicUrl(path).data.publicUrl, alt: "" });
+  await addJob("E2E Victim job", { featured_image: image(paths.victim) });
+  const decoy = await addJob(`E2E Decoy ${paths.victim}`, { featured_image: image(paths.own) });
+  await db.from("projects").update({ deleted_at: new Date().toISOString() }).eq("id", decoy);
+  // Binned 31 days ago. Only possible straight on the local database, past the triggers that stamp bin dates.
+  execSync(
+    `docker exec -i supabase_db_event-engineering psql -U postgres -q -c "set session_replication_role = replica; update projects set deleted_at = now() - interval '31 days' where id = ${decoy}"`,
+  );
+
+  await purgeBin(db);
+  const left = async (p: string) => !(await bucket.info(p)).error;
+  expect({ decoy: (await db.from("projects").select("id").eq("id", decoy)).data?.length, victim: await left(paths.victim), own: await left(paths.own) }).toEqual({
+    decoy: 0,
+    victim: true,
+    own: false,
+  });
+  await bucket.remove(Object.values(paths));
+});

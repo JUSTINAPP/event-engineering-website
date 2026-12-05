@@ -1,6 +1,43 @@
 import type { NextConfig } from "next";
 import { redirects } from "./lib/redirects";
 
+/**
+ * Where pages may load things from. Report-only for now: browsers log what it would block
+ * (in the console) but block nothing, so it can be tightened without breaking pages first.
+ * Next's own inline scripts need 'unsafe-inline' until pages use nonces.
+ */
+export const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  // Photos from the old website, and job photos and drawings in Supabase Storage
+  "img-src 'self' data: blob: https://www.eventengineering.com.au https://*.supabase.co",
+  "font-src 'self'",
+  // /admin and the enquiry form's uploads talk to Supabase
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  // Videos and maps in page HTML: the same hosts as IFRAME_HOSTS in lib/content/safe-html.ts
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/** On every response. */
+const SECURITY_HEADERS = [
+  // Browsers mustn't guess a file's type (an uploaded "image" run as a script)
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Other sites see only this site's address, never the page someone came from
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // No page needs these. Photo uploads use the file picker, which doesn't need the camera.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  // No other site can show these pages in a frame (to trick staff into clicking in /admin).
+  // X-Frame-Options is the same rule for older browsers.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy-Report-Only", value: CSP },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -16,7 +53,10 @@ const nextConfig: NextConfig = {
   // The *.vercel.app addresses copy the real site, so keep them out of search results.
   // A header rather than robots.txt: Google has to be allowed to crawl a page to see it.
   async headers() {
-    return [{ source: "/:path*", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: "/:path*", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    ];
   },
   // lib/content reads the generated JSON at runtime for paths not prerendered
   outputFileTracingIncludes: {
