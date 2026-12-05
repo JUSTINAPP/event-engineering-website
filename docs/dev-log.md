@@ -239,3 +239,42 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - `next start` on that build: `.vercel.app` hosts get the header on `/`, `/robots.txt`, a project page and `/about/`; `www.eventengineering.com.au` doesn't.
 
 **Next:** after Cooper says "merge it" and production redeploys, run `curl -sI https://event-engineering-website.vercel.app/ | grep -i x-robots-tag`.
+
+## 5 December 2026, evening: security hardening, merges and clean-up
+
+**Objective:** fix the audit's code issues, publish the knowledge base and noindex, smoke-test production, and tidy the repository.
+
+**Work done:**
+- **Merged** PR #12 (knowledge base) and then PR #11 (noindex), as merge commits, on Cooper's "merge it". Both production deployments were Ready, and `curl` showed `x-robots-tag: noindex`.
+- **`cooper/security-hardening`** (`0797706`, `ee0309c`), pushed with no PR, as asked:
+  - **#14:** the purge takes a binned job's photos only from its image fields across its history. It keeps any photo another existing job mentions, now or in its history. Pages of 1,000 rows are read in full.
+  - **#15** (found by the scan in the first fix): malformed stored JSON can no longer throw and stop the clean-up.
+  - **Headers:** nosniff, Referrer-Policy, Permissions-Policy, enforced `frame-ancestors 'none'` with `X-Frame-Options: DENY`, and a report-only CSP.
+  - **Migration `20261205000010_tighten_grants.sql`:** revokes EXECUTE on public trigger functions from `public`, `anon` and `authenticated`, and INSERT, UPDATE and DELETE on 12 content tables and views from `anon`. Applied to the local database only.
+  - **Flaky test:** see below. `npm test` now uses the spec reporter.
+- **Clean-up:** closed PR #9 with a comment, deleted the 11 merged `cooper/*` branches on GitHub and locally, and pruned. `cooper/security-hardening` was kept.
+
+**Decisions and why:**
+- **Keep rather than delete:** a photo is kept if any other existing job mentions it anywhere, in any version. That's conservative: a wrong guess leaves an unused file, never deletes a live photo.
+- **Jobs deleted for good don't protect photos,** or nothing would ever be cleaned up.
+- **The CSP is report-only,** so pages can't break before it's tuned. Framing is blocked outright.
+- **Only `anon` lost content writes,** because staff (`authenticated`) still need them.
+- **Trigger functions found by query,** so the migration catches every one, including `stamp_bin`.
+
+**Flaky test, found:** "the list: staff only, and notes count as activity" (2 failures in 63 runs). Postgres keeps times to the microsecond, and a JavaScript `Date` keeps milliseconds. A note added within a millisecond of the last change compared as "not later". PGlite showed this directly: the database said later, JavaScript said not. The test now compares in SQL, and the bin-date tests compare to the database's own time instead of the computer clock.
+
+**Tests:**
+- **Unit:** 82/82 in 20 of 20 runs.
+- **Proof the new tests catch the old bugs:** the #14 browser test failed on `main`'s purge (the other job's photo was deleted). The #15 unit test failed on `0797706` with a `TypeError`. The permission tests failed without the migration.
+- **Browser:** 56/56 locally. **Also passed:** lint, typecheck, a production build with no environment variables, and headers checked on `next start`.
+- **Vercel scan of the branch:** 0 open findings.
+- **Production smoke test** (read-only): see `PROJECT_PROGRESS.md` §12.
+
+**Open:**
+- merging the branch
+- the migration on live (approval)
+- turning off sign-ups (dashboard)
+- enforcing the CSP
+- `/admin` in production
+
+**Next:** Cooper reviews `cooper/security-hardening` and the migration.
