@@ -25,7 +25,7 @@ Work top to bottom: take the first `todo`. Statuses: `todo`, `in progress`, `in 
 | --- | --- | --- |
 | A | **Dad's account settings.** <br>• Make Cooper a **Member** of the Vercel team. <br>• Turn **off sign-ups** in Supabase Auth (§10 A3). <br>• Add the production address to Supabase Auth's **redirect URLs**. <br>• Decide whether the GitHub repository should be **private**. | blocked: waiting on Dad (Vercel/Supabase/GitHub settings) |
 | B | **Production environment variables, then `/admin` on production.** <br>• Move `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**. Mark the secret key **Sensitive** and give it the Production target only. <br>• Add the Production target to the shared `CRON_SECRET`. <br>• Invite staff on live (`npm run staff:add`). <br>• Redeploy, then verify sign-in and `/admin` on production, and that the daily clean-up runs. | blocked: needs A; Vercel settings and live staff changes need Cooper |
-| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | in progress: **draft** PR #18, `cooper/stage-2-finder` (about half built; see Handoff) |
+| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | in review: PR #18, `cooper/stage-2-finder` (local checks complete; see Handoff) |
 | D | **Stop the report-only CSP flooding the dev log** (development only): about 90–150 "unsafe-eval" messages per page load are forwarded to the dev server log (§13). | todo |
 | E | **Enforce the CSP** (switch from report-only) once production is verified. Review what it reports on public pages and `/admin` first. | blocked: needs B verified on production |
 | F | **Enquiry emails:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere, so nobody is emailed about enquiries. | blocked: sends email and may cost money; needs Cooper |
@@ -41,56 +41,20 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 | PR | Summary | How to try it | Decide |
 | --- | --- | --- | --- |
 | [#19](https://github.com/JUSTINAPP/event-engineering-website/pull/19) `cooper/pausing-rules` | • Adds Cooper's standing rule for pausing and usage limits to `AGENTS.md`: small steps, each committed; no big starts near the end of a session; what "pause"/"wrap up" means. <br>• Documentation only. | Read `AGENTS.md` § Autonomous workflow → Pausing and usage limits. | Is the wording right? Merge? |
-| *(draft)* #18 | Stage 2 is still a **draft**, not ready for review. | | |
+| [#18](https://github.com/JUSTINAPP/event-engineering-website/pull/18) `cooper/stage-2-finder` | • Staff search, choose up to three public projects and make a link. <br>• Public share page, opens, withdraw and Undo. <br>• Phone layouts, noindex and local acceptance tests. | Run `npm run dev:local`, then http://localhost:3000/finder/. [Phone screenshots](screenshots/stage-2/). | Review ASSUMPTION choices and physical phone installation/sign-in. Live migration and deployment need separate approval. |
 
 ## Handoff
 
-*Updated 2026-12-06 by Codex. Steps 1–6 and 8–9 pass local checks. The isolated local production build passes. Next: full browser regression suite, final PR update and review queue.*
+*Verified 2026-12-06 by Codex. Backlog C implementation and local checks are complete, ready for Cooper's review in PR #18.*
 
-- **Doing now:** Backlog C, Stage 2 Project Finder.
-  - Branch: `cooper/stage-2-finder`.
-  - **Draft PR #18 into `main`**. Main already has PR #17, which this branch was stacked on.
-  - Requirements and acceptance criteria AC1–AC14 are in [`docs/stage-2.md`](stage-2.md). Read that first.
-- **Done and tested:**
-  - Migration `supabase/migrations/20261206000001_shares.sql`. It adds:
-    - the `shares` table (protected: history, bin and undo) and the `share_opens` table
-    - `create_share()`, `share_page()`, `record_share_open()` and `list_shares()`
-    - Applied to the **local** database only. **Not on live**: applying it needs Cooper's approval and a backup first.
-  - `shares` added to `lib/admin/records.ts`, so the bin, history, undo and purge cover it.
-  - `tests/shares.test.ts`: 8 tests covering AC3–AC7, AC10 and AC14. 94/94 unit tests passed.
-- **Written, but not yet run in a browser or tested.** Lint and typecheck pass.
-  - `lib/finder/shares.ts`: `sharePage()`, `listShares()` and `isShareCode()`.
-  - `lib/finder/actions.ts`: `makeShare()`, a Server Action with a request ID.
-  - `components/finder/Finder.tsx`:
-    - search through `/api/search/`
-    - pick up to 3 jobs, a label and a note, then "Make link"
-    - Share (share sheet) or Copy
-    - the "Links sent" list, with opens and Withdraw (uses `moveToBin`/undo from `lib/admin/undo.ts`)
-  - `app/finder/layout.tsx`: admin CSS, `SafetyNets`, manifest and Apple web-app metadata, noindex.
-  - `app/finder/page.tsx`.
-  - Manifest and icons: `app/finder/manifest.webmanifest/route.ts` (the data is in `lib/finder/manifest.ts`), `icon-192.png`, `icon-512.png` and `apple-icon.png` (routes using `lib/finder/icon.tsx`).
-- **Not started.** Next steps, in order:
-  1. ~~`app/finder/finder.css`~~ **done** (2026-12-06). Make it phone-first: 375 px wide, 44 px tap targets, `.finder__*` classes as used in `Finder.tsx` and `page.tsx`, reusing the admin CSS variables.
-  2. ~~`proxy.ts`~~ **done:** `/finder/` is guarded like `/admin/` and sets the `after-sign-in` cookie (`lib/admin/signed-out.ts`). `/share/<code>/` is checked with `isLiveShare()`, and anything else gets a 404.
-  3. ~~Confirm route~~ **done:** it goes back to `/finder/` when that cookie is set.
-  4. ~~Share page~~ **written:** `app/share/layout.tsx` (Suspense, noindex), `app/share/[code]/page.tsx` and `app/share/share.css`.
-  5. ~~Open route~~ **written:** `app/api/share-open/route.ts` and `components/finder/CountOpen.tsx`.
-     - Steps 4–5 pass lint and typecheck, but **have not been run in a browser or built yet**. First check them on `npm run dev:local`: make a share at `/finder/`, open `/share/<code>/` signed out, and check a dead code gives 404.
-  6. **Done (2026-12-06):** added `X-Robots-Tag: noindex` for `/share/:path*` and `/finder/:path*`, plus a unit test like `tests/noindex.test.ts`.
-  7. **Optional:** a "Project Finder" link in the `/admin` menu (`components/admin/StaffNav.tsx`, "more" menu). **ASSUMPTION** if added.
-  8. **`tests/e2e/finder.spec.ts`:** AC1, AC2, AC3, AC5, AC6, AC8, AC9, AC11, AC12 and AC13 (axe and no sideways scroll at 375 px). Use E2E/TEST data and the local database only.
-  9. **Phone screenshots** with Playwright `devices["Pixel 7"]` and an iPhone, saved under `docs/screenshots/stage-2/`.
-  10. **Checks:** lint, typecheck, `npm test`, a build with local Supabase values and Resend off, and `npm run test:e2e`. Then mark PR #18 ready, update the Review queue and dev log, and set Backlog C to `in review`.
-- **Verified (2026-12-06):** Finder browser flow passes with iPhone 13 and Pixel 7 profiles, including 375 px overflow and axe checks. Screenshots are in docs/screenshots/stage-2/. Lint, typecheck and isolated local production build pass.
-- **Half-done:** full browser regression suite and final PR update. Optional admin-menu link deferred. Pausing rule copied from PR #19 into this branch.
-- **Facts for C:**
-  - `search_jobs()` is executable only by `authenticated`.
-  - A public job is `published and show_on_website and deleted_at is null`.
-  - `excerpt` is plain text: 0 of 108 local jobs have HTML in it.
-  - `FoundJob.image` is a URL string; `share_page()` returns `featured_image` as `Img` JSON.
-- **Local environment:**
-  - `npm run dev:local` runs on port 3000 against local Supabase, started 2026-12-06 with a fresh `.next/dev/cache`.
-  - Get a sign-in link with `npm run staff:add -- cooper@example.com --link`, using the local environment (see `scripts/dev-local.ts`). Never paste one into a file.
+- Branch: `cooper/stage-2-finder`, PR #18 into `main`.
+- Resume source was already at step 6, despite the takeover prompt saying step 1. Existing styles, authentication guard and share routes were preserved.
+- Added noindex/nofollow response headers, the requested Pausing and usage limits rule, Finder browser tests and phone screenshots. Fixed the white share-page logo's contrast with a dark header.
+- Checks: lint, typecheck, 95 unit tests, 62 browser tests and isolated production build using local Supabase with email disabled passed. Finder flows use iPhone 13 and Pixel 7 emulation, axe and 375 px overflow checks.
+- Local entry: run `npm run dev:local` with Docker, then open http://localhost:3000/finder/. The existing local server was used after the browser suite's local-database guard passed.
+- Migration `20261206000001_shares.sql` remains local only. Deployment and live migration require Cooper's approval.
+- Physical home-screen installation and iOS standalone sign-in remain unverified. Use Safari on iPhone pending a device check. The optional admin-menu link is deferred, marked ASSUMPTION in the PR.
+- Next action for this task: Cooper reviews the screenshots and ASSUMPTION decisions in PR #18. No application work is half-written.
 
 ---
 
@@ -101,12 +65,12 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 | Area | State | Evidence |
 | --- | --- | --- |
 | `main` | `f85f958`, the merge of PR #17 (autonomous workflow). Before that, `4d68d53` (PR #16, dev reload loop). | Verified 2026-12-06: `git log origin/main` |
-| Branches and PRs | `cooper/stage-2-finder`: **draft** PR #18 (Stage 2, half built). #1–#8 and #10–#17 merged, #9 closed. | Verified 2026-12-06: `gh pr list` |
+| Branches and PRs | `cooper/stage-2-finder`: PR #18 (Stage 2 ready for review after local checks). #1–#8 and #10–#17 merged, #9 closed. | Verified 2026-12-06: `gh pr list` |
 | Production | `https://event-engineering-website.vercel.app`, deployed from `4d68d53` (Ready). It sends `X-Robots-Tag: noindex`, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, a report-only CSP, and HSTS. The sitemap lists 98 jobs. **No production environment variables**, so `/admin` returns 404, the enquiry form is off, and the clean-up can't run. | Verified 2026-12-06: `vercel ls` (deployment Ready). Headers verified 2026-12-05 with `curl`. |
 | Live Supabase | **All 18 migrations applied**, including `20261205000010_tighten_grants.sql` (applied 6:20 pm with Cooper's approval, after backup `backups/live-2026-12-05-1816-*`). A visitor's key sees 98 jobs. Trigger functions callable by `anon`/`authenticated`: 0. Sign-ups are still **open**. | Verified 2026-12-05: `migration list`, read-only queries |
 | Security | **`main`: 0 open findings** (Security Review passes on `68fcf16`; #14 and #15 closed). Ten stale findings (#1–#10) still show as open at project level, tied to branches deleted today. Remaining Supabase advisor warnings are intended (§10 A6, A10). | Verified 2026-12-05: `vercel security vulnerabilities list` |
 | Vercel environment variables | **Preview only:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and the team-shared `CRON_SECRET` (linked to this project, preview target only). **Production: none. Development: none.** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere. | Verified 2026-12-05: `vercel env ls --json`, `vercel api /v1/env` (names and targets only) |
-| Tests | `main` (PR #16): 84/84 unit tests, 60/60 browser tests (local database), lint, typecheck and build pass. PR #17 adds 2 unit tests. | Verified 2026-12-06 |
+| Tests | Stage 2: 95 unit tests, 62 browser tests, lint, typecheck and isolated local build pass (verified 2026-12-06). Historical `main` (PR #16): 84/84 unit tests, 60/60 browser tests (local database), lint, typecheck and build pass. PR #17 adds 2 unit tests. | Verified 2026-12-06 |
 | Local development | **`/admin` reload loop fixed and merged (PR #16).** After restarting `npm run dev:local`, following the sign-in link could make `/admin` reload many times a second ("could not finish this Suspense boundary"). Cause: Next 16.4.6 restoring `next dev`'s Turbopack cache from an earlier session. The fix turns that cache off for `next dev` only. Production and Vercel are unaffected. | Verified 2026-12-06: reproduced in 5 of 5 warm restarts, 0 of 6 with the fix (dev-log) |
 
 **Note:** preview deployments have the live database's keys, including the secret key. Any branch's preview runs `/admin`, the forms and anything else against **live data**. Decide whether previews should use a separate Supabase project, or whether Vercel deployment protection is enough.

@@ -17,7 +17,7 @@ const platform = device === "iPhone 13" ? "iphone" : "android";
 test(`finder flow on ${device}: sign-in, selection, privacy, opens and undo`, async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   const staff = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] }, ...devices[device], viewport: { width: 375, height: 812 } });
-  const visitor = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const visitor = await browser.newContext({ baseURL, ...devices[device], storageState: { cookies: [], origins: [] } });
   try {
     const page = await staff.newPage();
     await page.goto("/finder/");

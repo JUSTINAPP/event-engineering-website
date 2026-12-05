@@ -72,7 +72,7 @@ Jeremy talks to prospective clients, often on his phone and away from a desk. Wh
     - An app added to the home screen on iPhone keeps its own sign-in, separate from Safari.
     - The emailed sign-in link opens in Safari, so it signs in Safari, not the home-screen app.
     - **Option, needing a Supabase email-template change (Cooper's approval):** put a 6-digit code in the sign-in email that can be typed into the app.
-    - **Until then,** sign in once from the app's own login page, and the session lasts. On Android the installed app shares Chrome's sign-in, so it works as is.
+    - **Until then,** use Finder in Safari on iPhone. Physical installation and standalone sign-in on iPhone and Android require device verification; the automated tests exercise Chromium phone emulation and manifest/icon responses.
 
 ### Data (one additive migration)
 

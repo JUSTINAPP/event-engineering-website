@@ -399,3 +399,10 @@ Codex verified a clean stage-2-finder branch at 46f5332. Handoff already had ste
 ## 6 December 2026: Finder browser acceptance checks
 
 Added tests/e2e/finder.spec.ts. Both phone profiles exercise Finder sign-in return, matching search results, three-job limit, hidden-job exclusion, public share content, private-field exclusion, JavaScript opens versus plain requests and staff views, opens shown in Finder, withdrawal, Undo, dead links, noindex, sitemap exclusion and manifest/icon responses. Axe and horizontal-overflow checks pass at 375 px. Added synthetic TEST screenshots for both profiles. Lint and typecheck pass, and an isolated production build against local Supabase passes. Next: full browser regression suite and final review update. These are Chromium device emulations; physical phone installation and iOS standalone authentication remain unverified.
+
+
+## 6 December 2026: Finder ready for review
+
+Completed Backlog C's remaining local verification. All 62 browser tests pass, including the existing admin and security checks. Lint, typecheck, 95 unit tests and the isolated production build with local Supabase and email disabled pass. Phone screenshot inspection caught the white logo on the pale share-page background; a dark header fixes its contrast. The phone tests and screenshots were refreshed.
+
+Commits before this final review update: 32c59fb (noindex and pausing rule), f9424f5 (Finder acceptance coverage). PR #18 targets main. Backlog C is in review and the Handoff points to review rather than unfinished implementation. The optional admin navigation link is deferred as an ASSUMPTION. Physical installation and standalone iPhone authentication are unverified, and the previous claim that initiating email login from the standalone app solves that problem has been corrected to recommend Safari pending a device check. The migration is local only. No live database or hosting settings were accessed.

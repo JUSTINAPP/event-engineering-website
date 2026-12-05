@@ -11,6 +11,7 @@
 }
 .share__main { display: grid; gap: 20px; width: 100%; max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
 .share__loading { padding: 40px 16px; text-align: center; }
+.share__head { padding: 16px; background: #111; }
 .share__head img { display: block; width: 180px; height: auto; }
 .share h1 { margin: 0; font: 600 24px/1.3 var(--font-alt); color: #111; }
 .share__note { margin: 0; padding: 16px; border-left: 4px solid var(--link); background: #fff; font-size: 17px; line-height: 1.5; white-space: pre-line; }
