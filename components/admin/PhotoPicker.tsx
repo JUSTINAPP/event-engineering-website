@@ -31,7 +31,7 @@ export function PhotoPicker({ photos, setPhotos, cover, setCover, oldCover, onAd
   const isFiles = (e: DragEvent) => e.dataTransfer.types.includes("Files") && !dragged;
 
   const coverChoice = (key: string) => (
-    <label>
+    <label className="admin__check">
       <input type="radio" name="cover" checked={cover === key} onChange={() => setCover(key)} /> Cover
     </label>
   );
@@ -46,7 +46,9 @@ export function PhotoPicker({ photos, setPhotos, cover, setCover, oldCover, onAd
         onAdd([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")));
       }}
     >
-      <legend>Photos</legend>
+      <legend>
+        <h2>Photos</h2>
+      </legend>
       <label className="admin__drop">
         Add photos, or drag them here
         <input

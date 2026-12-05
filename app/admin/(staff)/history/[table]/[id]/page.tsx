@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Empty, PageHead } from "@/components/admin/Page";
 import { RestoreButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
 import { namesById, staffNames } from "@/lib/admin/enquiries";
@@ -30,24 +31,31 @@ export default async function HistoryPage({ params }: PageProps<"/admin/history/
   const page = RECORDS[table].page(id);
   return (
     <>
-      <h1>{current ? RECORDS[table].title(current) : "History"}</h1>
+      <PageHead record title={current ? RECORDS[table].title(current) : "History"} />
       <nav className="admin__tabs" aria-label="Record">
         {page && <Link href={page}>{table === "projects" ? "Edit" : "Back"}</Link>}
         <span aria-current="page">History</span>
       </nav>
-      {!changes.length && <p>No history.</p>}
-      <ul className="admin__rows">
+      {!changes.length && (
+        <Empty title="No history yet">
+          <p>Changes show up here as people make them.</p>
+        </Empty>
+      )}
+      <ul className="admin__rows" hidden={!changes.length}>
         {changes.map((c) => {
           const restore = current && c.after ? willChange(current, c.after, people) : [];
           const full = new Date(c.at).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Sydney" });
           return (
             <li key={c.id}>
-              {describe(c, people)} · <time dateTime={c.at} title={full}>{ago(c.at)}</time>
-              {restore.length > 0 && (
-                <div>
-                  <RestoreButton change={c.id} table={table} id={id} changes={restore} />
-                </div>
-              )}
+              <div>
+                {describe(c, people)}
+                <p className="admin__help">
+                  <time dateTime={c.at} title={full}>
+                    {ago(c.at)}
+                  </time>
+                </p>
+              </div>
+              {restore.length > 0 && <RestoreButton change={c.id} table={table} id={id} changes={restore} />}
             </li>
           );
         })}

@@ -1,4 +1,5 @@
 import { JobForm } from "@/components/admin/JobForm";
+import { PageHead } from "@/components/admin/Page";
 import { requireStaff } from "@/lib/admin/auth";
 import { fieldOptions } from "@/lib/admin/jobs";
 
@@ -10,7 +11,7 @@ export default async function NewJobPage() {
   const options = await fieldOptions(db);
   return (
     <>
-      <h1>New job</h1>
+      <PageHead title="New job" help="It stays off the website until you switch on “Show on website”." />
       <JobForm job={null} options={options} photos={[]} />
     </>
   );

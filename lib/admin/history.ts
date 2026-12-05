@@ -92,7 +92,7 @@ export function willChange(now: Row, version: Row, people?: People): string[] {
 
 /** "Cooper changed Location from Sydney to Melbourne" */
 export function describe(c: Change, people: People = {}): string {
-  const who = c.user_name ?? "A script";
+  const who = c.user_name ?? "The system";
   const list = (parts: string[]) => new Intl.ListFormat("en-AU").format(parts);
   const changed = c.before && c.after ? differences(c.before, c.after, people) : [];
   switch (c.action) {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { KeepFresh } from "./KeepFresh";
 
-const TABS = { "my-day": "My day", "": "Board", list: "List", numbers: "Numbers", templates: "Templates", newsletter: "Newsletter" };
+const TABS = { "": "Board", list: "List", numbers: "Numbers", templates: "Templates", newsletter: "Newsletter" };
 
 export function EnquiryTabs({ current }: { current?: keyof typeof TABS }) {
   return (

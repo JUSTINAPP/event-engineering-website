@@ -31,11 +31,11 @@ export function JobForm({ version = "new", ...props }: Props & { version?: strin
   const [shown, setShown] = useState(version);
   const [added, setAdded] = useState(0);
   if (!dirty && shown !== version) setShown(version);
-  return <Fields key={`${shown}-${added}`} {...props} setDirty={setDirty} onAdded={() => setAdded((n) => n + 1)} />;
+  return <Fields key={`${shown}-${added}`} {...props} dirty={dirty} setDirty={setDirty} onAdded={() => setAdded((n) => n + 1)} />;
 }
 
 /** Photos upload as soon as they're added, so saving is quick. */
-function Fields({ job, options, photos: saved, imported, setDirty, onAdded }: Props & { setDirty: (dirty: boolean) => void; onAdded: () => void }) {
+function Fields({ job, options, photos: saved, imported, dirty, setDirty, onAdded }: Props & { dirty: boolean; setDirty: (dirty: boolean) => void; onAdded: () => void }) {
   const router = useRouter();
   const { toast } = useSafetyNets();
   const edits = useRef(0);
@@ -137,53 +137,55 @@ function Fields({ job, options, photos: saved, imported, setDirty, onAdded }: Pr
         save(new FormData(e.currentTarget));
       }}
     >
-      {field("title", "Title", <input name="title" defaultValue={job?.title} required maxLength={200} />)}
-      {imported && <p className="admin__help">This job came from the old website. Its page keeps the heading and text written there.</p>}
-      {detail("client")}
-      {detail("location")}
-      {detail("types")}
-      <div className="admin__gaps">
-        {field(
-          "start_date",
-          "Start date",
-          <input name="start_date" type="date" defaultValue={job?.start_date ?? ""} onChange={(e) => setHasStart(!!e.target.value)} />,
+      <section className="admin__card admin__form">
+        <h2>Details</h2>
+        {field("title", "Title", <input name="title" defaultValue={job?.title} required maxLength={200} />)}
+        {imported && <p className="admin__help">This job came from the old website. Its page keeps the heading and text written there.</p>}
+        {detail("client")}
+        {detail("location")}
+        {detail("types")}
+        <div className="admin__gaps">
+          {field(
+            "start_date",
+            "Start date",
+            <input name="start_date" type="date" defaultValue={job?.start_date ?? ""} onChange={(e) => setHasStart(!!e.target.value)} />,
+          )}
+          {field("end_date", "End date", <input name="end_date" type="date" defaultValue={job?.end_date ?? ""} />)}
+          {!hasStart && field("year", "Or just the year", <input name="year" inputMode="numeric" maxLength={4} defaultValue={job?.year ?? ""} />)}
+        </div>
+      </section>
+      <section className="admin__card admin__form">
+        <h2>Tags</h2>
+        <div className="admin__gaps">{TAG_FIELDS.map(detail)}</div>
+      </section>
+      <section className="admin__card admin__form">
+        <PhotoPicker
+          photos={photos}
+          setPhotos={(update) => {
+            setPhotos(update);
+            edited();
+          }}
+          cover={cover}
+          setCover={setCoverKey}
+          oldCover={oldCover && { key: SAVED_COVER, url: thumb(oldCover) }}
+          onAdd={addPhotos}
+        />
+        {(photoError || state.errors?.photos) && (
+          <p role="alert" className="admin__error">
+            {photoError || state.errors?.photos}
+          </p>
         )}
-        {field("end_date", "End date", <input name="end_date" type="date" defaultValue={job?.end_date ?? ""} />)}
-        {!hasStart && field("year", "Or just the year", <input name="year" inputMode="numeric" maxLength={4} defaultValue={job?.year ?? ""} />)}
-      </div>
-
-      {TAG_FIELDS.map(detail)}
-
-      <PhotoPicker
-        photos={photos}
-        setPhotos={(update) => {
-          setPhotos(update);
-          edited();
-        }}
-        cover={cover}
-        setCover={setCoverKey}
-        oldCover={oldCover && { key: SAVED_COVER, url: thumb(oldCover) }}
-        onAdd={addPhotos}
-      />
-      {(photoError || state.errors?.photos) && (
-        <p role="alert" className="admin__error">
-          {photoError || state.errors?.photos}
-        </p>
-      )}
-
-      <label className="admin__switch">
-        <input type="checkbox" role="switch" name="show_on_website" defaultChecked={job?.show_on_website} /> Show on website
-      </label>
-      <div className="admin__save">
+      </section>
+      <div className="admin__save admin__savebar">
         <button type="submit" disabled={pending || uploading > 0}>
           {uploading ? `Uploading ${uploading} ${uploading === 1 ? "photo" : "photos"}…` : pending ? "Saving…" : "Save"}
         </button>
-        <span role="status">{state.message}</span>
-        {job?.show_on_website && (
-          <a href={job.path} target="_blank">
-            View page
-          </a>
-        )}
+        <label className="admin__check">
+          <input type="checkbox" role="switch" name="show_on_website" defaultChecked={job?.show_on_website} /> Show on website
+        </label>
+        <span role="status" className={state.message ? "admin__error" : "admin__help"}>
+          {state.message ?? (dirty && !pending ? "Not saved yet" : "")}
+        </span>
       </div>
     </form>
   );

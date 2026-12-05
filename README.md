@@ -11,6 +11,7 @@ npm run build      # production build (also runs `npm run content` first)
 npm run typecheck
 npm run lint
 npm test           # database triggers, search and wording, in an in-memory Postgres
+npm run test:e2e   # /admin in a real browser, on the local database (first time: npx playwright install chromium)
 ```
 
 ### Local database
@@ -119,11 +120,14 @@ Staff log jobs, edit them, fill in missing details and work through enquiries.
 - Signing in isn't enough: the database only lets people in the `staff` table see or change anything private (`supabase/migrations/20261205000001_staff.sql`). `/admin` acts as the signed-in person and never uses the secret key.
 - Photos are resized in the browser and stored under `jobs/` in the public `media` bucket, so a draft's photos can be opened by anyone with the exact link.
 - Imported jobs keep their page layout and text: `/admin` changes their details, cover and photos (`lib/admin/photos.ts`). Jobs logged in `/admin` get a simple page (`jobPage` in `lib/admin/jobs.ts`).
+- **Look:** `app/admin/admin.css` has the colours and sizes at the top. Use `PageHead` and `Empty` (`components/admin/Page.tsx`) and `Dialog` for new screens. Before and after: `docs/admin-polish/`.
+- **Keyboard shortcuts:** press `?` on any screen. The list is in `lib/admin/shortcuts.ts`.
+- **Browser tests** (`tests/e2e/`) only run on the local database, and remove the records they make (named “E2E …”).
 - New jobs have no categories, so they show in the portfolio but not in the service pages' category lists.
 
 ### Enquiries
 
-`/admin/enquiries/` has My day, a board (drag between New, Contacted, Quoted, Won and Lost), a list with filters, numbers, reply templates and newsletter sign-ups. Press `?` there for keyboard shortcuts. ⌘K finds enquiries too.
+`/admin/enquiries/` has a board (drag between New, Contacted, Quoted, Won and Lost), a list with filters, numbers, reply templates and newsletter sign-ups. My day, in the main menu, shows what needs doing. ⌘K finds enquiries too.
 
 - The details are columns on `form_submissions` (`stage`, `assigned_to`, `follow_up_on`, `event_on`, `quote_value`, `client`, `project_id`). Staff can change those, but not what the customer wrote. Notes are in `enquiry_notes` and staff's files in `enquiry_files`.
 - An enquiry's timeline comes from `audit_log`, so there's no second history.
@@ -143,6 +147,6 @@ Staff log jobs, edit them, fill in missing details and work through enquiries.
 - **History:** triggers save every change to `audit_log` (who, when, before and after). Staff can read it; nobody can change it, not even the secret key. Names come from `npm run staff:add -- name@example.com --name=Cooper`.
 - **Undo:** saving shows an Undo button (`undo_changes()` takes back several changes together, or none), and each record's History page can restore any version (`restore_version()`).
 - **Bin:** deleting sets `deleted_at`, which hides a record from the public. Records can't be deleted without it. After 30 days they're deleted for good with their uploaded files, by a daily Vercel task (`vercel.json`; set `CRON_SECRET`) or `npm run db:purge`. Deleting an enquiry for good also erases it from the history, except who put it in the bin and when.
-- **Export:** the Export link in `/admin`, or `npm run db:export`, saves every table as JSON and CSV in a dated zip. It includes enquiries, so keep it private. Photos and drawings aren't in it.
+- **Export:** **Export everything** in the **More** menu in `/admin`, or `npm run db:export`, saves every table as JSON and CSV in a dated zip. It includes enquiries, so keep it private. Photos and drawings aren't in it.
 
 To cover a new table that staff can edit, add `select public.protect_table('public.<table>');` to its migration and add it to `lib/admin/records.ts`. `npm test` fails until the first is done.

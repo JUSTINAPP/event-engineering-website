@@ -1,5 +1,7 @@
+import { Batch } from "@/components/admin/Batch";
 import { DetailsRow, type Ask } from "@/components/admin/DetailsRow";
 import { NeedsTabs } from "@/components/admin/NeedsTabs";
+import { Empty, PageHead } from "@/components/admin/Page";
 import { requireStaff } from "@/lib/admin/auth";
 import { missingTags } from "@/lib/admin/job";
 import { fieldOptions, listJobs } from "@/lib/admin/jobs";
@@ -30,17 +32,24 @@ export default async function NeedsTagsPage() {
     .sort((a, b) => a.job.title.localeCompare(b.job.title, "en-AU"));
   return (
     <>
-      <h1>Needs details</h1>
+      <PageHead title="Needs details" help={jobs.length > 0 && `${jobs.length} ${jobs.length === 1 ? "job" : "jobs"} to go. Fill in what you know and leave the rest blank.`} />
       <NeedsTabs current="tags" />
-      <p>{jobs.length ? `${jobs.length} ${jobs.length === 1 ? "job" : "jobs"}. Fill in what you know and leave the rest blank.` : "Every job has its tags."}</p>
-      <p className="admin__help">“Maybe” is only a guess from the words on the job’s page: tap it to use it.</p>
-      <ul className="admin__rows">
-        {jobs.map(({ job, asks }) => (
-          <li key={job.id}>
-            <DetailsRow id={job.id} title={job.title} asks={asks} options={options} />
-          </li>
-        ))}
-      </ul>
+      {jobs.length ? (
+        <>
+          <p className="admin__help">“Maybe” is only a guess from the words on the job’s page: tap it to use it.</p>
+          <Batch>
+            {jobs.map(({ job, asks }) => (
+              <li key={job.id}>
+                <DetailsRow id={job.id} title={job.title} asks={asks} options={options} />
+              </li>
+            ))}
+          </Batch>
+        </>
+      ) : (
+        <Empty title="All done">
+          <p>Every job has its tags.</p>
+        </Empty>
+      )}
     </>
   );
 }

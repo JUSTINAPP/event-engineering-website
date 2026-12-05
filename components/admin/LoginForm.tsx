@@ -5,9 +5,16 @@ import { sendLink } from "@/lib/admin/login";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(sendLink, {});
-  if (state.message) return <p role="status">{state.message}</p>;
+  if (state.message) {
+    return (
+      <p role="status" className="admin__good">
+        {state.message}
+      </p>
+    );
+  }
   return (
     <form action={action} className="admin__form">
+      <p className="admin__help">We’ll email you a link. There’s no password.</p>
       <label>
         Email
         <input name="email" type="email" autoComplete="email" required />

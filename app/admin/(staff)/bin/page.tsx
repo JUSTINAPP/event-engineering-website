@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty, PageHead } from "@/components/admin/Page";
 import { UnbinButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
 import { lastEdits } from "@/lib/admin/edits";
@@ -26,7 +27,7 @@ export default async function BinPage() {
             table,
             id: String(r.id),
             title: RECORDS[table].title(r),
-            by: edits.get(String(r.id))?.user_name ?? "a script",
+            by: edits.get(String(r.id))?.user_name ?? "the system",
             deleted,
             days: Math.max(0, Math.ceil((Date.parse(deleted) + BIN_DAYS * DAY - now) / DAY)),
           };
@@ -38,23 +39,27 @@ export default async function BinPage() {
     .sort((a, b) => b.deleted.localeCompare(a.deleted));
   return (
     <>
-      <h1>Bin</h1>
-      <p className="admin__help">Things are deleted for good after {BIN_DAYS} days here.</p>
-      {!items.length && <p>The bin is empty.</p>}
-      <ul className="admin__rows">
-        {items.map((i) => (
-          <li key={`${i.table}-${i.id}`}>
-            <h2>{i.title}</h2>
-            <p className="admin__help">
-              {RECORDS[i.table].name} · put here by {i.by} {ago(i.deleted)} · {i.days} {i.days === 1 ? "day" : "days"} left
-            </p>
-            <div className="admin__save">
-              <UnbinButton table={i.table} id={i.id} />
+      <PageHead title="Bin" help={`Things are deleted for good after ${BIN_DAYS} days here.`} />
+      {items.length ? (
+        <ul className="admin__rows">
+          {items.map((i) => (
+            <li key={`${i.table}-${i.id}`}>
+              <div>
+                <h2>{i.title}</h2>
+                <p className="admin__help">
+                  {RECORDS[i.table].name[0].toUpperCase() + RECORDS[i.table].name.slice(1)} · Deleted by {i.by} {ago(i.deleted)} · {i.days} {i.days === 1 ? "day" : "days"} left
+                </p>
+              </div>
               <Link href={historyPath(i.table, i.id)}>History</Link>
-            </div>
-          </li>
-        ))}
-      </ul>
+              <UnbinButton table={i.table} id={i.id} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty title="The bin is empty">
+          <p>Anything you delete waits here for {BIN_DAYS} days, in case you want it back.</p>
+        </Empty>
+      )}
     </>
   );
 }

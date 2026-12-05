@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnquiryPanel } from "@/components/admin/EnquiryPanel";
 import { EnquiryTabs } from "@/components/admin/EnquiryTabs";
+import { Empty, PageHead } from "@/components/admin/Page";
 import { BinButton, UnbinButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
 import { clientNames, getEnquiry, getTimeline, jobsForEnquiry, listEnquiries, listTemplates, staffNames } from "@/lib/admin/enquiries";
@@ -41,10 +42,13 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
   if (deleted_at) {
     return (
       <>
-        <h1>{name}</h1>
+        <PageHead record title={name} />
         <EnquiryTabs />
-        <p>This enquiry is in the bin. {next}</p>
-        <UnbinButton table="form_submissions" id={id} />
+        <Empty title="This enquiry is in the bin">
+          <p>Restore it to see or change it.</p>
+          <UnbinButton table="form_submissions" id={id} />
+          {next}
+        </Empty>
       </>
     );
   }
@@ -58,12 +62,8 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
     matches.find((m) => m.other.client)?.other.client ?? clients.find((c) => c.toLowerCase() === enquiry.company?.trim().toLowerCase()) ?? null;
   return (
     <>
-      <h1>{name}</h1>
+      <PageHead record title={name} help={next} />
       <EnquiryTabs />
-      <div className="admin__save admin__actions">
-        {next}
-        <BinButton table="form_submissions" id={id} name={name} note="Use this for spam." />
-      </div>
       <EnquiryPanel
         key={id}
         saved={enquiry}
@@ -77,15 +77,19 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
         me={people.find((p) => p.user_id === me)?.name ?? ""}
         site={SITE.url.replace(/\/$/, "")}
         now={new Date().getTime()}
+        message={message}
       >
-        {message && <p className="admin__message">{message}</p>}
-        <dl className="admin__fields">
-          <dt>Sent</dt>
-          <dd>{when(enquiry.created_at)}</dd>
-          <dt>Email</dt>
-          <dd>
-            <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
-          </dd>
+        <dl className="admin__card admin__fields">
+          <div>
+            <dt>Sent</dt>
+            <dd>{when(enquiry.created_at)}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+            </dd>
+          </div>
           {Object.entries(DETAILS).map(([key, label]) => {
             const value = fields[key];
             if (!value) return null;
@@ -122,19 +126,19 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
         )}
       </EnquiryPanel>
       <h2>Timeline</h2>
-      <ul className="admin__rows admin__timeline">
+      <ul className="admin__rows">
         {timeline.map((t) => (
           <li key={t.key}>
-            {t.text} ·{" "}
-            <time dateTime={t.at} title={when(t.at)}>
-              {ago(t.at)}
-            </time>
-            {t.note && (
-              <>
-                <p className="admin__message">{t.note.body}</p>
-                <BinButton table="enquiry_notes" id={String(t.note.id)} name={t.note.body.slice(0, 40)} />
-              </>
-            )}
+            <div>
+              {t.text}
+              {t.note && <p className="admin__message">{t.note.body}</p>}
+              <p className="admin__help">
+                <time dateTime={t.at} title={when(t.at)}>
+                  {ago(t.at)}
+                </time>
+              </p>
+            </div>
+            {t.note && <BinButton table="enquiry_notes" id={String(t.note.id)} name={t.note.body.slice(0, 40)} />}
           </li>
         ))}
       </ul>

@@ -19,7 +19,7 @@ export function TemplateEditor({ template }: { template: Template | null }) {
   return (
     <form
       key={shown}
-      className="admin__form"
+      className="admin__card admin__form"
       onChange={() => setDirty(true)}
       onSubmit={(e) => {
         e.preventDefault();
@@ -53,7 +53,7 @@ export function TemplateEditor({ template }: { template: Template | null }) {
               className="admin__quiet"
               onClick={async () => {
                 const copied = await navigator.clipboard.writeText(template.body).then(() => true, () => false);
-                toast({ message: copied ? "Copied." : "Your browser wouldn't copy it." });
+                toast({ message: copied ? "Copied." : "Your browser wouldn't copy it.", ok: copied });
               }}
             >
               Copy

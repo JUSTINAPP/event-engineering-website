@@ -22,8 +22,8 @@ export function BinButton({ table, id, name, note }: { table: string; id: string
       className="admin__link admin__danger"
       disabled={pending}
       onClick={async () => {
-        const text = `Move “${name}” to the bin? ${note ?? ""} You can restore it for 30 days.`;
-        if (await ask({ text: text.replace(/\s+/g, " "), yes: "Move to bin" })) run(() => moveToBin(table, id));
+        const text = [note, "You can restore it for 30 days."].filter(Boolean).join(" ");
+        if (await ask({ title: `Move “${name}” to the bin?`, text, yes: "Move to bin", danger: true })) run(() => moveToBin(table, id));
       }}
     >
       {pending ? "Moving…" : "Move to bin"}
@@ -34,7 +34,7 @@ export function BinButton({ table, id, name, note }: { table: string; id: string
 export function UnbinButton({ table, id }: { table: string; id: string }) {
   const [pending, run] = useAction();
   return (
-    <button type="button" disabled={pending} onClick={() => run(() => takeOutOfBin(table, id))}>
+    <button type="button" className="admin__quiet" disabled={pending} onClick={() => run(() => takeOutOfBin(table, id))}>
       {pending ? "Restoring…" : "Restore"}
     </button>
   );
@@ -49,7 +49,7 @@ export function RestoreButton({ change, table, id, changes }: { change: number; 
       className="admin__link"
       disabled={pending}
       onClick={async () => {
-        if (await ask({ text: "Restore this version? This will:", details: changes, yes: "Restore" })) run(() => restoreVersion(change, table, id));
+        if (await ask({ title: "Restore this version?", text: "This will:", details: changes, yes: "Restore" })) run(() => restoreVersion(change, table, id));
       }}
     >
       {pending ? "Restoring…" : "Restore this version"}

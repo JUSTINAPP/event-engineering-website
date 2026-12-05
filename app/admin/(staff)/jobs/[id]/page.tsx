@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobForm } from "@/components/admin/JobForm";
+import { Empty, PageHead } from "@/components/admin/Page";
 import { BinButton, UnbinButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
 import { lastEdit } from "@/lib/admin/edits";
@@ -24,33 +25,44 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
   const { sections, wp_path, updated_at, deleted_at, ...job } = full;
   return (
     <>
-      <h1>{job.title}</h1>
+      <PageHead
+        record
+        title={job.title}
+        help={
+          <>
+            {lastEdited(edit)}
+            {enquiry && (
+              <>
+                {" "}
+                · From <Link href={`/admin/enquiries/${enquiry.id}/`}>{enquiry.name || enquiry.email}’s enquiry</Link>
+              </>
+            )}
+          </>
+        }
+      >
+        {job.show_on_website && !deleted_at && (
+          <a href={job.path} target="_blank" className="admin__button admin__quiet">
+            View page
+          </a>
+        )}
+      </PageHead>
       <nav className="admin__tabs" aria-label="Record">
         <span aria-current="page">Edit</span>
         <Link href={historyPath("projects", id)}>History</Link>
       </nav>
-      <p className="admin__help">
-        {lastEdited(edit)}
-        {enquiry && (
-          <>
-            {" "}
-            · From <Link href={`/admin/enquiries/${enquiry.id}/`}>{enquiry.name || enquiry.email}’s enquiry</Link>
-          </>
-        )}
-      </p>
       {deleted_at ? (
-        <>
-          <p>This job is in the bin.</p>
+        <Empty title="This job is in the bin">
+          <p>Restore it to see or change it.</p>
           <UnbinButton table="projects" id={String(id)} />
-        </>
+        </Empty>
       ) : (
-        <>
+        <div className="admin__split">
           <JobForm key={id} version={updated_at} job={job} options={options} photos={getPhotos(sections)} imported={!!wp_path} />
-          <SimilarJobs jobs={similar} />
-          <p className="admin__bin">
+          <aside>
+            <SimilarJobs jobs={similar} />
             <BinButton table="projects" id={String(id)} name={job.title} note={job.show_on_website ? "It will come off the website." : undefined} />
-          </p>
-        </>
+          </aside>
+        </div>
       )}
     </>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { EnquiryTabs } from "@/components/admin/EnquiryTabs";
+import { KeepFresh } from "@/components/admin/KeepFresh";
 import { MyDay } from "@/components/admin/MyDay";
+import { PageHead } from "@/components/admin/Page";
 import { requireStaff } from "@/lib/admin/auth";
 import { listEnquiries, staffNames } from "@/lib/admin/enquiries";
 import { mine } from "@/lib/admin/enquiry";
@@ -14,12 +15,16 @@ export default async function MyDayPage({ searchParams }: PageProps<"/admin/enqu
   const [all, people] = await Promise.all([listEnquiries(db), staffNames(db)]);
   return (
     <>
-      <h1>Enquiries</h1>
-      <EnquiryTabs current="my-day" />
-      <p className="admin__help">
-        {everyone ? "Everyone's enquiries. " : "Your enquiries, and ones nobody's handling yet. "}
-        {everyone ? <Link href="/admin/enquiries/my-day/">Show mine</Link> : <Link href="/admin/enquiries/my-day/?everyone">Show everyone&apos;s</Link>}
-      </p>
+      <KeepFresh />
+      <PageHead
+        title="My day"
+        help={
+          <>
+            {everyone ? "Everyone’s enquiries. " : "Your enquiries, and ones nobody’s handling yet. "}
+            {everyone ? <Link href="/admin/enquiries/my-day/">Show mine</Link> : <Link href="/admin/enquiries/my-day/?everyone">Show everyone’s</Link>}
+          </>
+        }
+      />
       <MyDay saved={everyone ? all : mine(all, me)} people={people} now={new Date().getTime()} />
     </>
   );

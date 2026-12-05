@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { shortDate, STAGES, type Stage } from "@/lib/admin/enquiry";
 import { missingDetails } from "@/lib/admin/job";
-import { CHIPS, facetName, facetsOf, MENUS, SORTS, toParams, type Found, type Search, type Sort } from "@/lib/admin/search-types";
+import { CHIP_LABELS, CHIPS, facetName, facetsOf, MENUS, SORTS, toParams, type Found, type Search, type Sort } from "@/lib/admin/search-types";
 import { lastEdited } from "@/lib/admin/last-edited";
+import { Empty } from "./Page";
 
 /** Results as you type. Keeps showing the last ones until new ones arrive, and remembers what's been searched. */
 function useFound(search: Search, initial?: Found) {
   const query = toParams(search).toString();
   const [{ seen, last }, setFound] = useState<{ seen: Record<string, Found>; last?: Found }>({ seen: initial ? { [query]: initial } : {}, last: initial });
   const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     const stop = new AbortController();
     const timer = setTimeout(async () => {
@@ -32,8 +34,8 @@ function useFound(search: Search, initial?: Found) {
       clearTimeout(timer);
       stop.abort();
     };
-  }, [query]);
-  return { found: seen[query] ?? last, failed };
+  }, [query, tries]);
+  return { found: seen[query] ?? last, /** For what's typed now, not the last search */ current: !!seen[query], failed: failed && !seen[query], retry: () => setTries((n) => n + 1) };
 }
 
 type FoundEnquiry = { id: string; name: string; company: string | null; stage: Stage; created_at: string };
@@ -72,7 +74,9 @@ type Props = { search: Search; onSearch: (s: Search) => void; initial?: Found; m
 
 /** Job search with filters: the Jobs page, and Cmd+K anywhere in /admin. */
 export function JobSearch({ search, onSearch, initial, max = Infinity, enquiries, autoFocus, onOpen }: Props) {
-  const { found, failed } = useFound(search, initial);
+  const { found, current, failed, retry } = useFound(search, initial);
+  const [choosing, setChoosing] = useState(false);
+  const panel = useId();
   const people = useEnquiryHits(enquiries ? search.q : "");
   const [active, setActive] = useState(0);
   const { q, filters, sort } = search;
@@ -82,13 +86,15 @@ export function JobSearch({ search, onSearch, initial, max = Infinity, enquiries
   };
   const toggle = (facet: string) => set({ filters: filters.includes(facet) ? filters.filter((f) => f !== facet) : [...filters, facet] });
   const counts = found?.counts ?? {};
-  const jobs = found?.jobs.slice(0, max) ?? [];
+  const jobs = failed ? [] : (found?.jobs.slice(0, max) ?? []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     const links = e.currentTarget.closest("[data-search]")!.querySelectorAll<HTMLAnchorElement>("[data-result]");
     if (e.key === "Enter") {
       e.preventDefault();
-      links[active]?.click();
+      // On a phone, Enter just puts the keyboard away
+      if (window.matchMedia("(pointer: coarse)").matches) e.currentTarget.blur();
+      else if (q.trim() && current) links[active]?.click();
     } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && links.length) {
       e.preventDefault();
       const next = (active + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
@@ -98,118 +104,162 @@ export function JobSearch({ search, onSearch, initial, max = Infinity, enquiries
   };
 
   return (
-    <div data-search role="search">
-      <input
-        type="search"
-        aria-label={enquiries ? "Search jobs and enquiries" : "Search jobs"}
-        placeholder={enquiries ? "Search jobs, clients, people, phone numbers…" : "Search jobs, clients, places, tags…"}
-        autoFocus={autoFocus}
-        autoComplete="off"
-        maxLength={200}
-        value={q}
-        onChange={(e) => set({ q: e.target.value })}
-        onKeyDown={onKeyDown}
-      />
+    <div data-search role="search" className="admin__search">
+      <div className="admin__searchbox">
+        <input
+          type="search"
+          aria-label={enquiries ? "Search jobs and enquiries" : "Search jobs"}
+          placeholder={enquiries ? "Jobs, clients, people, phone numbers…" : "Jobs, clients, places, tags…"}
+          autoFocus={autoFocus}
+          autoComplete="off"
+          enterKeyHint="search"
+          maxLength={200}
+          value={q}
+          onChange={(e) => set({ q: e.target.value })}
+          onKeyDown={onKeyDown}
+        />
+        <button type="button" className="admin__quiet" aria-expanded={choosing} aria-controls={panel} onClick={() => setChoosing(!choosing)}>
+          Filters{filters.length > 0 && ` (${filters.length})`}
+        </button>
+      </div>
+      <div id={panel} className="admin__panel" hidden={!choosing}>
+        {Object.entries(CHIPS).map(([key, names]) => {
+          const choices = Object.keys(names)
+            .map((value) => `${key}:${value}`)
+            .filter((facet) => counts[facet] || filters.includes(facet));
+          return (
+            choices.length > 0 && (
+              <fieldset key={key}>
+                <legend>{CHIP_LABELS[key]}</legend>
+                <div className="admin__chips">
+                  {choices.map((facet) => (
+                    <button key={facet} type="button" className="admin__chip" aria-pressed={filters.includes(facet)} onClick={() => toggle(facet)}>
+                      {facetName(facet)} <small>{counts[facet] ?? 0}</small>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )
+          );
+        })}
+        <div className="admin__gaps">
+          {Object.entries(MENUS).map(([key, label]) => {
+            const now = filters.find((f) => f.startsWith(`${key}:`)) ?? "";
+            const choices = facetsOf(counts, key);
+            if (key === "year") choices.reverse();
+            return (
+              <label key={key}>
+                {label}
+                <select value={now} onChange={(e) => set({ filters: [...filters.filter((f) => f !== now), ...(e.target.value ? [e.target.value] : [])] })}>
+                  <option value="">Any</option>
+                  {now && !counts[now] && <option value={now}>{facetName(now)}</option>}
+                  {choices.map((c) => (
+                    <option key={c.facet} value={c.facet}>
+                      {c.value} ({c.count})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          })}
+          <label>
+            Sort by
+            <select value={sort} onChange={(e) => set({ sort: e.target.value as Sort })}>
+              {Object.entries(SORTS).map(([v, name]) => (
+                <option key={v} value={v}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+      {filters.length > 0 && (
+        <div className="admin__chips">
+          {filters.map((f) => (
+            <button key={f} type="button" className="admin__chip" aria-label={`Remove the filter ${facetName(f)}`} onClick={() => toggle(f)}>
+              {facetName(f)} ✕
+            </button>
+          ))}
+          <button type="button" className="admin__link" onClick={() => set({ filters: [] })}>
+            Clear filters
+          </button>
+        </div>
+      )}
       {people.length > 0 && (
-        <ul className="admin__jobs" aria-label="Enquiries">
-          {people.map((e, n) => (
-            <li key={e.id}>
-              <Link href={`/admin/enquiries/${e.id}/`} data-result data-active={n === active || undefined} onClick={onOpen}>
+        <>
+          <h2 className="admin__count-of">Enquiries</h2>
+          <ul className="admin__jobs" aria-label="Enquiries">
+            {people.map((e, n) => (
+              <li key={e.id}>
+                <Link href={`/admin/enquiries/${e.id}/`} data-result data-active={n === active || undefined} onClick={onOpen}>
+                  <span>
+                    <strong>{e.name}</strong>
+                    <span>{[STAGES[e.stage], e.company, shortDate(e.created_at)].filter(Boolean).join(" · ")}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p role="status" className="admin__count-of">
+        {!failed && found && `${found.total} ${found.total === 1 ? "job" : "jobs"}`}
+      </p>
+      {failed && (
+        <div role="alert" className="admin__failed">
+          <p>Search isn’t working right now. Check your internet connection, then try again.</p>
+          <button type="button" className="admin__quiet" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+      {!failed && found?.total === 0 && !people.length && (
+        <Empty title={q.trim() ? `No jobs match “${q.trim()}”` : "No jobs match those filters"}>
+          <p>Try fewer words, or a client, a place or a year.</p>
+          <button type="button" className="admin__quiet" onClick={() => set({ q: "", filters: [] })}>
+            Clear the search
+          </button>
+        </Empty>
+      )}
+      {jobs.length > 0 && (
+        <ul className="admin__jobs">
+          {jobs.map((j, n) => (
+            <li key={j.id}>
+              <Link href={`/admin/jobs/${j.id}/`} data-result data-active={(q && n + people.length === active) || undefined} onClick={onOpen}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {j.image ? <img src={j.image} alt="" loading="lazy" /> : <span className="admin__noimage" />}
                 <span>
-                  <strong>{e.name}</strong>
-                  <span>{["Enquiry", STAGES[e.stage], e.company, shortDate(e.created_at)].filter(Boolean).join(" · ")}</span>
+                  <strong>
+                    <Highlight text={j.title} words={found!.words} />
+                  </strong>
+                  <span>
+                    <Highlight text={[j.client, j.location, j.year].filter(Boolean).join(" · ")} words={found!.words} />
+                  </span>
+                  {j.extract && (
+                    <span className="admin__extract">
+                      <Highlight text={j.extract} words={found!.words} />
+                    </span>
+                  )}
+                  {!q && (
+                    // "2 min ago" can change between the server and the browser
+                    <span className="admin__help" suppressHydrationWarning>
+                      {lastEdited(j.edited)}
+                    </span>
+                  )}
                 </span>
+                {(!j.show_on_website || missingDetails(j).length > 0) && (
+                  <span className="admin__tags">
+                    {!j.show_on_website && <em>Draft</em>}
+                    {missingDetails(j).length > 0 && <em>Needs details</em>}
+                  </span>
+                )}
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <div className="admin__filterchips">
-        {Object.entries(CHIPS).flatMap(([key, names]) =>
-          Object.keys(names).map((value) => {
-            const facet = `${key}:${value}`;
-            const on = filters.includes(facet);
-            return (
-              <button key={facet} type="button" className="admin__chip" aria-pressed={on} disabled={!on && !counts[facet]} onClick={() => toggle(facet)}>
-                {facetName(facet)} {counts[facet] ? <small>{counts[facet]}</small> : null}
-              </button>
-            );
-          }),
-        )}
-        {Object.entries(MENUS).map(([key, label]) => {
-          const now = filters.find((f) => f.startsWith(`${key}:`)) ?? "";
-          const choices = facetsOf(counts, key);
-          if (key === "year") choices.reverse();
-          return (
-            <select
-              key={key}
-              className="admin__chip"
-              aria-label={label}
-              data-on={!!now || undefined}
-              value={now}
-              onChange={(e) => set({ filters: [...filters.filter((f) => f !== now), ...(e.target.value ? [e.target.value] : [])] })}
-            >
-              <option value="">{label}</option>
-              {now && !counts[now] && <option value={now}>{facetName(now)}</option>}
-              {choices.map((c) => (
-                <option key={c.facet} value={c.facet}>
-                  {c.value} ({c.count})
-                </option>
-              ))}
-            </select>
-          );
-        })}
-        <select className="admin__chip" aria-label="Sort" value={sort} onChange={(e) => set({ sort: e.target.value as Sort })}>
-          {Object.entries(SORTS).map(([v, name]) => (
-            <option key={v} value={v}>
-              Sort: {name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <p role="status">
-        {failed ? "Sorry, search isn’t working. Please try again." : found && `${found.total} ${found.total === 1 ? "job" : "jobs"}`}{" "}
-        {filters.length > 0 && (
-          <button type="button" className="admin__link" onClick={() => set({ filters: [] })}>
-            Clear filters
-          </button>
-        )}
-      </p>
-      <ul className="admin__jobs">
-        {jobs.map((j, n) => (
-          <li key={j.id}>
-            <Link href={`/admin/jobs/${j.id}/`} data-result data-active={(q && n + people.length === active) || undefined} onClick={onOpen}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {j.image ? <img src={j.image} alt="" loading="lazy" /> : <span className="admin__noimage" />}
-              <span>
-                <strong>
-                  <Highlight text={j.title} words={found!.words} />
-                </strong>
-                <span>
-                  <Highlight text={[j.client, j.location, j.year].filter(Boolean).join(" · ")} words={found!.words} />
-                </span>
-                {j.extract && (
-                  <span className="admin__extract">
-                    <Highlight text={j.extract} words={found!.words} />
-                  </span>
-                )}
-                {!q && (
-                  // "2 min ago" can change between the server and the browser
-                  <span className="admin__help" suppressHydrationWarning>
-                    {lastEdited(j.edited)}
-                  </span>
-                )}
-                {(!j.show_on_website || missingDetails(j).length > 0) && (
-                  <span>
-                    {!j.show_on_website && <em>Draft</em>} {missingDetails(j).length > 0 && <em>Needs details</em>}
-                  </span>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {found && found.total > jobs.length && (
+      {!failed && found && found.total > jobs.length && (
         <Link href={`/admin/?${toParams(search)}`} onClick={onOpen}>
           See all {found.total} jobs
         </Link>

@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
     "content": "tsx scripts/build-content.ts && tsx scripts/sync-paths.ts",
     "db:import": "tsx scripts/import-supabase.ts",
     "db:export": "tsx scripts/db-export.ts",
@@ -35,8 +36,10 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.1",
     "@next/env": "^16.4.6",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

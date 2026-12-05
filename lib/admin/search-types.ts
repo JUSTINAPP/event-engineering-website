@@ -33,6 +33,7 @@ export const CHIPS: Record<string, Record<string, string>> = {
   duration: DURATIONS,
   scale: SCALES,
 };
+export const CHIP_LABELS: Record<string, string> = { type: "Type", structure: "Structure", setting: "Setting", duration: "How long", scale: "Size" };
 /** Filters with many choices, shown as menus. */
 export const MENUS = { client: "Client", place: "State or country", material: "Material", year: "Year" };
 

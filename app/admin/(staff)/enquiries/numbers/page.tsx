@@ -1,4 +1,5 @@
 import { EnquiryTabs } from "@/components/admin/EnquiryTabs";
+import { PageHead } from "@/components/admin/Page";
 import { requireStaff } from "@/lib/admin/auth";
 import { enquiryNumbers } from "@/lib/admin/enquiries";
 import { money } from "@/lib/admin/enquiry";
@@ -29,7 +30,7 @@ export default async function NumbersPage() {
   );
   return (
     <>
-      <h1>Enquiries</h1>
+      <PageHead title="Enquiries" />
       <EnquiryTabs current="numbers" />
       <dl className="admin__numbers">
         {tile("Pipeline", money(n.pipeline), `${n.quoted} quoted${n.quoted_blank ? `, ${n.quoted_blank} without an amount` : ""}`)}
@@ -39,20 +40,22 @@ export default async function NumbersPage() {
         {tile("Average response time", n.response_hours === null ? "–" : duration(n.response_hours), `Until it left New, over ${n.responses} answered`)}
         {tile("Win rate", closed ? `${Math.round((n.won / closed) * 100)}%` : "–", `${n.won} won, ${n.lost} lost`)}
       </dl>
-      <h2>By type</h2>
-      <table className="admin__table admin__bars">
-        <tbody>
-          {types.map(([type, count]) => (
-            <tr key={type}>
-              <th scope="row">{PROJECT_TYPES[type] ?? type}</th>
-              <td>{count}</td>
-              <td>
-                <span style={{ width: `${(count / most) * 100}%` }} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <section className="admin__card">
+        <h2>By type</h2>
+        <table className="admin__table admin__bars">
+          <tbody>
+            {types.map(([type, count]) => (
+              <tr key={type}>
+                <th scope="row">{PROJECT_TYPES[type] ?? type}</th>
+                <td>{count}</td>
+                <td>
+                  <span style={{ width: `${(count / most) * 100}%` }} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
       <p className="admin__help">Average job size, response time, win rate and types cover the last 12 months. Amounts don’t include GST. What’s in the bin isn’t counted.</p>
     </>
   );

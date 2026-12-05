@@ -45,12 +45,12 @@ export function ReplyPanel({ enquiry, templates, similar, me, site }: Props) {
       await navigator.clipboard.writeText(finishReply(reply));
       toast({ message: "Copied. Paste it into your email." });
     } catch {
-      toast({ message: "Your browser wouldn't copy it. Select the text and copy it yourself." });
+      toast({ message: "Your browser wouldn't copy it. Select the text and copy it yourself.", ok: false });
     }
   }
 
   async function pick(t: Template) {
-    if (typed && !(await ask({ text: "Replace what you've written?", yes: "Replace it" }))) return;
+    if (typed && !(await ask({ title: "Replace what you’ve written?", yes: "Replace it", danger: true }))) return;
     const filled = fillTemplate(t.body, enquiry, enquiry.type && enquiry.type !== "other" ? PROJECT_TYPES[enquiry.type] : null, me);
     const reply = ticked.length ? filled.replace("{jobs}", () => links(ticked)) : filled;
     setText(reply);
@@ -71,7 +71,7 @@ export function ReplyPanel({ enquiry, templates, similar, me, site }: Props) {
 
   const shown = q.trim() && found ? found : similar;
   return (
-    <section className="admin__reply">
+    <section className="admin__card admin__reply">
       <h2>Reply</h2>
       {templates.length > 0 && (
         <div className="admin__chips">

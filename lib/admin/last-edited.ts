@@ -5,5 +5,5 @@ import { ago } from "../format";
 export function lastEdited(edit: Pick<LastEdit, "at" | "action" | "user_name"> | null | undefined, form?: boolean): string {
   if (!edit || edit.action === "start") return "No edits yet";
   if (form && edit.action === "add") return "Not edited";
-  return `Last edited by ${edit.user_name ?? "a script"} · ${ago(edit.at)}`;
+  return `Last edited by ${edit.user_name ?? "the system"} · ${ago(edit.at)}`;
 }

@@ -1,4 +1,5 @@
 import { EnquiryTabs } from "@/components/admin/EnquiryTabs";
+import { Empty, PageHead } from "@/components/admin/Page";
 import { BinButton } from "@/components/admin/RecordButtons";
 import { requireStaff } from "@/lib/admin/auth";
 import { ago } from "@/lib/format";
@@ -18,19 +19,25 @@ export default async function NewsletterPage() {
   if (error) throw new Error(`form_submissions: ${error.message}`);
   return (
     <>
-      <h1>Enquiries</h1>
+      <PageHead title="Enquiries" />
       <EnquiryTabs current="newsletter" />
-      {!data.length && <p>No newsletter sign-ups yet.</p>}
-      <ul className="admin__rows">
-        {data.map((s) => (
-          <li key={s.id}>
-            <a href={`mailto:${s.email}`}>{s.email}</a> · {ago(s.created_at)}
-            <div>
+      {data.length ? (
+        <ul className="admin__rows">
+          {data.map((s) => (
+            <li key={s.id}>
+              <div>
+                <a href={`mailto:${s.email}`}>{s.email}</a>
+                <p className="admin__help">Signed up {ago(s.created_at)}</p>
+              </div>
               <BinButton table="form_submissions" id={s.id} name={s.email} />
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty title="No newsletter sign-ups yet">
+          <p>People who sign up on the website show up here.</p>
+        </Empty>
+      )}
     </>
   );
 }

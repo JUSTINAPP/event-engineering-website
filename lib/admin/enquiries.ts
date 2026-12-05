@@ -104,7 +104,7 @@ export async function getTimeline(db: StaffDb, id: string, people: Person[]): Pr
     ...notes.data.map((n) => ({
       key: `n${n.id}`,
       at: n.created_at as string,
-      text: `${by.get(String(n.id)) ?? "A script"} wrote a note`,
+      text: `${by.get(String(n.id)) ?? "The system"} wrote a note`,
       note: { id: n.id as number, body: n.body as string },
     })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));

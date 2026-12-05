@@ -8,8 +8,10 @@ import type { SavedFilter } from "@/lib/admin/enquiries";
 import { daysUntil, enquiryName, eventDate, eventIn, isOpen, money, shortDate, STAGE_KEYS, STAGES, sydneyDate, waiting, type Enquiry, type Person } from "@/lib/admin/enquiry";
 import { moveToBin, type Result } from "@/lib/admin/undo";
 import { PROJECT_TYPES } from "@/lib/forms/validate";
+import { Dialog, DialogButtons } from "./Dialog";
+import { Empty } from "./Page";
 import { useSafetyNets } from "./SafetyNets";
-import { Dialog, FAILED, PersonMenu, Shortcuts, StageMenu, useEnquiries } from "./useEnquiries";
+import { FAILED, PersonMenu, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
 
 type Props = { saved: Enquiry[]; people: Person[]; filters: SavedFilter[]; now: number };
 
@@ -19,6 +21,7 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
   const { toast, ask } = useSafetyNets();
   const { enquiries, save, move, dialog } = useEnquiries(saved);
   const params = useSearchParams();
+  useShortcuts(root);
   const [picked, setPicked] = useState<string[]>([]);
   const [naming, setNaming] = useState(false);
   const [pending, start] = useTransition();
@@ -81,7 +84,7 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
     });
 
   const menu = (key: string, label: string, choices: Record<string, string>, blank = label) => (
-    <select className="admin__chip" aria-label={label} data-on={!!get(key) || undefined} value={get(key)} onChange={(e) => set(key, e.target.value)}>
+    <select aria-label={label} data-on={!!get(key) || undefined} value={get(key)} onChange={(e) => set(key, e.target.value)}>
       <option value="">{blank}</option>
       {Object.entries(choices).map(([v, text]) => (
         <option key={v} value={v}>
@@ -92,9 +95,9 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
   );
 
   return (
-    <div ref={root}>
+    <div ref={root} className="admin__search">
       <input type="search" aria-label="Find an enquiry" placeholder="Name, company, email or phone…" value={get("q")} onChange={(e) => set("q", e.target.value)} />
-      <div className="admin__filterchips">
+      <div className="admin__filters">
         {menu("status", "Status", { all: "Open and closed", ...STAGES }, "Open")}
         {menu("who", "Handled by", { nobody: "Nobody yet", ...Object.fromEntries(names) })}
         {menu("type", "Type", PROJECT_TYPES)}
@@ -107,7 +110,7 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
       </div>
       {filters.length > 0 && (
         <p className="admin__saved">
-          Saved:{" "}
+          Saved filters
           {filters.map((f) => (
             <span key={f.id}>
               <Link href={`/admin/enquiries/list/?${f.query}`}>{f.name}</Link>
@@ -142,7 +145,7 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
               disabled={pending}
               onClick={async () => {
                 const many = chosen.length === 1 ? "this enquiry" : `these ${chosen.length} enquiries`;
-                if (await ask({ text: `Move ${many} to the bin? You can restore them for 30 days.`, yes: "Move to bin" })) run(() => changeMany(chosen, "bin"));
+                if (await ask({ title: `Move ${many} to the bin?`, text: "You can restore them for 30 days.", yes: "Move to bin", danger: true })) run(() => changeMany(chosen, "bin"));
               }}
             >
               Move to bin
@@ -152,17 +155,29 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
           `${rows.length} ${rows.length === 1 ? "enquiry" : "enquiries"}`
         )}
       </div>
-      <div className="admin__scroll">
+      {!rows.length && (
+        <Empty title="No enquiries match">
+          <p>{enquiries.length ? "Try fewer words, or look at closed ones too." : "New enquiries from the website show up here."}</p>
+          {enquiries.length > 0 && (
+            <button type="button" className="admin__quiet" onClick={() => window.history.replaceState(null, "", "?status=all")}>
+              Show every enquiry
+            </button>
+          )}
+        </Empty>
+      )}
+      <div className="admin__scroll" hidden={!rows.length}>
         <table className="admin__table">
           <thead>
             <tr>
               <th>
-                <input
-                  type="checkbox"
-                  aria-label="Choose them all"
-                  checked={rows.length > 0 && chosen.length === rows.length}
-                  onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.id) : [])}
-                />
+                <label className="admin__pick">
+                  <input
+                    type="checkbox"
+                    aria-label="Choose them all"
+                    checked={rows.length > 0 && chosen.length === rows.length}
+                    onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.id) : [])}
+                  />
+                </label>
               </th>
               {Object.entries(columns).map(([key, c]) => (
                 <th key={key} aria-sort={by !== key ? "none" : down ? "descending" : "ascending"}>
@@ -179,12 +194,14 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
               return (
                 <tr key={e.id} data-enquiry={e.id}>
                   <td>
-                    <input
-                      type="checkbox"
-                      aria-label={`Choose ${enquiryName(e)}`}
-                      checked={picked.includes(e.id)}
-                      onChange={(ev) => setPicked((all) => (ev.target.checked ? [...all, e.id] : all.filter((x) => x !== e.id)))}
-                    />
+                    <label className="admin__pick">
+                      <input
+                        type="checkbox"
+                        aria-label={`Choose ${enquiryName(e)}`}
+                        checked={picked.includes(e.id)}
+                        onChange={(ev) => setPicked((all) => (ev.target.checked ? [...all, e.id] : all.filter((x) => x !== e.id)))}
+                      />
+                    </label>
                   </td>
                   <td>
                     <Link href={`/admin/enquiries/${e.id}/`}>{enquiryName(e)}</Link>
@@ -213,11 +230,11 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
           </tbody>
         </table>
       </div>
-      <Shortcuts root={root} />
       {dialog}
       {naming && (
-        <Dialog label="Save this filter" onCancel={() => setNaming(false)}>
+        <Dialog title="Save this filter" onCancel={() => setNaming(false)}>
           <form
+            className="admin__form"
             onSubmit={(e) => {
               e.preventDefault();
               const name = String(new FormData(e.currentTarget).get("name"));
@@ -226,12 +243,11 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
             }}
           >
             <label>
-              Name this filter. Everyone in /admin will see it.
-              <input name="name" required maxLength={80} autoFocus />
+              Name
+              <input name="name" required maxLength={80} />
             </label>
-            <div className="admin__save">
-              <button type="submit">Save</button>
-            </div>
+            <p className="admin__help">Everyone on staff will see it.</p>
+            <DialogButtons yes="Save" onCancel={() => setNaming(false)} />
           </form>
         </Dialog>
       )}

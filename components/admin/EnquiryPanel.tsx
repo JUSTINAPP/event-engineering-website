@@ -8,9 +8,10 @@ import { addNote, convertToJob } from "@/lib/admin/enquiry-actions";
 import { enquiryName, eventDate, type Enquiry, type Person } from "@/lib/admin/enquiry";
 import { EnquiryFacts } from "./EnquiryFacts";
 import { EnquiryFiles } from "./EnquiryFiles";
+import { BinButton } from "./RecordButtons";
 import { ReplyPanel } from "./ReplyPanel";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
-import { FAILED, PersonMenu, readMoney, Shortcuts, StageMenu, useEnquiries } from "./useEnquiries";
+import { FAILED, PersonMenu, readMoney, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
 
 type Props = {
   saved: Enquiry;
@@ -25,17 +26,19 @@ type Props = {
   me: string;
   site: string;
   now: number;
-  /** What the customer sent */
+  message: string | null;
+  /** The rest of what the customer sent */
   children: ReactNode;
 };
 
 /** Everything staff can do with one enquiry. */
-export function EnquiryPanel({ saved, people, clients, suggestion, job, files, templates, similar, me, site, now, children }: Props) {
+export function EnquiryPanel({ saved, people, clients, suggestion, job, files, templates, similar, me, site, now, message, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const { toast } = useSafetyNets();
   const { enquiries, save, move, followedUp, dialog } = useEnquiries([saved]);
   const [enquiry] = enquiries;
   const id = enquiry.id;
+  useShortcuts(root, true);
   const isClient = clients.some((c) => c.toLowerCase() === enquiry.client?.toLowerCase());
 
   // Saved when you leave the field: typing a date sends a change for every digit
@@ -56,14 +59,11 @@ export function EnquiryPanel({ saved, people, clients, suggestion, job, files, t
   );
   return (
     <div ref={root} className="admin__enquiry">
-      <div>
+      <div className="admin__card">
         <EnquiryFacts enquiry={enquiry} now={now} />
-        {children}
-        <ReplyPanel enquiry={enquiry} templates={templates} similar={similar} me={me} site={site} />
-        <NoteForm id={id} />
-        <Shortcuts root={root} only />
+        {message ? <p className="admin__message">{message}</p> : <p className="admin__help">They didn’t write a message.</p>}
       </div>
-      <div className="admin__controls">
+      <div className="admin__card admin__controls">
         <label>
           Status
           <StageMenu enquiry={enquiry} onMove={move} />
@@ -81,7 +81,7 @@ export function EnquiryPanel({ saved, people, clients, suggestion, job, files, t
           )}
         </div>
         {date("Event date", "event_on", eventDate(enquiry))}
-        <label>
+        <label className="admin__wide">
           Quote, without GST
           <input
             key={enquiry.quote_value}
@@ -91,7 +91,7 @@ export function EnquiryPanel({ saved, people, clients, suggestion, job, files, t
             onBlur={(e) => {
               const value = readMoney(e.target.value);
               if (value === enquiry.quote_value) return;
-              if (value !== null && !(value >= 0)) toast({ message: "Please enter the quote as an amount, like 12500." });
+              if (value !== null && !(value >= 0)) toast({ message: "Please enter the quote as an amount, like 12500.", ok: false });
               else save(id, { quote_value: value });
             }}
           />
@@ -121,6 +121,12 @@ export function EnquiryPanel({ saved, people, clients, suggestion, job, files, t
         </form>
         {job ? <Link href={`/admin/jobs/${job.id}/`}>Job: {job.title}</Link> : <Convert id={id} name={enquiryName(enquiry)} />}
         <EnquiryFiles id={id} sent={files.files} added={files.staff_files} />
+        <BinButton table="form_submissions" id={id} name={enquiryName(enquiry)} note="Use this for spam." />
+      </div>
+      <div>
+        {children}
+        <ReplyPanel enquiry={enquiry} templates={templates} similar={similar} me={me} site={site} />
+        <NoteForm id={id} />
       </div>
       {dialog}
     </div>
@@ -137,7 +143,7 @@ function Convert({ id, name }: { id: string; name: string }) {
       className="admin__quiet"
       disabled={pending}
       onClick={async () => {
-        if (!(await ask({ text: `Make a draft job for ${name}, and mark this enquiry Won?`, yes: "Make the job" }))) return;
+        if (!(await ask({ title: `Make a draft job for ${name}?`, text: "It stays off the website until you say so. This enquiry will be marked Won.", yes: "Make the job" }))) return;
         start(async () => {
           const result: Awaited<ReturnType<typeof convertToJob>> = await convertToJob(id).catch(() => FAILED);
           toast(result);
@@ -164,7 +170,7 @@ function NoteForm({ id }: { id: string }) {
     });
   return (
     <form
-      className="admin__note"
+      className="admin__card admin__note"
       onSubmit={(e) => {
         e.preventDefault();
         add();

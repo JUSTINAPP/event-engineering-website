@@ -68,7 +68,7 @@ function Checks({ name, label, names, value }: { name: string; label: string; na
     <fieldset className="admin__types">
       <legend>{label}</legend>
       {Object.entries(names).map(([v, text]) => (
-        <label key={v}>
+        <label key={v} className="admin__check">
           <input type="checkbox" name={name} value={v} defaultChecked={value.includes(v)} /> {text}
         </label>
       ))}

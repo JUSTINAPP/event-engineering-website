@@ -27,7 +27,7 @@ export function DetailsRow({ id, title, asks, options }: { id: number; title: st
 
   return (
     <form
-      className="admin__form"
+      className="admin__card admin__form"
       onChange={() => setDirty(true)}
       onSubmit={(e) => {
         e.preventDefault();
@@ -62,13 +62,13 @@ export function DetailsRow({ id, title, asks, options }: { id: number; title: st
             {maybe && !used.includes(field) && (
               <button
                 type="button"
-                className="admin__link"
+                className="admin__chip"
                 onClick={() => {
                   setUsed([...used, field]);
                   setDirty(true);
                 }}
               >
-                Maybe {maybe.label}
+                Maybe {maybe.label}?
               </button>
             )}
             {maybe?.why && <p className="admin__help">{maybe.why}</p>}
@@ -82,9 +82,11 @@ export function DetailsRow({ id, title, asks, options }: { id: number; title: st
           {pending ? "Saving…" : "Save"}
         </button>
         <button type="submit" value="done" className="admin__link" disabled={pending}>
-          Save, and stop asking about the rest
+          Save, and don’t ask about the rest
         </button>
-        <span role="status">{state.message}</span>
+        <span role="status" className="admin__error">
+          {state.message}
+        </span>
       </div>
     </form>
   );

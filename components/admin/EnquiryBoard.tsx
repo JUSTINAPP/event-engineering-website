@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { enquiryName, STAGE_KEYS, STAGES, type Enquiry, type Person, type Stage } from "@/lib/admin/enquiry";
 import { PROJECT_TYPES } from "@/lib/forms/validate";
 import { EnquiryFacts } from "./EnquiryFacts";
-import { PersonMenu, Shortcuts, StageMenu, useEnquiries } from "./useEnquiries";
+import { PersonMenu, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
 
 type Props = { saved: Enquiry[]; people: Person[]; /** Ids of enquiries from people who've sent more than one */ repeats: string[]; now: number };
 
@@ -23,8 +23,18 @@ export function EnquiryBoard({ saved, people, repeats, now }: Props) {
   const { enquiries, save, move, dialog } = useEnquiries(saved);
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<Stage | null>(null);
+  /** Phones show one status at a time */
+  const [shown, setShown] = useState<Stage>("new");
+  useShortcuts(root);
   return (
     <div ref={root}>
+      <div className="admin__stages" role="group" aria-label="Show">
+        {STAGE_KEYS.map((stage) => (
+          <button key={stage} type="button" className="admin__chip" aria-pressed={shown === stage} onClick={() => setShown(stage)}>
+            {STAGES[stage]} <small>{enquiries.filter((e) => e.stage === stage).length}</small>
+          </button>
+        ))}
+      </div>
       <div className="admin__board">
         {STAGE_KEYS.map((stage) => {
           const here = inOrder(stage, enquiries);
@@ -32,6 +42,7 @@ export function EnquiryBoard({ saved, people, repeats, now }: Props) {
             <section
               key={stage}
               aria-label={STAGES[stage]}
+              data-shown={shown === stage || undefined}
               data-over={(dragged && over === stage) || undefined}
               onDragOver={(e) => {
                 if (!dragged) return;
@@ -48,6 +59,7 @@ export function EnquiryBoard({ saved, people, repeats, now }: Props) {
               <h2>
                 {STAGES[stage]} <small>{here.length}</small>
               </h2>
+              {!here.length && <p className="admin__help">None right now</p>}
               <ul>
                 {here.map((e) => (
                   <li
@@ -68,8 +80,10 @@ export function EnquiryBoard({ saved, people, repeats, now }: Props) {
                     <p>{[e.client ?? e.company, e.type && PROJECT_TYPES[e.type], repeats.includes(e.id) && "Repeat contact"].filter(Boolean).join(" · ")}</p>
                     {e.preview && <p className="admin__extract">{e.preview}</p>}
                     <EnquiryFacts enquiry={e} now={now} />
-                    <StageMenu enquiry={e} onMove={move} />
-                    <PersonMenu enquiry={e} people={people} onSave={save} />
+                    <div className="admin__pair">
+                      <StageMenu enquiry={e} onMove={move} />
+                      <PersonMenu enquiry={e} people={people} onSave={save} />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -77,7 +91,6 @@ export function EnquiryBoard({ saved, people, repeats, now }: Props) {
           );
         })}
       </div>
-      <Shortcuts root={root} />
       {dialog}
     </div>
   );
