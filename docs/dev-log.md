@@ -342,3 +342,26 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - The empty `~/package-lock.json` warning (§13).
 
 **Next:** Cooper reviews the PR. After merging, restart `npm run dev:local`; until then, deleting `.next/dev/cache` before starting avoids the loop.
+
+## 6 December 2026: autonomous workflow set up
+
+**Objective:** Cooper gives notes; agents work through a backlog without him, and he reviews finished PRs.
+
+**Work done (`cooper/autonomous-workflow`):**
+- **PR #16 merged** on Cooper's "merge it" (`4d68d53`), and production deployed it (Ready). Then `.next/dev/cache` was deleted and `npm run dev:local` restarted. The log confirms the dev cache is off (`⨯ turbopackFileSystemCacheForDev`) and the local database is in use.
+- **`docs/PROJECT_PROGRESS.md`** gains three sections at the top: **Backlog** (ordered, with statuses), **Review queue** and **Handoff**. The 5 December "Next session" list is superseded by the Backlog; every item moved across.
+- **Rules:** `AGENTS.md` gains § Autonomous workflow: the loop, what's pre-approved, when to stop and ask, committing work in progress and updating the Handoff, and ASSUMPTION for undecided Stage 2 questions. `CLAUDE.md` points to it. `HANDOFF.md` now points to the Handoff section.
+- **Backlog seeded in Cooper's order:**
+  - A: Dad's account settings (blocked)
+  - B: production environment variables and `/admin` (blocked on A)
+  - C: Stage 2 Project Finder
+  - D: the CSP dev-log flood
+  - E: enforce the CSP (blocked on B)
+  - F–J: the rest of the 5 December list
+- **Dev origin:** `192.0.0.*` added to `allowedDevOrigins` (the Mac's "Network" address was `192.0.0.2`), with `tests/dev-origins.test.ts`, which uses Next's own matcher.
+
+**Decisions:**
+- The rules are written once, in `AGENTS.md`. `CLAUDE.md` already imports that file, so a copy would only drift.
+- The "plan first, then implement" line in Communication is marked superseded: plans now go in the PR or `docs/`, and work continues.
+
+**Next:** Backlog C, Stage 2 Project Finder: `docs/stage-2.md` first.

@@ -45,7 +45,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // Open the dev server from a phone on the same network, or by IP. Without this
   // Next blocks its dev connection, so pages never become interactive and keep reloading.
-  allowedDevOrigins: ["127.0.0.1", "192.168.*.*"],
+  // 192.0.0.* is the address the Mac reports as "Network" (192.0.0.2 on 6 Dec).
+  allowedDevOrigins: ["127.0.0.1", "192.168.*.*", "192.0.0.*"],
   experimental: {
     // Don't reuse `next dev`'s compile cache (.next/dev/cache) across restarts. In
     // Next 16.4.6, a restored cache can make every page load answer the browser's

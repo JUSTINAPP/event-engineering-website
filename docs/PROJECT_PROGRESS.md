@@ -1,8 +1,8 @@
 # Event Engineering: project knowledge base
 
-The single source of truth for any agent or person working on this repository (Claude Code, Codex, ChatGPT, Claude). Read **§1 Current checkpoint** at the start of every session.
+The single source of truth for any agent or person working on this repository (Claude Code, Codex, ChatGPT, Claude). At the start of every session, read **Backlog**, **Review queue**, **Handoff** and **§1 Current checkpoint**.
 
-- **Keep §1 short and current.** Replace it, don't append to it.
+- **Keep Backlog, Review queue, Handoff and §1 short and current.** Replace them, don't append to them.
 - **Detailed history** goes in [`docs/dev-log.md`](dev-log.md): one dated entry per meaningful task.
 - **How to build and run things** is in [`README.md`](../README.md).
 - **Agent rules** are in [`AGENTS.md`](../AGENTS.md), which `CLAUDE.md` imports.
@@ -13,40 +13,76 @@ The single source of truth for any agent or person working on this repository (C
 
 **This repository is public on GitHub** (verified 2026-12-05: its API answers without a login). Never commit credentials, environment values, project refs, sign-in links, database dumps, or customer or enquiry data.
 
+**How work happens:** agents work through the **Backlog** below without waiting, following the loop in [`AGENTS.md`](../AGENTS.md) § Autonomous workflow. Cooper reviews finished PRs from the **Review queue**. **Handoff** says exactly where the current work is, so any session or agent can carry on.
+
+---
+
+## Backlog
+
+Work top to bottom: take the first `todo`. Statuses: `todo`, `in progress`, `in review` (PR open), `blocked: reason`, `done` (merged; remove it a session later).
+
+| # | Task | Status |
+| --- | --- | --- |
+| A | **Dad's account settings.** <br>• Make Cooper a **Member** of the Vercel team. <br>• Turn **off sign-ups** in Supabase Auth (§10 A3). <br>• Add the production address to Supabase Auth's **redirect URLs**. <br>• Decide whether the GitHub repository should be **private**. | blocked: waiting on Dad (Vercel/Supabase/GitHub settings) |
+| B | **Production environment variables, then `/admin` on production.** <br>• Move `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**. Mark the secret key **Sensitive** and give it the Production target only. <br>• Add the Production target to the shared `CRON_SECRET`. <br>• Invite staff on live (`npm run staff:add`). <br>• Redeploy, then verify sign-in and `/admin` on production, and that the daily clean-up runs. | blocked: needs A; Vercel settings and live staff changes need Cooper |
+| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | todo |
+| D | **Stop the report-only CSP flooding the dev log** (development only): about 90–150 "unsafe-eval" messages per page load are forwarded to the dev server log (§13). | todo |
+| E | **Enforce the CSP** (switch from report-only) once production is verified. Review what it reports on public pages and `/admin` first. | blocked: needs B verified on production |
+| F | **Enquiry emails:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere, so nobody is emailed about enquiries. | blocked: sends email and may cost money; needs Cooper |
+| G | **Decide whether preview deployments should use live data.** They have the live keys, including the secret key (§1 note). The options are a separate Supabase project for previews, or relying on Vercel deployment protection. | blocked: Cooper/Dad decision; Vercel/Supabase settings |
+| H | **Stale Vercel findings #1–#10** (deleted branches): check whether they close on their own. Record why before any dismissal. | todo (check); blocked: dismissing needs Cooper |
+| I | **Public pages scroll sideways** a little (carousel arrow, §13). | todo |
+| J | **README §Supabase is stale** ("Not set up yet"). | todo |
+
+## Review queue
+
+PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
+
+| PR | Summary | How to try it | Decide |
+| --- | --- | --- | --- |
+| [#17](https://github.com/JUSTINAPP/event-engineering-website/pull/17) `cooper/autonomous-workflow` | • Adds this Backlog, Review queue and Handoff, and the autonomous workflow rules in `AGENTS.md`/`CLAUDE.md`. <br>• Seeds the backlog. <br>• Lets the dev server open at the Mac's `192.0.0.*` address. | Read this file and `AGENTS.md` § Autonomous workflow. `npm run dev:local`, then open the "Network" address it prints. | Are the rules and the backlog order right? Merge? |
+
+## Handoff
+
+*Updated 2026-12-06 by Claude Code.*
+
+- **Doing now:** finishing the workflow setup PR (#17, branch `cooper/autonomous-workflow`). It's docs plus one dev-only config line and its test.
+- **Next step:** start Backlog C, the first unblocked task:
+  1. Branch `cooper/stage-2-finder` off `main`.
+  2. Write `docs/stage-2.md` (requirements and acceptance criteria) and commit it.
+  3. Build `/finder`.
+- **Facts the next session needs for C:**
+  - `search_jobs(q, filters, sort, max_rows)` is in migration `20261205000004`.
+  - Only `authenticated` (and `service_role`) can execute it, so `/finder` is a staff page.
+  - The public share page must not call it as a visitor. Show only the chosen jobs, through a new server-side or database path that exposes the minimum.
+  - Use `requireStaff()` (`lib/admin/auth.ts`) and the existing `/admin` components (`PageHead`, `Empty`, `Dialog`).
+- **Half-done:** nothing.
+- **Local environment:**
+  - `npm run dev:local` was restarted on 2026-12-06 after deleting `.next/dev/cache`. It runs on port 3000 against local Supabase.
+  - Get a sign-in link with `npm run staff:add -- cooper@example.com --link`, using the local environment (see `scripts/dev-local.ts`). Never paste one into a file.
+
 ---
 
 ## 1. Current checkpoint
 
-*Updated 2026-12-06 morning AEDT by Claude Code: the `/admin` reload loop in `npm run dev:local` (local development only). Everything else is as at the end of 5 December.*
+*Updated 2026-12-06 AEDT by Claude Code: PR #16 merged (dev reload loop); autonomous workflow set up (PR #17, open). Production, live database and Vercel settings are unchanged since 5 December.*
 
 | Area | State | Evidence |
 | --- | --- | --- |
-| `main` | `68fcf16`, the merge of PR #14 (security hardening). Earlier today: #12, #11 and #13. | Verified 2026-12-05: `git log origin/main` |
-| Branches and PRs | `cooper/fix-admin-reload-loop` pushed, PR open, **not merged**. Otherwise remote has only `main`. #1–#8 and #10–#15 merged, #9 closed. | Verified 2026-12-06: `git branch -r`, `gh pr list` |
-| Production | `https://event-engineering-website.vercel.app`, deployed from `68fcf16` (Ready). It sends `X-Robots-Tag: noindex`, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, a report-only CSP, and HSTS. The sitemap lists 98 jobs. **No production environment variables**, so `/admin` returns 404, the enquiry form is off, and the clean-up can't run. | Verified 2026-12-05: `vercel ls`, `curl` |
+| `main` | `4d68d53`, the merge of PR #16 (`/admin` reload loop in local development). | Verified 2026-12-06: `git log origin/main` |
+| Branches and PRs | `cooper/autonomous-workflow`: PR #17 open, not merged. #1–#8 and #10–#16 merged, #9 closed. | Verified 2026-12-06: `gh pr list` |
+| Production | `https://event-engineering-website.vercel.app`, deployed from `4d68d53` (Ready). It sends `X-Robots-Tag: noindex`, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, a report-only CSP, and HSTS. The sitemap lists 98 jobs. **No production environment variables**, so `/admin` returns 404, the enquiry form is off, and the clean-up can't run. | Verified 2026-12-06: `vercel ls` (deployment Ready). Headers verified 2026-12-05 with `curl`. |
 | Live Supabase | **All 18 migrations applied**, including `20261205000010_tighten_grants.sql` (applied 6:20 pm with Cooper's approval, after backup `backups/live-2026-12-05-1816-*`). A visitor's key sees 98 jobs. Trigger functions callable by `anon`/`authenticated`: 0. Sign-ups are still **open**. | Verified 2026-12-05: `migration list`, read-only queries |
 | Security | **`main`: 0 open findings** (Security Review passes on `68fcf16`; #14 and #15 closed). Ten stale findings (#1–#10) still show as open at project level, tied to branches deleted today. Remaining Supabase advisor warnings are intended (§10 A6, A10). | Verified 2026-12-05: `vercel security vulnerabilities list` |
 | Vercel environment variables | **Preview only:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and the team-shared `CRON_SECRET` (linked to this project, preview target only). **Production: none. Development: none.** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere. | Verified 2026-12-05: `vercel env ls --json`, `vercel api /v1/env` (names and targets only) |
-| Tests | On `cooper/fix-admin-reload-loop`: 84/84 unit tests, 60/60 browser tests (local database), lint, typecheck and build pass. On `main`: 82 unit, 56 browser. | Verified 2026-12-06 |
-| Local development | **`/admin` reload loop found and fixed on the branch (not merged).** After restarting `npm run dev:local`, following the sign-in link could make `/admin` reload many times a second ("could not finish this Suspense boundary"). Cause: Next 16.4.6 restoring `next dev`'s Turbopack cache from an earlier session. The fix turns that cache off for `next dev` only. Production and Vercel are unaffected. | Verified 2026-12-06: reproduced in 5 of 5 warm restarts, 0 of 6 with the fix (dev-log) |
+| Tests | `main` (PR #16): 84/84 unit tests, 60/60 browser tests (local database), lint, typecheck and build pass. PR #17 adds 2 unit tests. | Verified 2026-12-06 |
+| Local development | **`/admin` reload loop fixed and merged (PR #16).** After restarting `npm run dev:local`, following the sign-in link could make `/admin` reload many times a second ("could not finish this Suspense boundary"). Cause: Next 16.4.6 restoring `next dev`'s Turbopack cache from an earlier session. The fix turns that cache off for `next dev` only. Production and Vercel are unaffected. | Verified 2026-12-06: reproduced in 5 of 5 warm restarts, 0 of 6 with the fix (dev-log) |
 
 **Note:** preview deployments have the live database's keys, including the secret key. Any branch's preview runs `/admin`, the forms and anything else against **live data**. Decide whether previews should use a separate Supabase project, or whether Vercel deployment protection is enough.
 
 ### Next session
 
-0. **Review and merge PR `cooper/fix-admin-reload-loop`** (local development only). After merging, restart `npm run dev:local`. Until then, deleting `.next/dev/cache` before starting stops the loop.
-1. **`/admin` on production is missing.** It needs approval for each step:
-   - add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**
-   - add the **Production** target to the shared `CRON_SECRET`; until then the daily clean-up can't run
-   - Supabase Auth: add the production address to the redirect URLs, and turn off sign-ups (below)
-   - invite staff (`npm run staff:add`)
-   - redeploy, then smoke-test sign-in and `/admin`
-2. **Enquiry emails are missing:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` aren't set anywhere. Without them nobody is emailed about enquiries.
-3. **Supabase sign-ups are still open on live** (§10 A3). Turn them off in the dashboard.
-4. **Decide whether previews should use live data** (note above).
-5. **Stale Vercel findings #1–#10:** they're tied to deleted branches. Check whether they close on their own; otherwise record why before dismissing them.
-6. **The CSP is report-only.** Review what it reports on public pages and `/admin`, then enforce it.
-7. **Smaller items:** the public-site sideways scroll; the stale README §Supabase.
+Superseded on 2026-12-06 by the **Backlog** at the top of this file. Every open item from the 5 December list is there (A, B, E–J).
 
 ---
 
