@@ -46,6 +46,13 @@ const nextConfig: NextConfig = {
   // Open the dev server from a phone on the same network, or by IP. Without this
   // Next blocks its dev connection, so pages never become interactive and keep reloading.
   allowedDevOrigins: ["127.0.0.1", "192.168.*.*"],
+  experimental: {
+    // Don't reuse `next dev`'s compile cache (.next/dev/cache) across restarts. In
+    // Next 16.4.6, a restored cache can make every page load answer the browser's
+    // hot-reload connection with "restart", so /admin reloads many times a second
+    // (and shows "could not finish this Suspense boundary"). Builds keep their cache.
+    turbopackFileSystemCacheForDev: false,
+  },
   // Old WordPress URLs: fixed -2/test/numeric slugs and legacy links (lib/redirects.ts)
   async redirects() {
     return redirects;

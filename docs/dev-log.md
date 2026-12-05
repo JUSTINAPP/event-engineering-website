@@ -305,3 +305,40 @@ Vercel's security review found three problems, repeated on every branch. All thr
 **Decisions:** none new. Production environment variables, Auth settings and staff wait for approval.
 
 **Next:** see `PROJECT_PROGRESS.md` §1 "Next session".
+
+## 6 December 2026: `/admin` reload loop in `npm run dev:local`
+
+**Objective:** find out why `/admin` reloaded about once a second in local development, each time logging "The server could not finish this Suspense boundary", then fix the cause. **Local development only: production and Vercel were never affected.**
+
+**Diagnosis (all verified 2026-12-06):**
+- **No server error.** Next's dev log (`.next/dev/logs/next-development.log`) had about 1,000 page loads in a few minutes, each followed by "✓ Compiled in ~1ms", and no server-side error. The Suspense message came from renders cut short by the reloads; it disappears with them.
+- **Not a file change.** A recursive watch of the project folder during a 111-reload loop saw only Next's own log file change.
+- **Not the home folder as root.** `next dev` warns about an empty `~/package-lock.json`, but Next's `findRootDirAndLockFiles` still picks the project folder: it won't go above the Git repository or into the home folder.
+- **Not the app's code:** `KeepFresh` only refreshes once a minute, and nothing redirects. The loop also happened on `/admin/login/` and `/`.
+- **The mechanism**, from the browser's dev websocket and Next's source (`hot-reloader-turbopack.js`):
+  1. Each page load subscribes to its client chunk.
+  2. Turbopack answered with `restart` instead of "no changes".
+  3. Next passed that on, so the page reloaded, and raised its HMR version, which logs "Compiled".
+  4. Pages rendered before the version rose then got `reloadPage: "HMR hash mismatch"`.
+  5. So each load set off the next.
+- **The trigger:** restarting `next dev` with Turbopack's cache from an earlier session (`.next/dev/cache`, 824 MB here), when the **first** page opened is the sign-in link (`/admin/auth/confirm/` → `/admin/`), as with the link `dev:local` prints. Tested on a separate dev server: a disposable worktree on port 3100, local Supabase only.
+  - fresh cache: 0 loops
+  - warm restarts without the fix: **5 of 5** had spurious compiles (43–419); **2 of 5** never stopped reloading within 30 s
+  - warm restarts with the fix: **0 of 6**
+  - Opening `/admin/login/` first after a warm restart, without the fix, didn’t trigger it (0 of 6).
+
+**Fix (`cooper/fix-admin-reload-loop`):**
+- `experimental.turbopackFileSystemCacheForDev: false` in `next.config.ts`, as documented in `node_modules/next/dist/docs/.../turbopackFileSystemCache.md`.
+- `next dev` now compiles from scratch after each restart, which makes the first compile a little slower.
+- `next build` still keeps its cache.
+
+**Tests:**
+- `tests/dev-cache.test.ts` checks that `next dev`'s cache is off and the build cache isn't. It failed without the fix.
+- `tests/e2e/reload-loop.spec.ts` checks that the sign-in link, `/admin/`, `/admin/login/` and `/` each load once with no Suspense error. It guards the symptom but **can't recreate this trigger**: Playwright always opens `/admin/login/` first to check the server is up. It passed with and without the fix.
+- Results: unit **84/84**, browser **60/60** (local database), lint, typecheck and a production build (local Supabase values, Resend off) all pass.
+
+**Also found, not changed:**
+- In development, the report-only CSP logs about 90–150 "unsafe-eval" messages per page load, and Next forwards each one to the dev log (`PROJECT_PROGRESS.md` §13).
+- The empty `~/package-lock.json` warning (§13).
+
+**Next:** Cooper reviews the PR. After merging, restart `npm run dev:local`; until then, deleting `.next/dev/cache` before starting avoids the loop.

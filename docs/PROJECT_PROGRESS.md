@@ -17,22 +17,24 @@ The single source of truth for any agent or person working on this repository (C
 
 ## 1. Current checkpoint
 
-*Updated 2026-12-05 6:45 pm AEDT by Claude Code, at the end of the day.*
+*Updated 2026-12-06 morning AEDT by Claude Code: the `/admin` reload loop in `npm run dev:local` (local development only). Everything else is as at the end of 5 December.*
 
 | Area | State | Evidence |
 | --- | --- | --- |
 | `main` | `68fcf16`, the merge of PR #14 (security hardening). Earlier today: #12, #11 and #13. | Verified 2026-12-05: `git log origin/main` |
-| Branches and PRs | Remote: only `main`. No open PRs. #1–#8 and #10–#14 merged, #9 closed. | Verified 2026-12-05: `git branch -r`, `gh pr list` |
+| Branches and PRs | `cooper/fix-admin-reload-loop` pushed, PR open, **not merged**. Otherwise remote has only `main`. #1–#8 and #10–#15 merged, #9 closed. | Verified 2026-12-06: `git branch -r`, `gh pr list` |
 | Production | `https://event-engineering-website.vercel.app`, deployed from `68fcf16` (Ready). It sends `X-Robots-Tag: noindex`, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, a report-only CSP, and HSTS. The sitemap lists 98 jobs. **No production environment variables**, so `/admin` returns 404, the enquiry form is off, and the clean-up can't run. | Verified 2026-12-05: `vercel ls`, `curl` |
 | Live Supabase | **All 18 migrations applied**, including `20261205000010_tighten_grants.sql` (applied 6:20 pm with Cooper's approval, after backup `backups/live-2026-12-05-1816-*`). A visitor's key sees 98 jobs. Trigger functions callable by `anon`/`authenticated`: 0. Sign-ups are still **open**. | Verified 2026-12-05: `migration list`, read-only queries |
 | Security | **`main`: 0 open findings** (Security Review passes on `68fcf16`; #14 and #15 closed). Ten stale findings (#1–#10) still show as open at project level, tied to branches deleted today. Remaining Supabase advisor warnings are intended (§10 A6, A10). | Verified 2026-12-05: `vercel security vulnerabilities list` |
 | Vercel environment variables | **Preview only:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and the team-shared `CRON_SECRET` (linked to this project, preview target only). **Production: none. Development: none.** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere. | Verified 2026-12-05: `vercel env ls --json`, `vercel api /v1/env` (names and targets only) |
-| Tests | 82 unit tests; the flaky one is fixed (0 failures in 40 runs). 56/56 browser tests locally. Lint, typecheck and build pass. | Verified 2026-12-05 |
+| Tests | On `cooper/fix-admin-reload-loop`: 84/84 unit tests, 60/60 browser tests (local database), lint, typecheck and build pass. On `main`: 82 unit, 56 browser. | Verified 2026-12-06 |
+| Local development | **`/admin` reload loop found and fixed on the branch (not merged).** After restarting `npm run dev:local`, following the sign-in link could make `/admin` reload many times a second ("could not finish this Suspense boundary"). Cause: Next 16.4.6 restoring `next dev`'s Turbopack cache from an earlier session. The fix turns that cache off for `next dev` only. Production and Vercel are unaffected. | Verified 2026-12-06: reproduced in 5 of 5 warm restarts, 0 of 6 with the fix (dev-log) |
 
 **Note:** preview deployments have the live database's keys, including the secret key. Any branch's preview runs `/admin`, the forms and anything else against **live data**. Decide whether previews should use a separate Supabase project, or whether Vercel deployment protection is enough.
 
 ### Next session
 
+0. **Review and merge PR `cooper/fix-admin-reload-loop`** (local development only). After merging, restart `npm run dev:local`. Until then, deleting `.next/dev/cache` before starting stops the loop.
 1. **`/admin` on production is missing.** It needs approval for each step:
    - add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**
    - add the **Production** target to the shared `CRON_SECRET`; until then the daily clean-up can't run
@@ -150,6 +152,7 @@ All of this is in `main`. See README §Staff backend and the dev log for details
 | 5 Dec | HTML is cleaned again on render, without PostCSS | Next.js refuses to prerender anything random, and PostCSS makes random ids |
 | 5 Dec | Released through cumulative PR #10, not by backporting fixes to older branches | Older branches lacked the security fixes and had incompatible schemas (reported, Codex) |
 | 5 Dec | Project knowledge lives in the repository (this file) | Agent memory doesn't move between tools |
+| 6 Dec | `next dev` doesn't keep Turbopack's compile cache between restarts (`experimental.turbopackFileSystemCacheForDev: false`); builds still do | In Next 16.4.6 the restored cache sent `/admin` into a reload loop after the sign-in link. Cost: a slower first compile after each restart. Revisit when upgrading Next. |
 
 ## 10. Security findings and remediation
 
@@ -196,9 +199,10 @@ Vercel Security Review, verified 2026-12-05:
 
 ## 11. Testing
 
-- **Unit (`npm test`, PGlite):** 82 tests on `main` (verified 2026-12-05). `npm test` uses the spec reporter, so failing tests are named. Covers RLS, history, bin, search, CRM, edge cases and security.
+- **Unit (`npm test`, PGlite):** 82 tests on `main` (verified 2026-12-05); 84 on `cooper/fix-admin-reload-loop` (verified 2026-12-06), adding `tests/dev-cache.test.ts`. `npm test` uses the spec reporter, so failing tests are named. Covers RLS, history, bin, search, CRM, edge cases and security.
 - **Browser (`npm run test:e2e`, local only):** admin flows, layouts, edge cases, the enquiry form and security. 54 passed, plus 25 against a local production build (reported for `e248507`).
 - **Flake, fixed (PR #14):** "the list: staff only, and notes count as activity" (§10 A9). Before: 2 failures in 63 runs. After: 0 in 40 (two sets of 20).
+- **Browser:** 60/60 on `cooper/fix-admin-reload-loop` (verified 2026-12-06), adding `tests/e2e/reload-loop.spec.ts`. That test checks pages load once, but can't recreate this loop: Playwright always opens `/admin/login/` first to check the server is up.
 - **Browser:** 56/56 passed against the local stack on `cooper/security-hardening` (2026-12-05). This includes a new test that a pasted photo path survives the clean-up; it failed on `main`'s purge code.
 
 ## 12. Deployment history
@@ -218,6 +222,8 @@ Vercel Security Review, verified 2026-12-05:
 - **Bugs:**
   - Public pages scroll sideways a little: about 47 px on a 375 px phone and 22 px on desktop. The cause is the carousel's off-screen "next" arrow, plus one image on phones (`app/globals.css` `.carousel__arrow`). Reported 2026-12-05; it predates this release.
   - ~~The intermittent unit test~~ Fixed in PR #14 (§10 A9).
+  - ~~`/admin` reload loop in `npm run dev:local`~~ Fixed on `cooper/fix-admin-reload-loop` (§9, 6 Dec). Local development only.
+  - **In development only, the report-only CSP floods the browser console**: about 90–150 "unsafe-eval" messages per page load, because `next dev` uses `eval`. Next forwards each one to the dev server's log. It isn't harmful and wasn't the loop's cause, but it buries real errors. Fix when enforcing the CSP: allow `'unsafe-eval'` in development only. Reported 2026-12-06.
 - **Limits:**
   - Searching only symbols or emoji lists every job.
   - Staff can't clear an event date the customer gave.
@@ -228,6 +234,7 @@ Vercel Security Review, verified 2026-12-05:
   - README §Supabase still says "Not set up yet", and the opening of `docs/dev-log.md` predates the live migrations.
   - `restore_version`/`protect_table` are redefined across three migrations.
   - The e2e sign-in setup assumes port 3000.
+  - On Cooper's Mac, an empty `~/package-lock.json` (no packages) makes `next dev` warn about lockfiles. Next ignores it and still uses the project folder as the root (verified 2026-12-06 with Next's own `findRootDirAndLockFiles`). Deleting that file would silence the warning; it's outside the repository.
 - **Phone-app contract:** save, update and restore calls must pass request ids and the values the screen showed (see `AGENTS.md`).
 
 ## 14. Outstanding issues and risks
