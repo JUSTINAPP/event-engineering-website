@@ -17,26 +17,34 @@ The single source of truth for any agent or person working on this repository (C
 
 ## 1. Current checkpoint
 
-*Updated 2026-12-05 6:30 pm AEDT by Claude Code, after the security work and repository clean-up.*
+*Updated 2026-12-05 6:45 pm AEDT by Claude Code, at the end of the day.*
 
 | Area | State | Evidence |
 | --- | --- | --- |
-| `main` | `dd8d609`: PR #12 (this knowledge base) and PR #11 (noindex), merged on top of PR #10. | Verified 2026-12-05: `git log origin/main` |
-| Branches | Remote: only `main` and `cooper/security-hardening`. The 11 merged `cooper/*` branches were deleted, on GitHub and locally. | Verified 2026-12-05: `git branch -r`, `git merge-base --is-ancestor` |
-| Pull requests | #1–#8 and #10–#12 merged. #9 closed as redundant. **`cooper/security-hardening` is pushed with no PR yet** (Cooper asked to stop at the migration). | Verified 2026-12-05: `gh pr list` |
-| Production | `https://event-engineering-website.vercel.app`, deployed from `dd8d609` (Ready). It sends `X-Robots-Tag: noindex`. **No environment variables are set**, so the site comes from the bundled WordPress export, `/admin` returns 404, the enquiry form is switched off, and the clean-up can't run. | Verified 2026-12-05: `vercel ls`, `curl`, browser smoke test (§12) |
-| Public domain | `eventengineering.com.au` still serves the old WordPress site. | Verified 2026-12-05 |
-| Live Supabase | All 17 migrations through `20261205000009` are applied. **`20261205000010_tighten_grants.sql` (on `cooper/security-hardening`) isn't**, and needs approval. Sign-ups are still open (§10 A3). | Verified 2026-12-05: read-only queries; nothing applied |
-| Security | `main`: **#14 is still open**, so the "Vercel Security Review" check fails there. Its fix is on `cooper/security-hardening`, whose scan shows **0 open findings**. That scan also found #15, a bug in the first fix, now fixed and closed. Stale findings #1–#10 belonged to the deleted branches. | Verified 2026-12-05: `vercel security vulnerabilities list` per branch |
-| Tests | On `cooper/security-hardening`: unit tests passed 82/82 in 20 of 20 runs. The flaky test was found and fixed (§11). Browser tests passed 56/56 locally, and lint, typecheck and the build pass. `main` itself still has the flaky test until that branch merges. | Verified 2026-12-05 |
+| `main` | `68fcf16`, the merge of PR #14 (security hardening). Earlier today: #12, #11 and #13. | Verified 2026-12-05: `git log origin/main` |
+| Branches and PRs | Remote: only `main`. No open PRs. #1–#8 and #10–#14 merged, #9 closed. | Verified 2026-12-05: `git branch -r`, `gh pr list` |
+| Production | `https://event-engineering-website.vercel.app`, deployed from `68fcf16` (Ready). It sends `X-Robots-Tag: noindex`, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, a report-only CSP, and HSTS. The sitemap lists 98 jobs. **No production environment variables**, so `/admin` returns 404, the enquiry form is off, and the clean-up can't run. | Verified 2026-12-05: `vercel ls`, `curl` |
+| Live Supabase | **All 18 migrations applied**, including `20261205000010_tighten_grants.sql` (applied 6:20 pm with Cooper's approval, after backup `backups/live-2026-12-05-1816-*`). A visitor's key sees 98 jobs. Trigger functions callable by `anon`/`authenticated`: 0. Sign-ups are still **open**. | Verified 2026-12-05: `migration list`, read-only queries |
+| Security | **`main`: 0 open findings** (Security Review passes on `68fcf16`; #14 and #15 closed). Ten stale findings (#1–#10) still show as open at project level, tied to branches deleted today. Remaining Supabase advisor warnings are intended (§10 A6, A10). | Verified 2026-12-05: `vercel security vulnerabilities list` |
+| Vercel environment variables | **Preview only:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and the team-shared `CRON_SECRET` (linked to this project, preview target only). **Production: none. Development: none.** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere. | Verified 2026-12-05: `vercel env ls --json`, `vercel api /v1/env` (names and targets only) |
+| Tests | 82 unit tests; the flaky one is fixed (0 failures in 40 runs). 56/56 browser tests locally. Lint, typecheck and build pass. | Verified 2026-12-05 |
 
-**Blockers:**
-- Main's scan can't show 0 until `cooper/security-hardening` is merged (needs "merge it").
-- Applying migration `20261205000010` to live needs approval, a fresh backup, and Dad's OK.
-- Turning off Supabase sign-ups (A3) is a dashboard change for Cooper or Dad.
-- `/admin` in production needs Vercel environment variables, Supabase Auth settings and staff invitations, all with approval.
+**Note:** preview deployments have the live database's keys, including the secret key. Any branch's preview runs `/admin`, the forms and anything else against **live data**. Decide whether previews should use a separate Supabase project, or whether Vercel deployment protection is enough.
 
-**Next action:** Cooper reviews `cooper/security-hardening` and migration `20261205000010`. Then a PR, "merge it", a rescan of `main` (expect 0), and, if approved, the migration on live.
+### Next session
+
+1. **`/admin` on production is missing.** It needs approval for each step:
+   - add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**
+   - add the **Production** target to the shared `CRON_SECRET`; until then the daily clean-up can't run
+   - Supabase Auth: add the production address to the redirect URLs, and turn off sign-ups (below)
+   - invite staff (`npm run staff:add`)
+   - redeploy, then smoke-test sign-in and `/admin`
+2. **Enquiry emails are missing:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` aren't set anywhere. Without them nobody is emailed about enquiries.
+3. **Supabase sign-ups are still open on live** (§10 A3). Turn them off in the dashboard.
+4. **Decide whether previews should use live data** (note above).
+5. **Stale Vercel findings #1–#10:** they're tied to deleted branches. Check whether they close on their own; otherwise record why before dismissing them.
+6. **The CSP is report-only.** Review what it reports on public pages and `/admin`, then enforce it.
+7. **Smaller items:** the public-site sideways scroll; the stale README §Supabase.
 
 ---
 
@@ -152,7 +160,7 @@ Vercel Security Review, verified 2026-12-05:
 | #1, 3, 5, 6, 10 | Anonymous uploads could fill storage | Fixed in `e248507` (#12 closed). Still open on the stale preview branches. |
 | #2, 4, 7, 8 | Staff writes could put unsanitised HTML on public pages | Fixed in `e248507` (#11 closed). Stale branches. |
 | #9 | Staff could backdate bin dates | Fixed in `e248507` (#13 closed). Stale branch. |
-| **#14** (medium, `main`). *Fixed on `cooper/security-hardening` (`0797706`, `ee0309c`), not merged yet.* | The purge collects job photo paths from **any text** in a job's history. A staff member could put another job's photo path in a throwaway job's title, bin it, and 30 days later the purge would delete the other job's photos. | **Open.** The code dates from `e099265` (safety nets). It was first reported on `main`, because that scan reviewed the whole release. |
+| **#14** (medium, `main`). *Fixed in PR #14 (`68fcf16`); closed by the scan of `main`.* | The purge collects job photo paths from **any text** in a job's history. A staff member could put another job's photo path in a throwaway job's title, bin it, and 30 days later the purge would delete the other job's photos. | **Open.** The code dates from `e099265` (safety nets). It was first reported on `main`, because that scan reviewed the whole release. |
 
 **#15** (medium, found on `cooper/security-hardening`): the first #14 fix walked job sections assuming the site's shape. Staff can save any JSON, and one malformed historical version would have stopped the whole daily clean-up. Fixed in `ee0309c`: every level is checked, and anything unexpected counts as empty. Closed by the next scan.
 
@@ -166,14 +174,14 @@ Vercel Security Review, verified 2026-12-05:
 | # | Issue | Evidence | Severity | Proposed fix |
 | --- | --- | --- | --- | --- |
 | A1 | *Fixed: PR #11, merged and live (verified by `curl`).* `event-engineering-website.vercel.app` can be indexed, so it could compete with the WordPress site | `robots.txt` says `Allow: /`; there's no `X-Robots-Tag` or robots meta tag. Only the canonical link points to `www.eventengineering.com.au`, and Google treats that as a hint, not a rule. | High (business) | Send `X-Robots-Tag: noindex` when the host ends in `.vercel.app`. Keep `robots.txt` open so Google can see the header. The site stays indexable once the real domain moves. |
-| A2 | *Fixed on `cooper/security-hardening`.* Finding #14 (above) | Vercel finding, and `lib/admin/purge.ts:12-16` | Medium; not exploitable in production today | The plan above |
-| A3 | *Still open; a dashboard change.* Live Supabase lets anyone sign up | `/auth/v1/settings` shows `disable_signup: false`. The app's own sign-in uses `shouldCreateUser: false`, but the API takes sign-ups straight from the public key. Strangers get no data (RLS checked below), but they can create accounts and get confirmation emails sent from the project. | Medium | Supabase dashboard → Authentication → turn off "Allow new users to sign up". This is a live setting, so it needs approval. |
-| A4 | *Fixed on `cooper/security-hardening`: nosniff, Referrer-Policy, Permissions-Policy, enforced `frame-ancestors 'none'` and `X-Frame-Options: DENY`, and a report-only CSP.* No security headers except HSTS | Production `/` sends HSTS, but no CSP, `X-Frame-Options`/`frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy`. `next.config.ts` has no `headers()`. | Medium once `/admin` is live (clickjacking); low today | Add `frame-ancestors 'none'`/`X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` and `Permissions-Policy` in `next.config.ts`, and a CSP in report-only mode first (pages embed iframes and inline styles). |
-| A5 | *Fixed in migration `20261205000010` on the branch; not on live.* Advisors: 5 trigger functions are SECURITY DEFINER and callable by `anon`/`authenticated` (`drop_unused`, `index_job`, `link_job`, `log_change`, `tidy_job`) | `supabase db advisors --type security` (WARN). All return `trigger`, and Postgres refuses to call a trigger function directly, so there's no real risk. | Low (false alarm) | A migration that revokes `EXECUTE` from `public`, `anon` and `authenticated`, to clear the warnings. |
+| A2 | *Fixed: PR #14, merged; `main` scan shows 0.* Finding #14 (above) | Vercel finding, and `lib/admin/purge.ts:12-16` | Medium; not exploitable in production today | The plan above |
+| A3 | *Still open (verified 2026-12-05 evening); a dashboard change.* Live Supabase lets anyone sign up | `/auth/v1/settings` shows `disable_signup: false`. The app's own sign-in uses `shouldCreateUser: false`, but the API takes sign-ups straight from the public key. Strangers get no data (RLS checked below), but they can create accounts and get confirmation emails sent from the project. | Medium | Supabase dashboard → Authentication → turn off "Allow new users to sign up". This is a live setting, so it needs approval. |
+| A4 | *Fixed (PR #14, live, verified by `curl`): nosniff, Referrer-Policy, Permissions-Policy, enforced `frame-ancestors 'none'` and `X-Frame-Options: DENY`, and a report-only CSP.* No security headers except HSTS | Production `/` sends HSTS, but no CSP, `X-Frame-Options`/`frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy`. `next.config.ts` has no `headers()`. | Medium once `/admin` is live (clickjacking); low today | Add `frame-ancestors 'none'`/`X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` and `Permissions-Policy` in `next.config.ts`, and a CSP in report-only mode first (pages embed iframes and inline styles). |
+| A5 | *Fixed: migration `20261205000010`, on live since 2026-12-05.* Advisors: 5 trigger functions are SECURITY DEFINER and callable by `anon`/`authenticated` (`drop_unused`, `index_job`, `link_job`, `log_change`, `tidy_job`) | `supabase db advisors --type security` (WARN). All return `trigger`, and Postgres refuses to call a trigger function directly, so there's no real risk. | Low (false alarm) | A migration that revokes `EXECUTE` from `public`, `anon` and `authenticated`, to clear the warnings. |
 | A6 | Advisors: `is_staff`, `export_tables`, `restore_version` and `staff_names` are SECURITY DEFINER and callable by signed-in users | Each one checks `is_staff()` itself, and `is_staff` only answers about the caller. Intended. | Info | None. Optionally revoke `is_staff` from `anon`. |
-| A7 | *`anon` writes revoked in migration `20261205000010`; not on live.* `anon`/`authenticated` hold INSERT/UPDATE/DELETE grants on content tables (`projects`, `pages`, `news`, `media`, `tags`, `team`, `redirects`, categories) | Supabase's default grants. There's no write policy for them and no DELETE policy anywhere, so RLS blocks every write. | Low (defence in depth) | Revoke write grants from `anon`. |
+| A7 | *Fixed: `anon` writes revoked by `20261205000010`, on live.* `anon`/`authenticated` hold INSERT/UPDATE/DELETE grants on content tables (`projects`, `pages`, `news`, `media`, `tags`, `team`, `redirects`, categories) | Supabase's default grants. There's no write policy for them and no DELETE policy anywhere, so RLS blocks every write. | Low (defence in depth) | Revoke write grants from `anon`. |
 | A8 | Draft job photos are in the public `media` bucket | Bucket `media` public = true. Paths contain random UUIDs, and there's no listing policy. A known decision (dev log, §1 Staff backend). | Low | Accepted. Revisit if drafts become sensitive. |
-| A9 | *Fixed on the branch:* the failing test was "the list: staff only, and notes count as activity". It compared microsecond database times as millisecond JavaScript `Date`s, so a note within a millisecond of the last change looked like no change. It now compares in the database. The bin-date clock checks are exact too. The intermittent unit test | 1 failure in 43 runs, never reproduced, test name not captured. The only wall-clock assertions are `tests/security.test.ts:29` and `:49` (database `now()` vs Node `Date.now()`, within 5 s). That's a suspect, not a proven cause. | Low | Make `npm test` record failing names (spec reporter); compare against the database's `now()` instead of the wall clock. |
+| A9 | *Fixed (PR #14):* the failing test was "the list: staff only, and notes count as activity". It compared microsecond database times as millisecond JavaScript `Date`s, so a note within a millisecond of the last change looked like no change. It now compares in the database. The bin-date clock checks are exact too. The intermittent unit test | 1 failure in 43 runs, never reproduced, test name not captured. The only wall-clock assertions are `tests/security.test.ts:29` and `:49` (database `now()` vs Node `Date.now()`, within 5 s). That's a suspect, not a proven cause. | Low | Make `npm test` record failing names (spec reporter); compare against the database's `now()` instead of the wall clock. |
 | A10 | Advisors: leaked-password protection is off | Staff sign in by emailed link; there are no passwords. | Info | None needed. |
 
 **Clean:**
@@ -188,9 +196,9 @@ Vercel Security Review, verified 2026-12-05:
 
 ## 11. Testing
 
-- **Unit (`npm test`, PGlite):** 76 tests on `main`, 82 on `cooper/security-hardening` (verified 2026-12-05). `npm test` uses the spec reporter, so failing tests are named. Covers RLS, history, bin, search, CRM, edge cases and security.
+- **Unit (`npm test`, PGlite):** 82 tests on `main` (verified 2026-12-05). `npm test` uses the spec reporter, so failing tests are named. Covers RLS, history, bin, search, CRM, edge cases and security.
 - **Browser (`npm run test:e2e`, local only):** admin flows, layouts, edge cases, the enquiry form and security. 54 passed, plus 25 against a local production build (reported for `e248507`).
-- **Flake, fixed on `cooper/security-hardening`:** "the list: staff only, and notes count as activity" (§10 A9). Before: 2 failures in 63 runs. After: 0 in 40 (two sets of 20).
+- **Flake, fixed (PR #14):** "the list: staff only, and notes count as activity" (§10 A9). Before: 2 failures in 63 runs. After: 0 in 40 (two sets of 20).
 - **Browser:** 56/56 passed against the local stack on `cooper/security-hardening` (2026-12-05). This includes a new test that a pasted photo path survives the clean-up; it failed on `main`'s purge code.
 
 ## 12. Deployment history
@@ -201,13 +209,15 @@ Vercel Security Review, verified 2026-12-05:
 | 5 Dec, 3:25 pm | PR #10 merged (`941cb9e`) and deployed to production. Vercel build passed; Security Review reported #14. |
 | 5 Dec, 5:39 pm | PR #12 (knowledge base, docs only) merged (`50c653d`). Production deployment Ready. |
 | 5 Dec, 5:40 pm | PR #11 (noindex) merged (`dd8d609`). Production deployment Ready; `x-robots-tag: noindex` confirmed. |
-| 5 Dec, 6:20 pm | **Smoke test** (read-only, verified): all 162 sitemap URLs return 200; 8 redirects reach their targets in one hop; unknown pages, `/admin/` and `/api/cron/purge/` return 404. Five key pages had no console errors or broken images. `/project/vivid-2025/` scrolls 22 px sideways (known, §13). Not testable in production: sign-in, `/admin` and forms, because no environment variables are set. |
+| 5 Dec, 6:05 pm | **Smoke test** (read-only, verified): all 162 sitemap URLs return 200; 8 redirects reach their targets in one hop; unknown pages, `/admin/` and `/api/cron/purge/` return 404. Five key pages had no console errors or broken images. `/project/vivid-2025/` scrolls 22 px sideways (known, §13). Not testable in production: sign-in, `/admin` and forms, because no environment variables are set. |
+| 5 Dec, ~6:15 pm | PR #13 (docs) merged (`075c2e9`). PR #14 (security hardening) merged (`68fcf16`); production deployment Ready, new headers confirmed by `curl`. |
+| 5 Dec, 6:20 pm | Live database: backup `backups/live-2026-12-05-1816-*`, then migration `20261205000010` applied with Cooper's approval. Live has 18 of 18. |
 
 ## 13. Known bugs, edge cases and technical debt
 
 - **Bugs:**
   - Public pages scroll sideways a little: about 47 px on a 375 px phone and 22 px on desktop. The cause is the carousel's off-screen "next" arrow, plus one image on phones (`app/globals.css` `.carousel__arrow`). Reported 2026-12-05; it predates this release.
-  - The intermittent unit test (§10 A9): fixed on `cooper/security-hardening`, not merged yet.
+  - ~~The intermittent unit test~~ Fixed in PR #14 (§10 A9).
 - **Limits:**
   - Searching only symbols or emoji lists every job.
   - Staff can't clear an event date the customer gave.
@@ -222,32 +232,23 @@ Vercel Security Review, verified 2026-12-05:
 
 ## 14. Outstanding issues and risks
 
-1. **`cooper/security-hardening` isn't merged.** It fixes #14, #15, A4, A5, A7 and A9. Until it merges, `main`'s security check fails on #14.
-2. **Migration `20261205000010_tighten_grants.sql` isn't on live.** It needs approval, a fresh backup and Dad's OK. Until it's applied, the advisors' warnings and the unneeded visitor write grants stay on live (both harmless, because RLS blocks the writes).
-3. **Supabase sign-ups are open on live (A3).** Turn them off in the dashboard before production gets the database.
-4. **Production `/admin` is switched off.** Turning it on needs:
-   - Vercel environment variables (Supabase URL and keys, `CRON_SECRET`, Resend)
-   - Supabase Auth settings: sign-up off, redirect URLs including the production domain
-   - staff invitations
-   - an admin smoke test in production
-
-   All of these need approval.
-5. **The CSP is report-only.** Before enforcing it, check the browser console on public pages and `/admin` for anything it would block. It has no reporting endpoint yet.
-6. ~~Repository clean-up~~ Done 2026-12-05: PR #9 closed, and 11 merged branches deleted on GitHub and locally.
-7. Switching the domain from WordPress to Vercel is unplanned.
-8. Trigger functions added by future migrations get the default grants back. The test "trigger functions can't be called through the API" will fail until they're revoked too.
+See §1 "Next session" for the ordered list. Done today and no longer outstanding:
+- finding #14 (merged)
+- migration `20261205000010` (on live)
+- noindex
+- security headers
+- the flaky test
+- repository clean-up
 
 ## 15. Roadmap
 
-Priority order. Items 1–3 are proposed and await approval; the rest are to be agreed.
+Priority order. Nothing here is agreed until Cooper (and Dad, for live changes) approve it.
 
-1. **Merge `cooper/security-hardening`** (PR, "merge it"), then rescan `main` and expect 0 open findings.
-2. **Live database:** apply `20261205000010` (approval, backup, Dad's OK). **Turn off sign-ups** in the dashboard.
-3. **Release:** a plan to switch on `/admin` in production (environment variables, auth settings, cron, staff), then smoke tests.
-4. **CSP:** review the report-only violations, then enforce it, ideally with nonces instead of `'unsafe-inline'`.
-5. **Bugs:** public-site sideways scroll (22 px on `/project/vivid-2025/` on desktop).
-6. **Hygiene:** fix the stale README §Supabase and the opening of the dev log.
-7. **Usability or features:** the known limits in §13, the domain switch, the phone app. To be agreed with Cooper and Dad.
+1. **Release `/admin` on production:** environment variables, `CRON_SECRET` for Production, Auth settings, staff, then smoke tests (§1 Next session 1–3).
+2. **Previews and live data:** a separate preview database, or protection (§1 note).
+3. **CSP:** review the reports, then enforce it, ideally with nonces.
+4. **Bugs and hygiene:** public-site sideways scroll; stale README; the stale Vercel findings.
+5. **Usability or features:** the known limits in §13, the domain switch, the phone app.
 
 ## 16. References
 
