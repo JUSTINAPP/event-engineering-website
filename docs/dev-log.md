@@ -194,3 +194,29 @@ Vercel's security review found three problems, repeated on every branch. All thr
 **Open issues:** finding #14; switching on `/admin` in production (needs approval); the intermittent unit test; public-page sideways scroll; closing PR #9 and deleting merged branches.
 
 **Next:** fix #14 on a new branch, with a regression test.
+
+## 5 December 2026, evening: security diagnosis and read-only audit
+
+**Objective:** find out why Vercel's Security Review fails on `main`, and audit `main`, live Supabase and production without changing anything.
+
+**Work done:** read-only checks only, and no code changes. Results are in [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) §10:
+- `vercel security vulnerabilities`, and the GitHub check run on `941cb9e`
+- `supabase db lint`, `db advisors --type security`, and read-only catalog queries on live
+- `npm audit --omit=dev`
+- `curl` of the production headers, `robots.txt` and meta tags
+- 20 more unit-test runs, four at a time
+
+**Verified:**
+- The Security Review check fails only because of finding #14. Its summary links to the open findings filtered to `main`, and #14 is the only one. #1–#10 are on merged branches, and their fixes (`safeHtml`, `stamp_bin`, `allow_uploads`/`unclaimed_uploads`) are in `main`.
+- The audit (ranked A1–A10 in §10) found three things to fix:
+  - Google can index `event-engineering-website.vercel.app`.
+  - Live Supabase allows sign-ups.
+  - Production sends no security headers beyond HSTS.
+- Database lint and `npm audit` are clean. RLS keeps strangers out of every private table and bucket.
+- Unit tests: 0 failures in 20 runs under load. The one earlier failure is still unexplained.
+
+**Decisions:** none. Every fix waits for Cooper's approval.
+
+**Files:** `docs/PROJECT_PROGRESS.md`, `docs/dev-log.md`.
+
+**Next:** with approval, `noindex` on `*.vercel.app`, then #14, each on its own branch from `main`.

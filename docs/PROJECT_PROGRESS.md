@@ -17,7 +17,7 @@ The single source of truth for any agent or person working on this repository (C
 
 ## 1. Current checkpoint
 
-*Updated 2026-12-05 17:10 AEDT by Claude Code.*
+*Updated 2026-12-05 evening AEDT by Claude Code, after the read-only security audit (§10).*
 
 | Area | State | Evidence |
 | --- | --- | --- |
@@ -27,14 +27,14 @@ The single source of truth for any agent or person working on this repository (C
 | Production | `https://event-engineering-website.vercel.app`, built from `main` at 3:25 pm. **No environment variables are set**, so production serves the public site from the bundled WordPress export, `/admin` is "not found", the enquiry form shows "isn't switched on yet", and the daily clean-up can't run. | Verified 2026-12-05: `vercel inspect`, `vercel env ls`, HTTP checks |
 | Public domain | `eventengineering.com.au` still serves the old WordPress site. | Verified 2026-12-05: response headers |
 | Live Supabase | All 17 repository migrations are applied, and nothing else. It's used only by local scripts (`.env.local`), not by production. | Verified 2026-12-05: `supabase migration list`, read-only |
-| Security | 1 open finding on `main`: **#14**, a medium "bin clean-up can delete another job's photos". It can't be exploited in production today: there's no database connection, no staff access and no clean-up job. #1–#10 are stale findings on old preview branches. #11–#13 are closed. | Verified 2026-12-05: `vercel security vulnerabilities` |
-| Tests | Unit: 73/73 passed in 22 of 23 runs (15 in a row in a dedicated loop). The **1 intermittent failure** came in a run alongside other commands; which test failed wasn't captured. Lint and typecheck pass. Browser tests and a production build weren't re-run (last passed on `e248507`, reported). | Verified 2026-12-05 |
+| Security | 1 open finding on `main`: **#14**, a medium "bin clean-up can delete another job's photos". It can't be exploited in production today: there's no database connection, no staff access and no clean-up job. #1–#10 are stale findings on old preview branches. #11–#13 are closed. #14 alone is why the "Vercel Security Review" check on `941cb9e` fails. A wider audit (§10) found that **the `vercel.app` site can be indexed by Google**, live Supabase **allows anyone to sign up**, and production sends **no security headers except HSTS**. | Verified 2026-12-05: `vercel security vulnerabilities`, the GitHub check run, Supabase advisors, `curl` |
+| Tests | Unit: 73/73 passed in 42 of 43 runs (15 in a row, then 20 under 4× parallel load). The **1 intermittent failure** couldn't be reproduced, and which test failed wasn't captured. Lint and typecheck pass. Browser tests and a production build weren't re-run (last passed on `e248507`, reported). | Verified 2026-12-05 |
 
 **Blockers:**
 - Fix finding #14 before production gets database access or the clean-up job.
 - `/admin` in production needs Vercel environment variables, Supabase Auth settings and staff invitations. All need Cooper's (and Dad's) approval.
 
-**Next action:** fix finding #14 on a new branch, with a regression test (see §15).
+**Next action:** waiting for Cooper's approval of the audit fixes (§10). Proposed first: add `noindex` on `*.vercel.app`, then fix #14, both on new branches.
 
 ---
 
@@ -157,13 +157,36 @@ Vercel Security Review, verified 2026-12-05:
 - Before deleting a file, skip it if any other job, or any other job's history, refers to it.
 - Verify with a regression test (a crafted title must not delete another job's photo), then a rescan of `main` after merging.
 
+**Read-only audit of `main` and live Supabase, verified 2026-12-05.** Ranked; nothing fixed yet, so the fixes are proposals awaiting approval.
+
+| # | Issue | Evidence | Severity | Proposed fix |
+| --- | --- | --- | --- | --- |
+| A1 | `event-engineering-website.vercel.app` can be indexed, so it could compete with the WordPress site | `robots.txt` says `Allow: /`; there's no `X-Robots-Tag` or robots meta tag. Only the canonical link points to `www.eventengineering.com.au`, and Google treats that as a hint, not a rule. | High (business) | Send `X-Robots-Tag: noindex` when the host ends in `.vercel.app`. Keep `robots.txt` open so Google can see the header. The site stays indexable once the real domain moves. |
+| A2 | Finding #14 (above) | Vercel finding, and `lib/admin/purge.ts:12-16` | Medium; not exploitable in production today | The plan above |
+| A3 | Live Supabase lets anyone sign up | `/auth/v1/settings` shows `disable_signup: false`. The app's own sign-in uses `shouldCreateUser: false`, but the API takes sign-ups straight from the public key. Strangers get no data (RLS checked below), but they can create accounts and get confirmation emails sent from the project. | Medium | Supabase dashboard → Authentication → turn off "Allow new users to sign up". This is a live setting, so it needs approval. |
+| A4 | No security headers except HSTS | Production `/` sends HSTS, but no CSP, `X-Frame-Options`/`frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy`. `next.config.ts` has no `headers()`. | Medium once `/admin` is live (clickjacking); low today | Add `frame-ancestors 'none'`/`X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` and `Permissions-Policy` in `next.config.ts`, and a CSP in report-only mode first (pages embed iframes and inline styles). |
+| A5 | Advisors: 5 trigger functions are SECURITY DEFINER and callable by `anon`/`authenticated` (`drop_unused`, `index_job`, `link_job`, `log_change`, `tidy_job`) | `supabase db advisors --type security` (WARN). All return `trigger`, and Postgres refuses to call a trigger function directly, so there's no real risk. | Low (false alarm) | A migration that revokes `EXECUTE` from `public`, `anon` and `authenticated`, to clear the warnings. |
+| A6 | Advisors: `is_staff`, `export_tables`, `restore_version` and `staff_names` are SECURITY DEFINER and callable by signed-in users | Each one checks `is_staff()` itself, and `is_staff` only answers about the caller. Intended. | Info | None. Optionally revoke `is_staff` from `anon`. |
+| A7 | `anon`/`authenticated` hold INSERT/UPDATE/DELETE grants on content tables (`projects`, `pages`, `news`, `media`, `tags`, `team`, `redirects`, categories) | Supabase's default grants. There's no write policy for them and no DELETE policy anywhere, so RLS blocks every write. | Low (defence in depth) | Revoke write grants from `anon`. |
+| A8 | Draft job photos are in the public `media` bucket | Bucket `media` public = true. Paths contain random UUIDs, and there's no listing policy. A known decision (dev log, §1 Staff backend). | Low | Accepted. Revisit if drafts become sensitive. |
+| A9 | The intermittent unit test | 1 failure in 43 runs, never reproduced, test name not captured. The only wall-clock assertions are `tests/security.test.ts:29` and `:49` (database `now()` vs Node `Date.now()`, within 5 s). That's a suspect, not a proven cause. | Low | Make `npm test` record failing names (spec reporter); compare against the database's `now()` instead of the wall clock. |
+| A10 | Advisors: leaked-password protection is off | Staff sign in by emailed link; there are no passwords. | Info | None needed. |
+
+**Clean:**
+- `supabase db lint` on live: no errors.
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- RLS is on for every public table. Views use `security_invoker`. `staff` and `upload_links` have no grants and no policies, so only the service key can reach them.
+- Private data (enquiries, notes, files, history, clients, locations, templates, filters, search, scale limits, synonyms) needs `is_staff()`.
+- Public content shows only published, switched-on and unbinned rows.
+- Storage: `enquiry-files` is private (staff read, staff insert under `staff/`). `media` is public for reading, and only staff can add under `jobs/`. There are no update or delete policies.
+
 **Stale findings #1–#10:** they close when their branches are retired (see §14). Don't dismiss them without recording why.
 
 ## 11. Testing
 
 - **Unit (`npm test`, PGlite):** 73 tests (verified 2026-12-05). Covers RLS, history, bin, search, CRM, edge cases and security.
 - **Browser (`npm run test:e2e`, local only):** admin flows, layouts, edge cases, the enquiry form and security. 54 passed, plus 25 against a local production build (reported for `e248507`).
-- **Known flake:** one unit test failed once in 8 runs on 2026-12-05, and hasn't been identified yet. See §13.
+- **Known flake:** one unit test failed once in 43 runs on 2026-12-05 (0 of 20 under parallel load). It hasn't been identified; see §10 A9.
 
 ## 12. Deployment history
 
@@ -176,7 +199,7 @@ Vercel Security Review, verified 2026-12-05:
 
 - **Bugs:**
   - Public pages scroll sideways a little: about 47 px on a 375 px phone and 22 px on desktop. The cause is the carousel's off-screen "next" arrow, plus one image on phones (`app/globals.css` `.carousel__arrow`). Reported 2026-12-05; it predates this release.
-  - The intermittent unit test.
+  - The intermittent unit test (§10 A9).
 - **Limits:**
   - Searching only symbols or emoji lists every job.
   - Staff can't clear an event date the customer gave.
@@ -192,27 +215,33 @@ Vercel Security Review, verified 2026-12-05:
 ## 14. Outstanding issues and risks
 
 1. Finding #14. Fix it before giving production database access or the cron job.
-2. Production `/admin` is switched off. Turning it on needs:
+2. The `vercel.app` site can be indexed (§10 A1). Sign-ups are open on live Supabase (A3). There are no security headers (A4).
+3. Production `/admin` is switched off. Turning it on needs:
    - Vercel environment variables (Supabase URL and keys, `CRON_SECRET`, Resend)
    - Supabase Auth settings: sign-up off, redirect URLs including the production domain
    - staff invitations
    - an admin smoke test in production
 
    All of these need approval.
-3. **Repository clean-up (recommended, not done):**
+4. **Repository clean-up (recommended, not done):**
    - Close PR #9 as superseded by #10.
    - After that, delete the merged remote branches: `project-finder-data`, `staff-backend`, `safety-nets`, `job-tags-search`, `enquiries-crm`, `admin-polish`, `edge-cases`, `content-inventory`, `nextjs-site`. This also retires stale findings #1–#10.
    - Delete the local `cooper/connect-supabase`.
-4. Switching the domain from WordPress to Vercel is unplanned.
-5. The intermittent unit test.
+5. Switching the domain from WordPress to Vercel is unplanned.
+6. The intermittent unit test.
 
 ## 15. Roadmap
 
 Priority order. Nothing beyond item 1 is agreed.
 
-1. **Security:** fix finding #14, with a regression test.
+1. **Search and security, pending approval:**
+   - `noindex` on `*.vercel.app` (A1)
+   - fix #14 with a regression test
+   - turn off Supabase sign-ups (A3)
+   - security headers (A4)
+   - revoke the trigger-function grants (A5)
 2. **Release:** a plan to switch on `/admin` in production (environment variables, auth settings, cron, staff), then smoke tests.
-3. **Reliability:** find and fix the intermittent unit test.
+3. **Reliability:** make the unit-test output name failures, and remove the wall-clock assertions (A9).
 4. **Hygiene:** close PR #9 and delete merged branches (with approval); fix the stale README and dev-log statements.
 5. **Bugs:** public-site sideways scroll.
 6. **Usability or features:** the known limits in §13, the domain switch, the phone app. To be agreed with Cooper and Dad.
