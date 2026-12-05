@@ -391,3 +391,7 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - browser tests and screenshots
 
 **Next:** the Handoff steps 1–10.
+
+## 6 December 2026: Finder recovery and noindex headers
+
+Codex verified a clean stage-2-finder branch at 46f5332. Handoff already had steps 1–5, including finder.css, so those were preserved. Added the requested Pausing and usage limits rule from PR #19 and noindex/nofollow response headers for Finder and share pages on every host. Lint, typecheck and 95 unit tests pass. Work continues on draft PR #18 with local browser tests, screenshots and build verification next. No new product assumptions.

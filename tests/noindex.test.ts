@@ -30,3 +30,13 @@ test("robots.txt still lets search engines crawl the site, so they can see the h
   assert.ok(rules.some((r) => r.userAgent === "*" && [r.allow].flat().includes("/")));
   assert.ok(!rules.some((r) => [r.disallow].flat().includes("/")));
 });
+
+ test("finder and shared projects stay out of search engines on every host", async () => {
+  const rules = await nextConfig.headers!();
+  for (const source of ["/finder/:path*", "/share/:path*"]) {
+    const rule = rules.find((rule) => rule.source === source);
+    assert.ok(rule);
+    assert.equal(rule.has, undefined);
+    assert.equal(rule.headers.find((header) => header.key === "X-Robots-Tag")?.value, "noindex, nofollow");
+  }
+});

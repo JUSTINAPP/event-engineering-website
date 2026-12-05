@@ -45,7 +45,7 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 ## Handoff
 
-*Updated 2026-12-06 by Claude Code. Paused again at Cooper's request, after steps 1–5. Everything is committed and pushed. Resume at step 6.*
+*Updated 2026-12-06 by Codex. Steps 1–6 are written. Noindex header checks and all 95 unit tests pass. Next: local browser coverage and build verification (steps 8–10).*
 
 - **Doing now:** Backlog C, Stage 2 Project Finder.
   - Branch: `cooper/stage-2-finder`.
@@ -76,12 +76,12 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
   4. ~~Share page~~ **written:** `app/share/layout.tsx` (Suspense, noindex), `app/share/[code]/page.tsx` and `app/share/share.css`.
   5. ~~Open route~~ **written:** `app/api/share-open/route.ts` and `components/finder/CountOpen.tsx`.
      - Steps 4–5 pass lint and typecheck, but **have not been run in a browser or built yet**. First check them on `npm run dev:local`: make a share at `/finder/`, open `/share/<code>/` signed out, and check a dead code gives 404.
-  6. **`next.config.ts` `headers()`:** add `X-Robots-Tag: noindex` for `/share/:path*` and `/finder/:path*`, plus a unit test like `tests/noindex.test.ts`.
+  6. **Done (2026-12-06):** added `X-Robots-Tag: noindex` for `/share/:path*` and `/finder/:path*`, plus a unit test like `tests/noindex.test.ts`.
   7. **Optional:** a "Project Finder" link in the `/admin` menu (`components/admin/StaffNav.tsx`, "more" menu). **ASSUMPTION** if added.
   8. **`tests/e2e/finder.spec.ts`:** AC1, AC2, AC3, AC5, AC6, AC8, AC9, AC11, AC12 and AC13 (axe and no sideways scroll at 375 px). Use E2E/TEST data and the local database only.
   9. **Phone screenshots** with Playwright `devices["Pixel 7"]` and an iPhone, saved under `docs/screenshots/stage-2/`.
   10. **Checks:** lint, typecheck, `npm test`, a build with local Supabase values and Resend off, and `npm run test:e2e`. Then mark PR #18 ready, update the Review queue and dev log, and set Backlog C to `in review`.
-- **Half-done:** steps 1–10 above. Nothing is uncommitted.
+- **Half-done:** browser acceptance tests, phone screenshots and production build remain. Optional admin-menu link deferred. Pausing rule copied from PR #19 into this branch.
 - **Facts for C:**
   - `search_jobs()` is executable only by `authenticated`.
   - A public job is `published and show_on_website and deleted_at is null`.
