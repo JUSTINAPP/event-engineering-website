@@ -1,10 +1,11 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { SITE } from "../content/site";
 import { formsConfig, type FormsConfig } from "./config";
-import { fileProblem, MAX_FILES, safeName, type FileInfo } from "./files";
+import { fileProblem, MAX_FILES, MAX_FILES_PER_DAY, MAX_FILES_PER_VISITOR, safeName, type FileInfo } from "./files";
 import { sendNotification } from "./notify";
 import type { FormState } from "./state";
 import { formValues, isSpam, validateEnquiry, validateNewsletter, type Values } from "./validate";
@@ -13,6 +14,7 @@ import { formValues, isSpam, validateEnquiry, validateNewsletter, type Values } 
 const BUCKET = "enquiry-files";
 
 const UPLOAD_FAILED = `Sorry, your files didn't upload. Please try again, or send without them and email them to ${SITE.email}.`;
+const TOO_MANY = `Sorry, we can't take any more files from you today. Please send without them and email them to ${SITE.email}.`;
 const FAILED = `Sorry, that didn't send. Please try again, or email us at ${SITE.email}.`;
 
 /** The page the form was sent from, e.g. /contact-us/ */
@@ -65,6 +67,27 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").slice(0, 100);
 /** Where prepareUploads puts a drawing: <uuid>/<file name> */
 const FILE_PATH = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,120}$/;
 
+/** Who's asking, without keeping their IP address: a hash of it, keyed with the secret key. */
+async function visitor(cfg: FormsConfig): Promise<string> {
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  return createHmac("sha256", cfg.supabase.key).update(ip).digest("hex").slice(0, 32);
+}
+
+/** Whether this visitor may upload `files` more files. Each link given out counts, sent or not. */
+async function allowUploads(cfg: FormsConfig, files: number): Promise<boolean> {
+  const { data, error } = await admin(cfg).rpc("allow_uploads", {
+    visitor: await visitor(cfg),
+    files,
+    per_visitor: MAX_FILES_PER_VISITOR,
+    per_day: MAX_FILES_PER_DAY,
+  });
+  if (!error) return data === true;
+  // Before migration 20261205000009 there's nothing to count with. Enquiries matter more.
+  if (error.code === "PGRST202") return true;
+  throw new Error(`allow_uploads: ${error.message}`);
+}
+
 export type Uploads = { status: "ready"; links: { path: string; url: string }[] } | { status: "stop"; state: FormState };
 
 /**
@@ -83,6 +106,12 @@ export async function prepareUploads(data: FormData, files: FileInfo[]): Promise
   if (!result.ok) return stop({ status: "error", errors: result.errors, values });
   const problem = files.length > MAX_FILES ? `Please attach up to ${MAX_FILES} files.` : files.map(fileProblem).find(Boolean);
   if (problem) return stop({ status: "error", errors: { files: problem }, values });
+  try {
+    if (!(await allowUploads(cfg, files.length))) return stop({ status: "error", errors: { files: TOO_MANY }, values });
+  } catch (e) {
+    console.error("Enquiry uploads:", e);
+    return stop({ status: "error", errors: { files: UPLOAD_FAILED }, values });
+  }
 
   const bucket = storage(cfg);
   const links = await Promise.all(

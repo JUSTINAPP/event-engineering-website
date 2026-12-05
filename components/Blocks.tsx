@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Background, Block, Font, Padding, Section, TextStyle } from "@/lib/content";
 import { EnquiryForm } from "./forms/EnquiryForm";
 import { NewsletterForm } from "./forms/NewsletterForm";
+import { safeHtml } from "@/lib/content/safe-html";
 import { enquiriesEnabled, newsletterEnabled } from "@/lib/forms/config";
 import { Popup } from "./Popup";
 import { PostList } from "./PostList";
@@ -157,8 +158,8 @@ function PopupSection({ section }: { section: Section }) {
 }
 
 function Html({ html, className = "prose", style }: { html: string; className?: string; style?: CSSProperties }) {
-  // Content is sanitised at build time (scripts/content/clean-html.ts).
-  return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />;
+  // Cleaned again here: staff can save a job's page straight to the database, without the build's cleaning.
+  return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: safeHtml(html) }} />;
 }
 
 function MaybeLink({ href, children, className, style }: { href?: string; children: ReactNode; className?: string; style?: CSSProperties }) {

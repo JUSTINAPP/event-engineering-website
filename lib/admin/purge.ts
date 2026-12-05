@@ -1,6 +1,7 @@
 /**
- * Deletes what's been in the bin for 30 days, with its uploaded files. Needs the
- * secret key. Run daily by app/api/cron/purge, or by hand with `npm run db:purge`.
+ * Deletes what's been in the bin for 30 days, with its uploaded files, and drawings from
+ * enquiry forms that were never sent. Needs the secret key. Run daily by app/api/cron/purge,
+ * or by hand with `npm run db:purge`.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BIN_DAYS, RECORDS, type RecordTable } from "./records";
@@ -28,6 +29,17 @@ async function removeFiles(db: SupabaseClient, bucket: string, paths: string[]) 
   }
 }
 
+/** Drawings uploaded over a day ago that no enquiry or staff note has. */
+async function removeUnclaimedUploads(db: SupabaseClient): Promise<number> {
+  const { data, error } = await db.rpc("unclaimed_uploads");
+  if (error) throw new Error(`unclaimed_uploads: ${error.message}`);
+  await removeFiles(db, "enquiry-files", data as string[]);
+  // The counts that limit uploads only look back a day
+  const old = await db.from("upload_links").delete().lt("at", new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString());
+  if (old.error) throw new Error(`upload_links: ${old.error.message}`);
+  return (data as string[]).length;
+}
+
 export async function purgeBin(db: SupabaseClient): Promise<Record<string, number>> {
   const cutoff = new Date(Date.now() - BIN_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const counts: Record<string, number> = {};
@@ -44,5 +56,6 @@ export async function purgeBin(db: SupabaseClient): Promise<Record<string, numbe
     }
     counts[table] = data.length;
   }
+  counts["unsent uploads"] = await removeUnclaimedUploads(db);
   return counts;
 }

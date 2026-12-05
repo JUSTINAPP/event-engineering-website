@@ -126,13 +126,27 @@ This session tried to break /admin: two people editing the same record, a phone 
 
 **Checked and fine:** someone who isn't staff, signed in or not, gets nothing from any page, route, table, database function or file bucket. Undo after someone else's edit is refused. Offline saves keep what was typed.
 
+### 7. Security review fixes
+
+Vercel's security review found three problems, repeated on every branch. All three are fixed on `cooper/edge-cases`, with tests that failed on the old code, and the database part (`20261205000009_security_fixes.sql`) is on live.
+
+- **Uploads:** each visitor gets upload links for up to 15 files a day, and everyone together 200. Drawings from forms never sent are deleted the next day.
+- **Page HTML:** cleaned again whenever a page is shown, so HTML saved straight to the database can't run scripts.
+- **Bin dates:** the database stamps when something was binned and refuses any other date, so nothing can be backdated to be deleted early.
+
+**Decisions**
+
+- Visitors are counted by a keyed hash of their IP address, not the address itself.
+- Restoring a version that was in the bin gives it a fresh 30 days.
+- Pages are checked without PostCSS, because Next.js won't prebuild a page that does anything random. The build still uses it.
+
 ### Open, and what needs Dad
 
 **Before anything goes live (Dad's OK)**
 
 1. Review and merge the six branches in order, from `cooper/staff-backend` to `cooper/edge-cases`.
-2. Apply the migrations to the live database in order. `20261205000002` to `20261205000008` aren't on it. Whether `20261205000001_staff.sql` is wasn't recorded, so check.
-3. Have someone check the suburbs in `docs/job-tags-review.md`, then run `npm run jobs:tags -- --apply` against the live database.
+2. ~~Apply the migrations to the live database~~ Done on 5 December, with Dad's OK: live has every migration through `20261205000009`. Backups from before each step are in `backups/` (not in git).
+3. ~~Run `npm run jobs:tags -- --apply` on live~~ Done on 5 December: 92 jobs. Staff can still correct any guessed suburbs on each job's page.
 
 **Set-up on the live site**
 
@@ -149,7 +163,7 @@ This session tried to break /admin: two people editing the same record, a phone 
 
 - Searching only symbols or emoji lists every job.
 - Staff can't clear an event date the customer gave, because the screen falls back to it.
-- There's no rate limiting on the public forms beyond the hidden honeypot field.
+- Beyond the upload limits, the public forms have no rate limiting except the hidden honeypot field.
 - The enquiry screens load the newest 1,000 enquiries.
 
 **Housekeeping:** a `next dev` started by an earlier session on port 3000 was still serving an out-of-date build. Restart it before testing on it.

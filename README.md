@@ -62,7 +62,7 @@ The project enquiry form (`/contact-us/`) and the newsletter sign-up (exit-inten
 - The enquiry form then goes to `/thank-you/`, as on the old site.
 
 The enquiry form needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`; until then it shows disabled, with the email address and phone number. **Until `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set too, nobody is emailed about enquiries, so check `/admin/enquiries/`.** Newsletter sign-ups stay off until then. Pages are prerendered, so redeploy after changing these.
-There's no rate limiting beyond the honeypot yet. Files from enquiries that were never sent stay in the bucket.
+Each visitor gets upload links for up to 15 files a day, and everyone together 200 (`lib/forms/files.ts`; `allow_uploads()` in the database counts them, by a hash of the visitor's IP address). Drawings from forms that were never sent are deleted the next day by the daily clean-up. There's no other rate limiting beyond the honeypot.
 
 ## Supabase
 
@@ -135,7 +135,7 @@ Staff log jobs, edit them, fill in missing details and work through enquiries.
 - `client` is the client's name, spelled as on their jobs. Renaming a client on its jobs doesn't change old enquiries.
 - **Replies** are copied, never sent. Past jobs to link to come from `jobs_for_enquiry()`, and only include jobs on the website.
 - **Nudges:** amber after 24 hours without a reply, "Gone quiet" after 7 days without activity, red when the event is within 14 days. The numbers are at the top of "what needs doing" in `lib/admin/enquiry.ts`.
-- **Files** staff add go under `staff/` in the private `enquiry-files` bucket. Uploads that were never attached stay there.
+- **Files** staff add go under `staff/` in the private `enquiry-files` bucket. Uploads that were never attached are deleted the next day by the daily clean-up.
 - **Saved filters** are the list's address with a name. They and reply templates are shared by everyone.
 - **Convert to job** makes a draft job, off the website, and marks the enquiry won. The message isn't copied, because a job can go on the website.
 - Response time runs until an enquiry leaves New for Contacted, Quoted or Won. Put spam in the bin, not Lost, so it doesn't count. Quote values don't include GST.
@@ -147,7 +147,8 @@ Staff log jobs, edit them, fill in missing details and work through enquiries.
 
 - **History:** triggers save every change to `audit_log` (who, when, before and after). Staff can read it; nobody can change it, not even the secret key. Names come from `npm run staff:add -- name@example.com --name=Cooper`.
 - **Undo:** saving shows an Undo button (`undo_changes()` takes back several changes together, or none), and each record's History page can restore any version (`restore_version()`).
-- **Bin:** deleting sets `deleted_at`, which hides a record from the public. Records can't be deleted without it. After 30 days they're deleted for good with their uploaded files, by a daily Vercel task (`vercel.json`; set `CRON_SECRET`) or `npm run db:purge`. Deleting an enquiry for good also erases it from the history, except who put it in the bin and when.
+- **Bin:** deleting sets `deleted_at`, which hides a record from the public. The database stamps it with the current time and refuses any other, so nothing can be backdated to be deleted early. Records can't be deleted without it. After 30 days they're deleted for good with their uploaded files, by a daily Vercel task (`vercel.json`; set `CRON_SECRET`) or `npm run db:purge`. Deleting an enquiry for good also erases it from the history, except who put it in the bin and when.
+- **Page HTML** is cleaned again whenever a page is shown (`lib/content/safe-html.ts`), because staff can save a job straight to the database without the build's cleaning.
 - **Two people at once:** saving can't wipe out a change someone else made since the page opened (or one you made on your phone). A job asks first and lists their changes; an enquiry, template or restore says it's changed and shows the latest. New jobs and notes carry a `request_id`, so sending one again after a dropped connection doesn't add it twice.
 - **Signed out mid-edit:** saving says so and keeps what was typed (`proxy.ts`); sign in again in another tab, then save.
 - **Export:** **Export everything** in the **More** menu in `/admin`, or `npm run db:export`, saves every table as JSON and CSV in a dated zip. It includes enquiries, so keep it private. Photos and drawings aren't in it.
