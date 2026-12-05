@@ -365,3 +365,17 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - The "plan first, then implement" line in Communication is marked superseded: plans now go in the PR or `docs/`, and work continues.
 
 **Next:** Backlog C, Stage 2 Project Finder: `docs/stage-2.md` first.
+
+## 6 December 2026: rule for pausing and usage limits
+
+**Objective:** Cooper's standing rule, so a session that's cut off never loses work.
+
+**Work done:** `AGENTS.md` § Autonomous workflow gains "Pausing and usage limits":
+- small steps, each committed and pushed with the Handoff updated
+- no large step near the end of a session
+- what to do on "pause" or "wrap up": finish the step, commit and push, update the Handoff, give a 5-line summary, stop
+- a usage-limit warning counts as "wrap up"
+
+`CLAUDE.md` imports `AGENTS.md`, so Claude Code and Codex follow the same text.
+
+**Next:** carry on with Stage 2 (Backlog C, draft PR #18).

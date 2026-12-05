@@ -61,6 +61,16 @@ When a task reaches one of these, mark it `blocked: <reason>` and carry on with 
 - Update the Handoff: what you're doing, the branch, the next step, and anything half-done.
 - Write it so Codex or a fresh session can continue with no other context. A usage limit can end a session at any moment.
 
+**Pausing and usage limits:**
+- **Work in small steps.** After each step that passes lint and tests, commit, push and update the Handoff. A sudden cut-off must never lose work or leave a step broken halfway.
+- **Don't start a large step near the end of a session.** If the session may be near its end, don't begin a migration, a new page or a big refactor. Do the next small, safe step instead.
+- **"Pause" or "wrap up" from Cooper:**
+  1. Finish only the current small step. Never stop mid-edit.
+  2. Commit and push.
+  3. Update the Handoff: where things are up to, the next step, and anything half-done.
+  4. Give Cooper a 5-line summary, then stop.
+- **A usage-limit warning** counts as "wrap up".
+
 **Stage 2 decisions Cooper hasn't made:**
 - Choose the sensible default and keep going.
 - Mark it **ASSUMPTION** in the PR description, and in `docs/stage-2.md` if it changes a requirement.
