@@ -1,0 +1,73 @@
+/* Project Finder (docs/stage-2.md): phone first, one column, every target 44px or more.
+   Builds on admin.css (.admin variables, buttons and fields). */
+
+.finder__main { display: grid; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+.finder__head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+.finder__head a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.finder__intro { margin: 0; color: var(--soft); }
+
+/* ------------------------------------------------------------ search */
+
+.finder__search { position: sticky; z-index: 2; top: 0; margin: 0 -16px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--page); }
+.finder__status { min-height: 1.4em; font-size: 14px; color: var(--soft); }
+
+/* ------------------------------------------------------------ results */
+
+.finder__results { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin .finder__job {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 32px;
+  gap: 12px;
+  align-items: center;
+  justify-content: stretch;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font: 500 15px/1.35 var(--font-body);
+  letter-spacing: 0;
+  text-align: left;
+  color: var(--text);
+}
+.admin .finder__job:hover { border-color: #000; background: var(--card); }
+.admin .finder__job[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.finder__job img, .finder__noimage { display: block; width: 88px; height: 66px; object-fit: cover; background: #ddd; }
+.finder__job > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
+.finder__job strong { overflow-wrap: anywhere; color: var(--ink); }
+.finder__job small { font-size: 13px; color: var(--soft); }
+.finder__extract { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13px; color: var(--soft); }
+.finder__tick { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--edge); border-radius: 50%; font-size: 18px; color: var(--ink); }
+[aria-pressed="true"] .finder__tick { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+/* ------------------------------------------------------------ what's picked, the note and Make link */
+
+/* Stays in reach while scrolling the results */
+.finder__tray { position: sticky; z-index: 2; bottom: 0; display: grid; gap: 8px; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 2px solid #000; background: var(--card); }
+.finder__tray ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.finder__tray li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 14px; }
+.admin .finder__tray li button { flex: none; width: var(--tap); padding: 0; border-color: var(--edge); background: #fff; font-size: 20px; color: var(--ink); }
+.finder__hint, .finder__problem { margin: 0; font-size: 14px; }
+.finder__problem { color: var(--red); }
+.finder__tray textarea { resize: vertical; }
+
+.admin .finder__primary { width: 100%; background: var(--blue); border-color: var(--blue); }
+.admin .finder__primary:hover { background: #075389; }
+
+/* ------------------------------------------------------------ the link that was made */
+
+.finder__made { display: grid; gap: 16px; }
+.finder__link { margin: 0; padding: 12px; border: 1px solid var(--line); background: var(--card); overflow-wrap: anywhere; }
+.finder__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.finder__actions > button { flex: 1 1 120px; }
+.admin .finder__actions > button:not(.finder__primary) { border-color: var(--edge); background: #fff; color: var(--ink); }
+.admin .finder__actions > button:not(.finder__primary):hover { border-color: #000; }
+.admin .finder__again { border-color: var(--edge); background: #fff; color: var(--ink); }
+
+/* ------------------------------------------------------------ links sent */
+
+.finder__sent { display: grid; gap: 8px; }
+.finder__sent ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.finder__sent li { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); background: var(--card); }
+.finder__sent strong { overflow-wrap: anywhere; color: var(--ink); }
+.finder__jobs, .finder__sent small { font-size: 13px; color: var(--soft); }
+.finder__opens { font-size: 14px; font-weight: 600; color: var(--ink); }
