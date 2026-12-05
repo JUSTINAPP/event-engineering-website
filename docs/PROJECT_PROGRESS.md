@@ -45,7 +45,7 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 ## Handoff
 
-*Updated 2026-12-06 by Codex. Steps 1–6 are written. Noindex header checks and all 95 unit tests pass. Next: local browser coverage and build verification (steps 8–10).*
+*Updated 2026-12-06 by Codex. Steps 1–6 and 8–9 pass local checks. The isolated local production build passes. Next: full browser regression suite, final PR update and review queue.*
 
 - **Doing now:** Backlog C, Stage 2 Project Finder.
   - Branch: `cooper/stage-2-finder`.
@@ -81,7 +81,8 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
   8. **`tests/e2e/finder.spec.ts`:** AC1, AC2, AC3, AC5, AC6, AC8, AC9, AC11, AC12 and AC13 (axe and no sideways scroll at 375 px). Use E2E/TEST data and the local database only.
   9. **Phone screenshots** with Playwright `devices["Pixel 7"]` and an iPhone, saved under `docs/screenshots/stage-2/`.
   10. **Checks:** lint, typecheck, `npm test`, a build with local Supabase values and Resend off, and `npm run test:e2e`. Then mark PR #18 ready, update the Review queue and dev log, and set Backlog C to `in review`.
-- **Half-done:** browser acceptance tests, phone screenshots and production build remain. Optional admin-menu link deferred. Pausing rule copied from PR #19 into this branch.
+- **Verified (2026-12-06):** Finder browser flow passes with iPhone 13 and Pixel 7 profiles, including 375 px overflow and axe checks. Screenshots are in docs/screenshots/stage-2/. Lint, typecheck and isolated local production build pass.
+- **Half-done:** full browser regression suite and final PR update. Optional admin-menu link deferred. Pausing rule copied from PR #19 into this branch.
 - **Facts for C:**
   - `search_jobs()` is executable only by `authenticated`.
   - A public job is `published and show_on_website and deleted_at is null`.

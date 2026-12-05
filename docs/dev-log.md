@@ -395,3 +395,7 @@ Vercel's security review found three problems, repeated on every branch. All thr
 ## 6 December 2026: Finder recovery and noindex headers
 
 Codex verified a clean stage-2-finder branch at 46f5332. Handoff already had steps 1–5, including finder.css, so those were preserved. Added the requested Pausing and usage limits rule from PR #19 and noindex/nofollow response headers for Finder and share pages on every host. Lint, typecheck and 95 unit tests pass. Work continues on draft PR #18 with local browser tests, screenshots and build verification next. No new product assumptions.
+
+## 6 December 2026: Finder browser acceptance checks
+
+Added tests/e2e/finder.spec.ts. Both phone profiles exercise Finder sign-in return, matching search results, three-job limit, hidden-job exclusion, public share content, private-field exclusion, JavaScript opens versus plain requests and staff views, opens shown in Finder, withdrawal, Undo, dead links, noindex, sitemap exclusion and manifest/icon responses. Axe and horizontal-overflow checks pass at 375 px. Added synthetic TEST screenshots for both profiles. Lint and typecheck pass, and an isolated production build against local Supabase passes. Next: full browser regression suite and final review update. These are Chromium device emulations; physical phone installation and iOS standalone authentication remain unverified.
