@@ -40,7 +40,8 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 | PR | Summary | How to try it | Decide |
 | --- | --- | --- | --- |
-| *(none ready)* | PR #17 (workflow) was merged 2026-12-06. Stage 2 is a **draft** (#18), not ready for review. | | |
+| [#19](https://github.com/JUSTINAPP/event-engineering-website/pull/19) `cooper/pausing-rules` | • Adds Cooper's standing rule for pausing and usage limits to `AGENTS.md`: small steps, each committed; no big starts near the end of a session; what "pause"/"wrap up" means. <br>• Documentation only. | Read `AGENTS.md` § Autonomous workflow → Pausing and usage limits. | Is the wording right? Merge? |
+| *(draft)* #18 | Stage 2 is still a **draft**, not ready for review. | | |
 
 ## Handoff
 
