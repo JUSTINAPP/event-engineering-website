@@ -5,7 +5,8 @@ import { requireStaff } from "./auth";
 import { lastEdit } from "./edits";
 import { isRecordTable, RECORDS } from "./records";
 
-export type Result = { message: string; undo?: number; ok: boolean };
+/** undo: the change to take back (audit_log.id), or several that go together */
+export type Result = { message: string; undo?: number | number[]; ok: boolean };
 
 /** Show the change in /admin and on the public pages. */
 function refreshAll() {
@@ -19,10 +20,10 @@ const failed = (what: string, e: { message: string }): Result => {
   return { ok: false, message: "Sorry, that didn't work. Please try again." };
 };
 
-/** Take back a change, if nobody has changed the record since. */
-export async function undoChange(id: number): Promise<Result> {
+/** Take back a change, or several together, if nobody has changed those records since. */
+export async function undoChange(id: number | number[]): Promise<Result> {
   const { db } = await requireStaff();
-  const { data: done, error } = await db.rpc("restore_version", { change_id: id, undo: true });
+  const { data: done, error } = await db.rpc("undo_changes", { changes: [id].flat() });
   if (error) return failed("Undo", error);
   if (!done) return { ok: false, message: "It's been changed again since, so it can't be undone here. See its history." };
   refreshAll();

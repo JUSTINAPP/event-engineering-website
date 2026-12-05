@@ -5,13 +5,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BIN_DAYS, RECORDS, type RecordTable } from "./records";
 
-type Binned = { id: string | number; files?: string[] };
+type Binned = { id: string | number; files?: string[]; path?: string };
 
 /** Photos uploaded in /admin, including ones since removed from the job. Photos from the old website are shared, so they stay. */
 async function jobPhotos(db: SupabaseClient, id: string | number): Promise<string[]> {
   const { data, error } = await db.from("audit_log").select("before, after").eq("table_name", "projects").eq("row_id", String(id));
   if (error) throw new Error(`audit_log: ${error.message}`);
   return [...new Set(JSON.stringify(data).match(/jobs\/[0-9a-f-]{36}\/(?:large|small)\.jpg/g))];
+}
+
+/** Files staff attached to an enquiry, whether or not they're in the bin too. */
+async function staffFiles(db: SupabaseClient, enquiry: string | number): Promise<string[]> {
+  const { data, error } = await db.from("enquiry_files").select("path").eq("enquiry_id", enquiry);
+  if (error) throw new Error(`enquiry_files: ${error.message}`);
+  return data.map((f) => f.path as string);
 }
 
 async function removeFiles(db: SupabaseClient, bucket: string, paths: string[]) {
@@ -30,7 +37,8 @@ export async function purgeBin(db: SupabaseClient): Promise<Record<string, numbe
     for (const row of data as Binned[]) {
       // Files first: if that fails, the record is still here to try again tomorrow
       if (table === "projects") await removeFiles(db, "media", await jobPhotos(db, row.id));
-      if (table === "form_submissions") await removeFiles(db, "enquiry-files", row.files ?? []);
+      if (table === "form_submissions") await removeFiles(db, "enquiry-files", [...(row.files ?? []), ...(await staffFiles(db, row.id))]);
+      if (table === "enquiry_files") await removeFiles(db, "enquiry-files", [row.path!]);
       const del = await db.from(table).delete().eq("id", row.id).lt("deleted_at", cutoff);
       if (del.error) throw new Error(`${table}: ${del.error.message}`);
     }

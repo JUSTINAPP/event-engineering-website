@@ -16,6 +16,7 @@
     "jobs:details": "tsx scripts/job-details.ts",
     "jobs:tags": "tsx scripts/job-tags.ts",
     "staff:add": "tsx scripts/add-staff.ts",
+    "enquiries:test": "docker exec -i supabase_db_event-engineering psql -U postgres -v ON_ERROR_STOP=1 -q < scripts/test-enquiries.sql",
     "images:migrate": "tsx scripts/migrate-images.ts",
     "predev": "npm run content",
     "prebuild": "npm run content",

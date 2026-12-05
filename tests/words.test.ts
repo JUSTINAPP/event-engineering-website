@@ -21,6 +21,13 @@ test("changes read as plain English", () => {
   assert.equal(describe(change({ action: "add", table_name: "form_submissions", user_name: null })), "Sent from the website");
 });
 
+test("enquiry changes read as plain English", () => {
+  const words = (before: object, after: object) => describe(change({ table_name: "form_submissions", before: { ...before }, after: { ...after } }), { u1: "Sam" });
+  assert.equal(words({ stage: "new", assigned_to: null }, { stage: "contacted", assigned_to: "u1" }), "Cooper moved it from New to Contacted and assigned it to Sam");
+  assert.equal(words({ follow_up_on: "2026-12-08" }, { follow_up_on: null }), "Cooper finished the follow-up due 8 Dec 2026");
+  assert.equal(words({ stage: "quoted", project_id: null }, { stage: "won", project_id: 5 }), "Cooper moved it from Quoted to Won and made it a job");
+});
+
 test("photos are counted, and page text that follows the details isn't mentioned", () => {
   assert.deepEqual(differences({ sections: page("a", "b") }, { sections: page("b", "c", "d") }), ["added 2 photos", "removed 1 photo"]);
   assert.deepEqual(differences({ sections: page("a", "b") }, { sections: page("b", "a") }), ["reordered the photos"]);

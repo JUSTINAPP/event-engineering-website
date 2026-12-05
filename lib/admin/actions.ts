@@ -3,8 +3,8 @@
 import { updateTag } from "next/cache";
 import type { Img } from "../content/types";
 import { requireStaff, type StaffDb } from "./auth";
-import { lastEdit } from "./edits";
-import { readFields, readYear, text } from "./fields";
+import { lastEdit, undoable } from "./edits";
+import { isDate, readFields, readYear, text } from "./fields";
 import { DETAIL_FIELDS, type FieldName, type Job, type PhotoRef, type SaveState } from "./job";
 import { getJob, jobPage, newSlug, type FullJob } from "./jobs";
 import { getPhotos, setPhotos } from "./photos";
@@ -57,18 +57,10 @@ function toImages(db: StaffDb, refs: PhotoRef[], known: Img[], alt: string): (Im
 
 // ---------------------------------------------------------------- saving
 
-const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
-
 const failed = (e: { message: string }): SaveState => {
   console.error("Saving a job:", e.message);
   return { status: "error", message: "Sorry, that didn't save. Please try again." };
 };
-
-/** The change just made to a job, so it can be undone. Not if saving changed nothing, or someone else has edited it since. */
-async function undoable(db: StaffDb, me: string, id: number, before?: number): Promise<number | undefined> {
-  const edit = await lastEdit(db, "projects", id);
-  return edit && edit.id !== before && edit.user_id === me ? edit.id : undefined;
-}
 
 /** Add a job (id null) or save changes to one. */
 export async function saveJob(
@@ -140,7 +132,7 @@ export async function saveJob(
     status: "saved",
     id: savedId!,
     message: show_on_website ? "Saved. It's on the website." : "Saved as a draft.",
-    undo: await undoable(db, me, savedId!, before),
+    undo: await undoable(db, "projects", me, savedId!, before),
   };
 }
 
@@ -169,5 +161,5 @@ export async function fillDetails(id: number, data: FormData, done: boolean): Pr
   const { error } = await db.from("projects").update({ ...patch, ...sections }).eq("id", id);
   if (error) return failed(error);
   refreshSite();
-  return { status: "saved", message: `Saved ${job.title}.`, undo: await undoable(db, me, id, before?.id) };
+  return { status: "saved", message: `Saved ${job.title}.`, undo: await undoable(db, "projects", me, id, before?.id) };
 }

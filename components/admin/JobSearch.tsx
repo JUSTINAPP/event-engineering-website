@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { shortDate, STAGES, type Stage } from "@/lib/admin/enquiry";
 import { missingDetails } from "@/lib/admin/job";
 import { CHIPS, facetName, facetsOf, MENUS, SORTS, toParams, type Found, type Search, type Sort } from "@/lib/admin/search-types";
 import { lastEdited } from "@/lib/admin/last-edited";
@@ -35,6 +36,30 @@ function useFound(search: Search, initial?: Found) {
   return { found: seen[query] ?? last, failed };
 }
 
+type FoundEnquiry = { id: string; name: string; company: string | null; stage: Stage; created_at: string };
+
+/** Enquiries that match what's typed. */
+function useEnquiryHits(q: string) {
+  const [hits, setHits] = useState<{ q: string; found: FoundEnquiry[] }>({ q: "", found: [] });
+  useEffect(() => {
+    if (!q.trim()) return;
+    const stop = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search/enquiries/?${new URLSearchParams({ q })}`, { signal: stop.signal });
+        if (res.ok) setHits({ q, found: await res.json() });
+      } catch (e) {
+        if (!stop.signal.aborted) console.error(e);
+      }
+    }, 60);
+    return () => {
+      clearTimeout(timer);
+      stop.abort();
+    };
+  }, [q]);
+  return q.trim() ? hits.found : [];
+}
+
 /** Marks the words that matched, including synonyms and other forms of them. */
 function Highlight({ text, words }: { text: string; words: string[] }): ReactNode {
   if (!words.length) return text;
@@ -43,11 +68,12 @@ function Highlight({ text, words }: { text: string; words: string[] }): ReactNod
   return parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p));
 }
 
-type Props = { search: Search; onSearch: (s: Search) => void; initial?: Found; max?: number; autoFocus?: boolean; onOpen?: () => void };
+type Props = { search: Search; onSearch: (s: Search) => void; initial?: Found; max?: number; /** Find enquiries too */ enquiries?: boolean; autoFocus?: boolean; onOpen?: () => void };
 
 /** Job search with filters: the Jobs page, and Cmd+K anywhere in /admin. */
-export function JobSearch({ search, onSearch, initial, max = Infinity, autoFocus, onOpen }: Props) {
+export function JobSearch({ search, onSearch, initial, max = Infinity, enquiries, autoFocus, onOpen }: Props) {
   const { found, failed } = useFound(search, initial);
+  const people = useEnquiryHits(enquiries ? search.q : "");
   const [active, setActive] = useState(0);
   const { q, filters, sort } = search;
   const set = (patch: Partial<Search>) => {
@@ -75,8 +101,8 @@ export function JobSearch({ search, onSearch, initial, max = Infinity, autoFocus
     <div data-search role="search">
       <input
         type="search"
-        aria-label="Search jobs"
-        placeholder="Search jobs, clients, places, tags…"
+        aria-label={enquiries ? "Search jobs and enquiries" : "Search jobs"}
+        placeholder={enquiries ? "Search jobs, clients, people, phone numbers…" : "Search jobs, clients, places, tags…"}
         autoFocus={autoFocus}
         autoComplete="off"
         maxLength={200}
@@ -84,6 +110,20 @@ export function JobSearch({ search, onSearch, initial, max = Infinity, autoFocus
         onChange={(e) => set({ q: e.target.value })}
         onKeyDown={onKeyDown}
       />
+      {people.length > 0 && (
+        <ul className="admin__jobs" aria-label="Enquiries">
+          {people.map((e, n) => (
+            <li key={e.id}>
+              <Link href={`/admin/enquiries/${e.id}/`} data-result data-active={n === active || undefined} onClick={onOpen}>
+                <span>
+                  <strong>{e.name}</strong>
+                  <span>{["Enquiry", STAGES[e.stage], e.company, shortDate(e.created_at)].filter(Boolean).join(" · ")}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="admin__filterchips">
         {Object.entries(CHIPS).flatMap(([key, names]) =>
           Object.keys(names).map((value) => {
@@ -138,7 +178,7 @@ export function JobSearch({ search, onSearch, initial, max = Infinity, autoFocus
       <ul className="admin__jobs">
         {jobs.map((j, n) => (
           <li key={j.id}>
-            <Link href={`/admin/jobs/${j.id}/`} data-result data-active={(q && n === active) || undefined} onClick={onOpen}>
+            <Link href={`/admin/jobs/${j.id}/`} data-result data-active={(q && n + people.length === active) || undefined} onClick={onOpen}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {j.image ? <img src={j.image} alt="" loading="lazy" /> : <span className="admin__noimage" />}
               <span>

@@ -6,7 +6,11 @@ type Row = Record<string, unknown>;
 
 export const RECORDS = {
   projects: { name: "job", title: (r: Row) => String(r.title), page: (id: string) => `/admin/jobs/${id}/` },
-  form_submissions: { name: "enquiry", title: (r: Row) => String(r.name || r.email), page: () => "/admin/enquiries/" },
+  form_submissions: { name: "enquiry", title: (r: Row) => String(r.name || r.email), page: (id: string) => `/admin/enquiries/${id}/` },
+  enquiry_files: { name: "file", title: (r: Row) => String(r.name), page: () => null },
+  reply_templates: { name: "reply template", title: (r: Row) => String(r.name), page: () => "/admin/enquiries/templates/" },
+  saved_filters: { name: "saved filter", title: (r: Row) => String(r.name), page: () => "/admin/enquiries/list/" },
+  enquiry_notes: { name: "note", title: (r: Row) => String(r.body).slice(0, 80), page: () => null },
   media: { name: "image", title: (r: Row) => String(r.title || r.file_name), page: () => null },
 } satisfies Record<string, { name: string; title: (r: Row) => string; page: (id: string) => string | null }>;
 

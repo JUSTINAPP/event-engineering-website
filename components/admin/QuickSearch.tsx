@@ -40,12 +40,18 @@ export function QuickSearch() {
       <dialog
         ref={ref}
         className="admin__quick"
-        aria-label="Search jobs"
+        aria-label="Search jobs and enquiries"
         onClose={close}
+        // Otherwise the first Esc only clears the search box
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") return;
+          e.preventDefault();
+          close();
+        }}
         // Clicking outside the box
         onClick={(e) => e.target === e.currentTarget && close()}
       >
-        {open && <JobSearch search={search} onSearch={setSearch} max={8} autoFocus onOpen={close} />}
+        {open && <JobSearch search={search} onSearch={setSearch} max={8} enquiries autoFocus onOpen={close} />}
       </dialog>
     </>
   );

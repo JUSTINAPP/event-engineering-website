@@ -30,3 +30,6 @@ export function fileProblem({ name, size }: FileInfo): string | null {
   if (!size) return `${name} is empty.`;
   return null;
 }
+
+/** A name Storage accepts, keeping the extension. */
+export const safeName = (name: string) => name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").slice(-100);

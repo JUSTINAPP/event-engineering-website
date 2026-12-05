@@ -79,11 +79,11 @@
 .admin__photos li button { flex: 1; padding: 0; border-color: #999; background: #fff; color: #222; }
 
 /* Safety nets */
-.admin__tabs { display: flex; gap: 18px; margin-bottom: 12px; }
+.admin__tabs { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
 .admin__tabs [aria-current] { font-weight: 600; }
 .admin .admin__bin { margin-top: 28px; }
 .admin .admin__danger { color: #b00020; }
-.admin__toasts { position: fixed; z-index: 10; inset: auto 16px 16px; display: flex; justify-content: center; pointer-events: none; }
+.admin__toasts { position: fixed; z-index: 10; inset: auto 16px 16px; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .admin__toast { display: flex; gap: 14px; align-items: center; padding: 6px 8px 6px 16px; border-radius: 4px; background: #222; color: #fff; pointer-events: auto; }
 .admin .admin__toast button { padding: 8px; border: 0; background: none; font-weight: 600; text-decoration: underline; }
 .admin .admin__toast button:last-child { text-decoration: none; }
@@ -111,3 +111,86 @@
 .admin__similar { margin-top: 36px; }
 .admin__wide { grid-column: 1 / -1; }
 .admin__places { display: grid; gap: 8px; }
+
+/* Enquiries */
+/* Next.js keeps the last few pages here, hidden, so only a visible board or list counts */
+.admin__main:has(> :not([style*="display: none"]) > :is(.admin__board, .admin__scroll)) { max-width: 1400px; }
+.admin h2 small { font-weight: 400; color: #666; }
+.admin__board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 12px; overflow-x: auto; }
+.admin__board > section { padding: 10px; border-radius: 6px; background: #f3f3f3; }
+.admin__board > [data-over] { outline: 2px solid #0b62a8; outline-offset: -2px; }
+.admin__board ul { display: grid; gap: 8px; margin-top: 8px; }
+.admin__board li { display: grid; gap: 4px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #fff; font-size: 14px; cursor: grab; }
+.admin__board li[data-dragged] { opacity: 0.4; }
+.admin__board li > a { font-size: 16px; font-weight: 600; }
+.admin .admin__board p, .admin .admin__day li p { margin: 0; padding: 0; font-size: 14px; }
+/* Smaller with a mouse. Phones need 16px, or they zoom in. */
+@media (pointer: fine) {
+  .admin .admin__board select { min-height: 32px; padding: 4px 6px; font-size: 14px; }
+}
+.admin__board [data-enquiry]:hover, .admin__table [data-enquiry]:hover { border-color: #0b62a8; background: #f5faff; }
+.admin__scroll { overflow-x: auto; }
+.admin__table { width: 100%; border-collapse: collapse; }
+.admin__table th, .admin__table td { padding: 6px 10px 6px 0; border-top: 1px solid #ddd; text-align: left; white-space: nowrap; }
+.admin__table select { min-width: 120px; }
+.admin__day { margin-bottom: 24px; }
+.admin__day li { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 14px; align-items: center; }
+.admin__day li > div { grid-column: span 2; }
+.admin__same { margin: 16px 0; padding: 12px; border-radius: 4px; background: #fff7dd; }
+.admin__note { display: grid; gap: 8px; justify-items: start; margin: 20px 0; }
+.admin__note label { width: 100%; }
+.admin__note textarea { display: block; width: 100%; padding: 8px 10px; border: 1px solid #999; border-radius: 4px; font: inherit; }
+.admin__timeline > li { padding: 10px 0; }
+.admin .admin__keys { margin: 16px 0; }
+.admin__shortcuts { margin: 0 0 16px; }
+.admin__shortcuts > div { display: flex; gap: 12px; }
+.admin__shortcuts dt { min-width: 36px; }
+.admin__shortcuts dd { margin: 0; }
+.admin__numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.admin__numbers > div { padding: 14px; border: 1px solid #ddd; border-radius: 6px; }
+.admin__numbers dd { margin: 0; }
+.admin__numbers dt + dd { font-size: 32px; font-weight: 600; }
+.admin__bars { max-width: 640px; }
+.admin__bars th { font-weight: 400; }
+.admin__bars td:last-child { width: 60%; }
+.admin__bars span { display: block; height: 12px; border-radius: 2px; background: #0b62a8; }
+.admin textarea { display: block; width: 100%; padding: 8px 10px; border: 1px solid #999; border-radius: 4px; font: inherit; }
+.admin .admin__quiet { border-color: #999; background: #fff; color: #222; }
+.admin__count { padding: 1px 7px; border-radius: 10px; background: #b00020; font-size: 13px; color: #fff; }
+.admin__actions { margin-bottom: 12px; }
+.admin__facts { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin__board .admin__facts { display: flex; margin: 0; }
+.admin .admin__facts li { display: block; padding: 1px 8px; border: 0; border-radius: 3px; background: #eee; font-size: 13px; }
+.admin__table [data-flag="amber"] { font-weight: 600; color: #8a5a00; }
+.admin .admin__facts [data-flag="amber"] { background: #ffe0a3; color: #5c3b00; }
+.admin .admin__facts [data-flag="red"] { background: #fbdcdf; color: #8f001a; }
+.admin__table [data-flag="red"] { color: #b00020; }
+.admin__enquiry { display: grid; gap: 8px 32px; align-items: start; }
+.admin__enquiry > *, .admin__controls > * { min-width: 0; }
+.admin__controls { display: grid; gap: 12px; }
+.admin__enquiry .admin__message { margin: 12px 0; font-size: 18px; }
+@media (min-width: 800px) {
+  .admin__enquiry { grid-template-columns: 1fr 280px; }
+}
+.admin__reply { display: grid; gap: 10px; margin-top: 20px; padding: 14px; border: 1px solid #ddd; border-radius: 6px; }
+.admin__past { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 14px; margin-bottom: 8px; }
+.admin__past label { display: flex; gap: 10px; align-items: center; padding: 4px 0; }
+.admin__past img, .admin__past .admin__noimage { flex: none; width: 56px; height: 42px; object-fit: cover; }
+.admin__past small { display: block; color: #666; }
+.admin__files li { display: flex; gap: 8px; align-items: baseline; overflow-wrap: anywhere; }
+.admin__saved > span { margin-right: 12px; }
+.admin .admin__saved button { padding: 0 6px; }
+.admin__bulk { display: flex; gap: 14px; align-items: center; min-height: 44px; }
+.admin .admin__bulk select { width: auto; }
+/* The list becomes cards */
+@media (max-width: 700px) {
+  .admin__scroll thead { display: none; }
+  .admin__scroll tr { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 12px 0; border-top: 1px solid #ddd; }
+  .admin__scroll td { padding: 0; border: 0; font-size: 14px; }
+  .admin__scroll td:empty { display: none; }
+  .admin__scroll td:nth-child(2) { flex-basis: calc(100% - 40px); font-size: 16px; font-weight: 600; }
+  .admin__scroll td:has(select) { flex: 1 1 40%; order: 1; }
+  /* Starts a new row for the menus */
+  .admin__scroll tbody tr::before { content: ""; flex-basis: 100%; order: 1; }
+  .admin__scroll td[data-label]::before { content: attr(data-label) " "; font-weight: 400; color: #666; }
+}

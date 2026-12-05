@@ -8,6 +8,9 @@ export const text = (data: FormData, key: string) => String(data.get(key) ?? "")
 const list = (data: FormData, key: string) => data.getAll(key).map((v) => String(v).trim()).filter(Boolean);
 const only = (names: object) => (v: string) => Object.hasOwn(names, v);
 
+/** A real date as sent by a date input (YYYY-MM-DD). */
+export const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
+
 export function readYear(v: string, errors: Errors): number | null {
   if (!v) return null;
   const year = Number(v);

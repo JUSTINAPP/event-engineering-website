@@ -79,7 +79,7 @@ Not set up yet. To set it up:
 
 Tables: `pages` (incl. services), `team`, `projects`, `news`, `categories` (project and news), `tags`, the join tables `project_categories`, `project_tags` and `news_categories`, `media` (the WordPress media library), `redirects` and `form_submissions`.
 Page bodies are stored as JSON (`sections`) in the same block model as `lib/content/types.ts`.
-Anyone can read published content. Staff can also read everything in `projects` and `form_submissions`, add and edit projects, and put enquiries in the bin; everything else needs the secret key.
+Anyone can read published content. Staff can also read everything in `projects` and `form_submissions`, add and edit projects, and manage enquiries; everything else needs the secret key.
 
 Content reads are cached for an hour in Supabase mode; call `revalidateTag("pages" | "projects" | "posts" | "taxonomies")` to refresh sooner.
 `next.config.ts` still takes redirects from `lib/redirects.ts`; the `redirects` table is a copy for managing them in Supabase later.
@@ -112,7 +112,7 @@ Add synonyms in the `search_synonyms` table. In `/admin`, press Cmd+K (Ctrl+K on
 
 ## Staff backend (`/admin`)
 
-Staff log jobs, edit them, fill in missing details and read enquiries.
+Staff log jobs, edit them, fill in missing details and work through enquiries.
 
 - Sign-in is by emailed link. Add people with `npm run staff:add -- name@example.com`; add `--link` to print a sign-in link for localhost, since Supabase's built-in email only sends a few an hour.
 - In the Supabase dashboard, turn off **Allow new users to sign up** and add the site's address (locally `http://localhost:3000/**`) to the Auth redirect URLs.
@@ -121,12 +121,27 @@ Staff log jobs, edit them, fill in missing details and read enquiries.
 - Imported jobs keep their page layout and text: `/admin` changes their details, cover and photos (`lib/admin/photos.ts`). Jobs logged in `/admin` get a simple page (`jobPage` in `lib/admin/jobs.ts`).
 - New jobs have no categories, so they show in the portfolio but not in the service pages' category lists.
 
+### Enquiries
+
+`/admin/enquiries/` has My day, a board (drag between New, Contacted, Quoted, Won and Lost), a list with filters, numbers, reply templates and newsletter sign-ups. Press `?` there for keyboard shortcuts. ⌘K finds enquiries too.
+
+- The details are columns on `form_submissions` (`stage`, `assigned_to`, `follow_up_on`, `event_on`, `quote_value`, `client`, `project_id`). Staff can change those, but not what the customer wrote. Notes are in `enquiry_notes` and staff's files in `enquiry_files`.
+- An enquiry's timeline comes from `audit_log`, so there's no second history.
+- `client` is the client's name, spelled as on their jobs. Renaming a client on its jobs doesn't change old enquiries.
+- **Replies** are copied, never sent. Past jobs to link to come from `jobs_for_enquiry()`, and only include jobs on the website.
+- **Nudges:** amber after 24 hours without a reply, "Gone quiet" after 7 days without activity, red when the event is within 14 days. The numbers are at the top of "what needs doing" in `lib/admin/enquiry.ts`.
+- **Files** staff add go under `staff/` in the private `enquiry-files` bucket. Uploads that were never attached stay there.
+- **Saved filters** are the list's address with a name. They and reply templates are shared by everyone.
+- **Convert to job** makes a draft job, off the website, and marks the enquiry won. The message isn't copied, because a job can go on the website.
+- Response time runs until an enquiry leaves New for Contacted, Quoted or Won. Put spam in the bin, not Lost, so it doesn't count. Quote values don't include GST.
+- `npm run enquiries:test` loads 20 made-up enquiries into the local database. Run it again for fresh dates. It can't reach the live one.
+
 ### Safety nets
 
-`supabase/migrations/20261205000002_safety_nets.sql` covers `projects`, `form_submissions` and `media`:
+`supabase/migrations/20261205000002_safety_nets.sql` covers `projects`, `media`, `form_submissions` and everything else staff can edit for enquiries:
 
 - **History:** triggers save every change to `audit_log` (who, when, before and after). Staff can read it; nobody can change it, not even the secret key. Names come from `npm run staff:add -- name@example.com --name=Cooper`.
-- **Undo:** saving shows an Undo button, and each record's History page can restore any version (`restore_version()`).
+- **Undo:** saving shows an Undo button (`undo_changes()` takes back several changes together, or none), and each record's History page can restore any version (`restore_version()`).
 - **Bin:** deleting sets `deleted_at`, which hides a record from the public. Records can't be deleted without it. After 30 days they're deleted for good with their uploaded files, by a daily Vercel task (`vercel.json`; set `CRON_SECRET`) or `npm run db:purge`. Deleting an enquiry for good also erases it from the history, except who put it in the bin and when.
 - **Export:** the Export link in `/admin`, or `npm run db:export`, saves every table as JSON and CSV in a dated zip. It includes enquiries, so keep it private. Photos and drawings aren't in it.
 

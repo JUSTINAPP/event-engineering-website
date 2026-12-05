@@ -18,3 +18,16 @@ export async function lastEdit(db: StaffDb, table: RecordTable, id: string | num
   if (error) throw new Error(`last_edits: ${error.message}`);
   return data as LastEdit | null;
 }
+
+/** The change just made to a record, so it can be undone. Not if saving changed nothing, or someone else has edited it since. */
+export async function undoable(db: StaffDb, table: RecordTable, me: string, id: string | number, before?: number): Promise<number | undefined> {
+  const edit = await lastEdit(db, table, id);
+  return edit && edit.id !== before && edit.user_id === me ? edit.id : undefined;
+}
+
+/** The changes just made to several records at once, so they can be undone together. */
+export async function undoableAll(db: StaffDb, table: RecordTable, me: string, before: Map<string, LastEdit>, ids: (string | number)[]): Promise<number[] | undefined> {
+  const now = await lastEdits(db, table, ids);
+  const made = [...now].flatMap(([id, e]) => (e.user_id === me && e.id !== before.get(id)?.id ? [e.id] : []));
+  return made.length ? made : undefined;
+}

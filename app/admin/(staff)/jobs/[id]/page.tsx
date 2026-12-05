@@ -20,6 +20,7 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
   if (!Number.isSafeInteger(id)) notFound();
   const [full, edit, options, similar] = await Promise.all([getJob(db, id), lastEdit(db, "projects", id), fieldOptions(db), similarJobs(db, id)]);
   if (!full) notFound();
+  const { data: enquiry } = await db.from("form_submissions").select("id, name, email").eq("project_id", id).is("deleted_at", null).limit(1).maybeSingle();
   const { sections, wp_path, updated_at, deleted_at, ...job } = full;
   return (
     <>
@@ -28,7 +29,15 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
         <span aria-current="page">Edit</span>
         <Link href={historyPath("projects", id)}>History</Link>
       </nav>
-      <p className="admin__help">{lastEdited(edit)}</p>
+      <p className="admin__help">
+        {lastEdited(edit)}
+        {enquiry && (
+          <>
+            {" "}
+            · From <Link href={`/admin/enquiries/${enquiry.id}/`}>{enquiry.name || enquiry.email}’s enquiry</Link>
+          </>
+        )}
+      </p>
       {deleted_at ? (
         <>
           <p>This job is in the bin.</p>

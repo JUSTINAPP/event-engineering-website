@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { SITE } from "../content/site";
 import { formsConfig, type FormsConfig } from "./config";
-import { fileProblem, MAX_FILES, type FileInfo } from "./files";
+import { fileProblem, MAX_FILES, safeName, type FileInfo } from "./files";
 import { sendNotification } from "./notify";
 import type { FormState } from "./state";
 import { formValues, isSpam, validateEnquiry, validateNewsletter, type Values } from "./validate";
@@ -52,9 +52,6 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").slice(0, 100);
 
 /** Where prepareUploads puts a drawing: <uuid>/<file name> */
 const FILE_PATH = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,120}$/;
-
-/** A name Storage accepts, keeping the extension. */
-const safeName = (name: string) => name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").slice(-100);
 
 export type Uploads = { status: "ready"; links: { path: string; url: string }[] } | { status: "stop"; state: FormState };
 

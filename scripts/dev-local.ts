@@ -66,6 +66,9 @@ async function main() {
   if (error) stop(`Local Supabase: ${error.message}`);
   if (!count) run("npm run -s db:import", env);
 
+  // Someone else to hand enquiries to
+  run('npm run -s staff:add -- sam@example.com --name="Sam TEST"', env);
+
   console.log("\nUsing the local database. Sign in to /admin with this link:");
   run("npm run -s staff:add -- cooper@example.com --name=Cooper --link", env);
   run("npm run dev", env);
