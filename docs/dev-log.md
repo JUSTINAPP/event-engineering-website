@@ -220,3 +220,22 @@ Vercel's security review found three problems, repeated on every branch. All thr
 **Files:** `docs/PROJECT_PROGRESS.md`, `docs/dev-log.md`.
 
 **Next:** with approval, `noindex` on `*.vercel.app`, then #14, each on its own branch from `main`.
+
+## 5 December 2026, evening: noindex on vercel.app (PR #11)
+
+**Objective:** keep `*.vercel.app` out of Google while the real domain still runs WordPress (audit item A1).
+
+**Work done:** on `cooper/noindex`, from `main`, commit `016374f`:
+- `next.config.ts` `headers()` sends `X-Robots-Tag: noindex` on every path when the host matches `.*\.vercel\.app`.
+- `robots.txt` is unchanged and still open, so crawlers can see the header.
+- Opened PR #11; not merged.
+- Installed `gh` and signed in, so agents can open PRs from now on.
+
+**Decisions:** a header rather than a `robots.txt` block, because Google can't see a noindex on a page it isn't allowed to crawl. Matching on the host means the real domain needs no change at cut-over.
+
+**Tests:**
+- New `tests/noindex.test.ts`: uses Next's own `matchHas`; failed before the change.
+- 76/76 unit tests, lint, typecheck, and a production build with no environment variables.
+- `next start` on that build: `.vercel.app` hosts get the header on `/`, `/robots.txt`, a project page and `/about/`; `www.eventengineering.com.au` doesn't.
+
+**Next:** after Cooper says "merge it" and production redeploys, run `curl -sI https://event-engineering-website.vercel.app/ | grep -i x-robots-tag`.

@@ -17,13 +17,13 @@ The single source of truth for any agent or person working on this repository (C
 
 ## 1. Current checkpoint
 
-*Updated 2026-12-05 evening AEDT by Claude Code, after the read-only security audit (§10).*
+*Updated 2026-12-05 evening AEDT by Claude Code, after opening PR #11 (noindex).*
 
 | Area | State | Evidence |
 | --- | --- | --- |
 | `main` | `941cb9e`, the merge of PR #10 (5 Dec, 3:25 pm). Its files are identical to `e248507`. | Verified 2026-12-05: `git diff e248507 main` is empty |
 | Branches | Every `cooper/*` branch is fully contained in `main`. | Verified 2026-12-05: `git merge-base --is-ancestor` |
-| Pull requests | #1–#8 and #10 merged. **#9 is still open** (base `cooper/enquiries-crm`), but all its commits are in `main`, so it's redundant. | Verified 2026-12-05: GitHub API |
+| Pull requests | #1–#8 and #10 merged. **#11 is open**: `cooper/noindex` (`016374f`), which sends `X-Robots-Tag: noindex` on `*.vercel.app` (§10 A1); not merged. **#9 is still open** (base `cooper/enquiries-crm`), but all its commits are in `main`, so it's redundant. | Verified 2026-12-05: GitHub API |
 | Production | `https://event-engineering-website.vercel.app`, built from `main` at 3:25 pm. **No environment variables are set**, so production serves the public site from the bundled WordPress export, `/admin` is "not found", the enquiry form shows "isn't switched on yet", and the daily clean-up can't run. | Verified 2026-12-05: `vercel inspect`, `vercel env ls`, HTTP checks |
 | Public domain | `eventengineering.com.au` still serves the old WordPress site. | Verified 2026-12-05: response headers |
 | Live Supabase | All 17 repository migrations are applied, and nothing else. It's used only by local scripts (`.env.local`), not by production. | Verified 2026-12-05: `supabase migration list`, read-only |
@@ -34,7 +34,7 @@ The single source of truth for any agent or person working on this repository (C
 - Fix finding #14 before production gets database access or the clean-up job.
 - `/admin` in production needs Vercel environment variables, Supabase Auth settings and staff invitations. All need Cooper's (and Dad's) approval.
 
-**Next action:** waiting for Cooper's approval of the audit fixes (§10). Proposed first: add `noindex` on `*.vercel.app`, then fix #14, both on new branches.
+**Next action:** Cooper reviews PR #11; merge only on "merge it". After the merge, check production with `curl -sI https://event-engineering-website.vercel.app/ | grep -i x-robots-tag`, which should print `noindex`. Then fix #14 on a new branch, once approved.
 
 ---
 
@@ -161,7 +161,7 @@ Vercel Security Review, verified 2026-12-05:
 
 | # | Issue | Evidence | Severity | Proposed fix |
 | --- | --- | --- | --- | --- |
-| A1 | `event-engineering-website.vercel.app` can be indexed, so it could compete with the WordPress site | `robots.txt` says `Allow: /`; there's no `X-Robots-Tag` or robots meta tag. Only the canonical link points to `www.eventengineering.com.au`, and Google treats that as a hint, not a rule. | High (business) | Send `X-Robots-Tag: noindex` when the host ends in `.vercel.app`. Keep `robots.txt` open so Google can see the header. The site stays indexable once the real domain moves. |
+| A1 | *Fix in PR #11, not merged.* `event-engineering-website.vercel.app` can be indexed, so it could compete with the WordPress site | `robots.txt` says `Allow: /`; there's no `X-Robots-Tag` or robots meta tag. Only the canonical link points to `www.eventengineering.com.au`, and Google treats that as a hint, not a rule. | High (business) | Send `X-Robots-Tag: noindex` when the host ends in `.vercel.app`. Keep `robots.txt` open so Google can see the header. The site stays indexable once the real domain moves. |
 | A2 | Finding #14 (above) | Vercel finding, and `lib/admin/purge.ts:12-16` | Medium; not exploitable in production today | The plan above |
 | A3 | Live Supabase lets anyone sign up | `/auth/v1/settings` shows `disable_signup: false`. The app's own sign-in uses `shouldCreateUser: false`, but the API takes sign-ups straight from the public key. Strangers get no data (RLS checked below), but they can create accounts and get confirmation emails sent from the project. | Medium | Supabase dashboard → Authentication → turn off "Allow new users to sign up". This is a live setting, so it needs approval. |
 | A4 | No security headers except HSTS | Production `/` sends HSTS, but no CSP, `X-Frame-Options`/`frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy`. `next.config.ts` has no `headers()`. | Medium once `/admin` is live (clickjacking); low today | Add `frame-ancestors 'none'`/`X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` and `Permissions-Policy` in `next.config.ts`, and a CSP in report-only mode first (pages embed iframes and inline styles). |
