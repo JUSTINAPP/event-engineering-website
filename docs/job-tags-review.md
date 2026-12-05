@@ -1,0 +1,274 @@
+# Job tags, locations and clients to save
+
+Written by `npm run jobs:tags`. In quotes: the words on the job's page each tag came from.
+
+**Staff: please check the suburbs.** The old website often only said “Sydney”, so many suburbs were filled in from the venue’s name (Carriageworks → Eveleigh, for example). Point out any wrong ones before this list is saved, or fix them on the job’s page in `/admin` afterwards.
+
+- Adele Concert Main Stage, Video & PA Towers
+  - Location: ANZ Stadium – Sydney → **ANZ Stadium, Sydney Olympic Park, NSW**
+  - Temporary or permanent: **temporary** (“Adele Concert Main Stage, Video & PA Towers | Where:…”)
+- ALWAYS at Barangaroo Reserve
+  - Location: Barangaroo Reserve – Sydney → **Barangaroo Reserve, Barangaroo, NSW**
+  - Indoor or outdoor: **outdoor** (“…sculpture on the Barangaroo headland that spells out the word…”)
+  - Temporary or permanent: **temporary** (“…Nash, the installation is on display during Sydney Festival, and…”)
+  - Largest dimension (m): **28** (“…ALWAYS, a 5.5-metre high, 28-metre long sculpture on the…”)
+- Apollo 11 at Barangaroo
+  - Location: Barangaroo Precinct – Sydney → **Barangaroo, NSW**
+- Art & About Sydney: H2O Water Bar
+  - Location: Paddington Reservoir, Sydney → **Paddington Reservoir, Paddington, NSW**
+  - Temporary or permanent: **temporary** (“…– Janet Laurence. The work will show as part of Art & About 2016 in the…”)
+  - Materials: **stainless steel, acrylic** (“…Johnston A clear acrylic, stainless steel, and mirror finish artwork… / …Sydney: H2O Water Bar | Acrylic: B+M Plastics Structure:…”)
+- Avo-Condo
+  - Location: Circular Quay – Sydney → **Circular Quay, Sydney, NSW**
+- Bamboo Exquisite Tower
+  - Location: Nati Frinj Biennale 2022, Natimuk → **Natimuk, VIC**
+  - Materials: **bamboo** (“Bamboo Exquisite Tower | Where:…”)
+- Big Red Bash – KFC Food Truck Activation
+  - Location: Birdsville – Queensland → **Birdsville, QLD**
+- BOWL-A-RAMA Bondi Beach 2016
+  - Location: Bondi Beach, Sydney → **Bondi Beach, NSW**
+- Canopy
+  - Location: Pier Street Underpass, Darling Square – Sydney → **Darling Square, Haymarket, NSW**
+- Cartwheeling Youngsters at Rhodes Foreshore
+  - Location: Rhodes Foreshore, Sydney → **Rhodes Foreshore, Rhodes, NSW**
+  - Indoor or outdoor: **outdoor** (“…various locations along the entire foreshore. This artwork has the…”)
+  - Materials: **bronze** (“…which features six bronze sculptures based on the…”)
+- Cathedral of Light
+  - Location: Royal Botanic Garden Sydney → **Royal Botanic Garden, Sydney, NSW**
+  - Indoor or outdoor: **outdoor** (“…Mandy Lights Where: Royal Botanic Garden Sydney Year: 2016 From a…”)
+  - Largest dimension (m): **70** (“…visitors walk through the 70 metre long archways, it becomes…”)
+- Cave Urban – Save Our Souls | Bondi
+  - Location: Marks Park, Bondi → **Marks Park, Bondi, NSW**
+  - Indoor or outdoor: **outdoor** (“…conditions of the location – Mark’s Park (Bondi to Coogee walk).”)
+- Ceramic Mural Wall
+  - Location: 1 Elizabeth St Sydney → **1 Elizabeth Street, Sydney, NSW**
+  - Materials: **ceramic, resin** (“Ceramic Mural Wall | ceramic wall… / …work, introducing sculptural resin-cast elements that respond…”)
+- Chinese New Year – Sydney 2017
+  - Location: Circular Quay & The Rocks – Sydney → **Circular Quay, Sydney, NSW; The Rocks, NSW**
+- Chinese New Year Zodiacs 2016
+  - Location: Martin Place, Dawes Point, Opera House, QVB Forecourt, Dixon St China Town, Custom’s House → **Martin Place, Sydney, NSW; Dawes Point, NSW; Sydney Opera House, Sydney, NSW; Queen Victoria Building, Sydney, NSW; Dixon Street, Haymarket, NSW; Customs House, Sydney, NSW**
+  - Indoor or outdoor: **outdoor** (“…Point, Opera House, QVB Forecourt, Dixon St China Town,…”)
+- City Lights
+  - Location: Little Hay Street, Darling Square – Sydney → **Darling Square, Haymarket, NSW**
+  - Structure type: **suspended** (“…installation. It’s suspended overhead, and becomes a…”)
+- CLIFF
+  - Location: The School of Design and the Built Environment, Curtin University, Perth → **Curtin University, Bentley, WA**
+  - Temporary or permanent: **permanent** (“…Andrijich, 2022 ‘CLIFF’ is a permanent site-specific installation by Janet…”)
+  - Materials: **stone** (“…of Earth itself, in the form of rocks each with its own story – of…”)
+- Cloud Nation
+  - Location: Green Square – Sydney → **Green Square, Sydney, NSW**
+  - Structure type: **suspended** (“…vintage aircraft will be suspended inside the library with its…”)
+  - Indoor or outdoor: **indoor** (“…aircraft will be suspended inside the library with its surface transformed…”)
+- Cocoon – White Night Melbourne 2019
+  - Location: White Night – Melbourne → **Melbourne, VIC**
+- Coldplay Stage – Allianz Stadium
+  - Location: Allianz Stadium – Sydney → **Allianz Stadium, Moore Park, NSW**
+- Colour Fields: MCA Pop-Up Bar
+  - Location: Museum of Contemporary Art – Sydney → **Museum of Contemporary Art, The Rocks, NSW**
+  - Temporary or permanent: **temporary** (“Colour Fields: MCA Pop-Up Bar | Where: Museum of…”)
+- Continuum
+  - Location: Sydney Metro Martin Place Station → **Martin Place Station, Sydney, NSW**
+  - Structure type: **suspended** (“…or end. The sculpture is suspended within the new underground…”)
+  - Indoor or outdoor: **indoor** (“…is suspended within the new underground concourse, inviting commuters to…”)
+- Creative Stage – Sydney Opera House
+  - Location: Sydney Opera House → **Sydney Opera House, Sydney, NSW**
+- Daniel Boyd – Macquarie Bank commission
+  - Location: Macquarie Bank – Martin Place, Sydney → **Martin Place, Sydney, NSW**
+- Dark Mofo Ogoh Ogoh Willow Tree
+  - Location: Dark Mofo Festival – Tasmania → **TAS**
+- Food Fight
+  - Location: Bigge Park, Liverpool, Sydney → **Bigge Park, Liverpool, NSW**
+  - Indoor or outdoor: **outdoor** (“…Client: MCA Australia Site: Bigge Park, Liverpool, Sydney Designer:…”)
+- Fortune Circle
+  - Location: Market City – Sydney → **Market City, Haymarket, NSW**
+  - Structure type: **suspended** (“…sticks. They have been suspended to create a helical spiral…”)
+  - Largest dimension (m): **8** (“…Evans Year: 2018 This 8 metre art installation has been…”)
+  - Materials: **timber** (“…hundreds of hand-painted pieces of wood that reference Chinese…”)
+- Game of Thrones Premier
+  - Location: The Sydney Opera House Forecourt → **Sydney Opera House, Sydney, NSW**
+  - Indoor or outdoor: **outdoor** (“…The Sydney Opera House Forecourt Collaborators: Gorilla…”)
+- George Street Christmas Wreaths
+  - Location: George Street – Sydney → **George Street, Sydney, NSW**
+- Halo Maintenance
+  - Location: Central Park, Sydney → **Central Park, Chippendale, NSW**
+  - Indoor or outdoor: **outdoor** (“…Gillespie Cranes Halo is a windpowered kinetic sculpture in Central…”)
+  - Largest dimension (m): **13** (“…pivoting off-centre atop a 13 metre high angled silver mast. The…”)
+- Halo, Broadway – Sydney
+  - Location: Central Park, Sydney → **Central Park, Chippendale, NSW**
+  - Largest dimension (m): **13** (“…pivots off-centre atop a 13 metre high tilted silver mast.…”)
+  - Materials: **carbon fibre** (“…The entire weight of the carbon fibre ring and arm rests on a  …”)
+- Handball World Cup – Doha | 2015
+  - Location: Doha, Qatar → **Doha, Qatar**
+  - Structure type: **rigging** (“…limits and the design of a flying system with Q motion to fly a child…”)
+- High Water
+  - Location: Green Square – Sydney → **Green Square, Sydney, NSW**
+  - Largest dimension (m): **9** (“…Year: 2018 The artwork is a 9 metre two-sided blade with high…”)
+- HSBC Wynyard Fitout
+  - Location: Wynyard Station → **Wynyard Station, Sydney, NSW**
+- Illawarra Placed Landscape
+  - Location: Crown Street, Wollongong → **Crown Street, Wollongong, NSW**
+- James Angus – Omnia
+  - Location: Potts Point – Sydney → **Potts Point, NSW**
+  - Structure type: **suspended** (“…The space within which Omnia hangs was logistically…”)
+- Julia Bridge – Cave Urban
+  - Location: Woodford Folk Festival, Queensland → **Woodford, QLD**
+  - Materials: **timber, bamboo** (“…organic solution. The solid timber logs, milled out of fallen… / …foundation for the temporal bamboo structure. The bamboo…”)
+- Laughing Stars
+  - Location: 1 Elizabeth Street, Sydney, NSW → **1 Elizabeth Street, Sydney, NSW**
+  - Structure type: **suspended** (“…in shape and size, and are wire-suspended from the Level 15 atrium…”)
+  - Indoor or outdoor: **indoor** (“…from the Level 15 atrium ceiling of the Martin Place…”)
+  - Materials: **aluminium** (“…installation consists of 28 aluminium stars, varying in shape and…”)
+- Lu Xinjian
+  - Location: Rhodes → **Rhodes, NSW**
+- Madama Butterfly Floating Stage – Sydney
+  - Location: Sydney Harbour → **Sydney Harbour, Sydney, NSW**
+  - Indoor or outdoor: **outdoor** (“…2014 season of Handa Opera on Sydney Harbour. The set has to be seen to…”)
+- Major production released 2017
+  - Materials: **concrete** (“…the construction of concrete slabs to take the weight of…”)
+- Marvel Stadium
+  - Location: Marvel Stadium – Melbourne → **Marvel Stadium, Docklands, VIC**
+  - Largest dimension (m): **16** (“…climbing wall reaches 16m high – perfect for training…”)
+- Mercedes – Benz: The Temporium
+  - Location: Sydney and Melbourne → **Sydney, NSW; Melbourne, VIC**
+  - Materials: **steel, plywood** (“…to build using 1.5 tonnes of steel, 25,000 staples and 100… / …staples and 100 sheets of plywood. The dome was created for…”)
+- Ministry of Sound Australia – Sydney Residence
+  - Client: Merivale, Alfred → **Merivale**
+  - Location: Ivy Complex – Sydney → **Ivy, Sydney, NSW**
+- Near Kin-Kin – Cave Urban
+  - Location: Customs House Square, Sydney → **Customs House, Sydney, NSW**
+  - Indoor or outdoor: **outdoor** (“…sculpture, standing on the forecourt of historic Customs House…”)
+  - Largest dimension (m): **22** (“…of that wonder to a soaring 22-metre sculpture, standing on the…”)
+  - Materials: **bamboo** (“…– where prodigious stands of bamboo invoke awe in anyone who…”)
+- Nick Cave: Until
+  - Location: Carriageworks – Sydney → **Carriageworks, Eveleigh, NSW**
+- Nike Battleforce 2018 Docklands Studio
+  - Location: Docklands Studio – Melbourne → **Docklands Studios, Docklands, VIC**
+- Nomanslanding
+  - Location: Sydney; Ruhr, Germany; Glasgow, Scotland → **Sydney, NSW; Ruhr, Germany; Glasgow, Scotland**
+  - Indoor or outdoor: **outdoor** (“…to float in different waterways. The current tour of…”)
+- Non La Lights
+  - Location: Dutton Lane, Cabramatta → **Dutton Lane, Cabramatta, NSW**
+- Obelisk Condom
+  - Location: Hyde Park – Sydney → **Hyde Park, Sydney, NSW**
+  - Indoor or outdoor: **outdoor** (“…Condom | Client: ACON Where: Hyde Park – Sydney Role: Structural…”)
+  - Largest dimension (m): **18** (“…(ACON) has put a giant 18 meter tall, pink condom onto the…”)
+- Parabolic Lovecloud
+  - Location: Oxford Street Mall – Bondi → **Oxford Street Mall, Bondi Junction, NSW**
+- Radio Nova Trebuchet
+  - Location: Tyrepower Sydney Speedway → **Sydney Speedway, Sydney, NSW**
+  - Largest dimension (m): **10.5** (“…using a custom built, 10.5 metre high catapult, to launch a…”)
+- Reach Out Mardi Gras Parade Float
+  - Location: Sydney → **Sydney, NSW**
+- Renault Sport Formula One Team
+  - Client: Renault Sport, Formula One Team → **Renault Sport Formula One Team**
+  - Indoor or outdoor: **outdoor** (“…at 16 knots (30km/h) on open ocean with a live stunt team and…”)
+  - Materials: **polystyrene** (“…made from medium density EPS, with multiple trilaminate…”)
+- Rhur Triennale – Germany
+  - Location: Ruhr, Germany → **Ruhr, Germany**
+- Road to Nowhere
+  - Location: Angel Place – Sydney → **Angel Place, Sydney, NSW**
+  - Structure type: **suspended** (“…The vehicle now hangs high above the entrance of…”)
+  - Materials: **steel** (“…by Morgan Sheehy. The custom steel rig was built by Juan…”)
+- S(w)ing – Turpin + Crawford
+  - Location: Heffron Hall – Sydney → **Heffron Hall, Darlinghurst, NSW**
+- Samsung at Telstra Vantage
+  - Location: Melbourne Convention Centre – Melbourne → **Melbourne Convention Centre, South Wharf, VIC**
+- Sculpture by the Sea – Golden Hour
+  - Location: Mackenzies Point, Bondi → **Mackenzies Point, Bondi, NSW**
+  - Indoor or outdoor: **outdoor** (“…Balanced at the edge of the headland the 4m diameter sphere lines…”)
+  - Largest dimension (m): **4** (“…the edge of the headland the 4m diameter sphere lines up…”)
+  - Materials: **bamboo** (“…poles of locally harvested bamboo and the help of volunteers.…”)
+- Sharyn Egan’s Flannel Flowers
+  - Location: Oakhurst – Blacktown → **Oakhurst, NSW**
+- Shellharbour Worker’s Club Fitout
+  - Location: Shellharbour → **Shellharbour, NSW**
+  - Indoor or outdoor: **indoor** (“…the transformation of an auditorium space into a vibrant food and…”)
+- Shelter of Hollows
+  - Location: 1 Elizabeth St Sydney → **1 Elizabeth Street, Sydney, NSW**
+  - Structure type: **suspended** (“…of Hollows is a monumental suspended sculpture by acclaimed…”)
+  - Indoor or outdoor: **indoor** (“…above the ground floor atrium, the work evokes the organic…”)
+  - Materials: **stainless steel, glass, copper, ceramic** (“…materials such as copper, stainless steel, glass, and adorned with… / …as copper, stainless steel, glass, and adorned with gold and… / …from materials such as copper, stainless steel, glass, and… / …Its earthen materials—ceramics, metal, and glass—are…”)
+- Soaring Dragon
+  - Location: The Concourse, Chatswood, Sydney → **The Concourse, Chatswood, NSW**
+  - Structure type: **suspended** (“…Soaring Dragon is a striking suspended light sculpture by artist…”)
+  - Materials: **aluminium** (“…features a gold anodized aluminium form with a perforated…”)
+- Spectrum Now Festival 2016
+  - Client: Fairfax Media, ANZ Bank → **Fairfax Media; ANZ Bank**
+  - Location: The Domain, Sydney → **The Domain, Sydney, NSW**
+- Spider Descent – Australian Museum
+  - Location: Australian Museum – Northern Facade → **Australian Museum, Sydney, NSW**
+  - Structure type: **rigging** (“…aerial stunt involving two abseiling redback spiders. Embed from…”)
+- Spiders – Alive & Deadly Exhibition
+  - Location: Australian Museum → **Australian Museum, Sydney, NSW**
+- Squid Game Doll
+  - Location: Federation Square, Melbourne → **Federation Square, Melbourne, VIC**
+- TAFE Ultimo Suspended Scaffold Working Platform, Safety Net & Catch Net System
+  - Location: TAFE Ultimo → **TAFE Ultimo, Ultimo, NSW**
+  - Structure type: **suspended** (“TAFE Ultimo Suspended Scaffold Working Platform,…”)
+- Taylor Swift Australian Tour
+  - Location: Optus Stadium – Perth, Marvel Stadium – Melbourne, The Gabba – Brisbane and ANZ Stadium – Sydney → **Optus Stadium, Burswood, WA; Marvel Stadium, Docklands, VIC; The Gabba, Woolloongabba, QLD; ANZ Stadium, Sydney Olympic Park, NSW**
+  - Temporary or permanent: **temporary** (“Taylor Swift Australian Tour | Where: Optus Stadium –…”)
+- The Big Adventure channel 7
+  - Location: Fiji → **Fiji**
+- The Centenary Exhibition – Anzac Memorial
+  - Location: Anzac Memorial, Sydney → **Anzac Memorial, Sydney, NSW**
+- The Composer
+  - Location: MCA Terrace → **Museum of Contemporary Art, The Rocks, NSW**
+  - Indoor or outdoor: **outdoor** (“…The work acts as a wind turbine where the air flowing over…”)
+  - Largest dimension (m): **6** (“…and whimsical, Composer is a 6-metre high, kinetic sculpture that…”)
+- The Guardian – White Night Reimagined 2019
+  - Location: White Night Melbourne → **Melbourne, VIC**
+- The Meat Chandelier
+  - Location: Parramatta Park, Sydney → **Parramatta Park, Parramatta, NSW**
+  - Indoor or outdoor: **outdoor** (“…| Client: Triple M Site: Parramatta Park, Sydney Fabrication: Alsop…”)
+- The QVB Memory Lock
+  - Location: QVB – Sydney → **Queen Victoria Building, Sydney, NSW**
+  - Structure type: **suspended** (“…memory of the building. Hanging above, you’ll see a 4.8 metre…”)
+  - Largest dimension (m): **5** (“…Lock – a three dimensional, 5 metre high laser cut keyhole…”)
+- The Voice – Australia
+  - Structure type: **rigging** (“…the stage, judge’s chairs, rigging, grandstands, backstage and…”)
+- The Walking Dead Season Launch
+  - Location: Sydney Opera House → **Sydney Opera House, Sydney, NSW**
+  - Largest dimension (m): **4** (“…timber kiosk (2.4m x 2.4m x 4m long) with French braces,…”)
+  - Materials: **steel, timber, polystyrene** (“…4m long) with French braces, steel outriggers (x2) & isolite… / …certificates for the timber kiosk (2.4m x 2.4m x 4m… / …(x2) & isolite expanded polystyrene zombie hand”)
+- Tiffany & Co.’s HardWear collection launch in Sydney
+  - Location: Carriageworks – Sydney → **Carriageworks, Eveleigh, NSW**
+  - Structure type: **rigging** (“…certificates for the 2 meter rigged mirror ball, fluorescent…”)
+- Todd Sampson’s Life on the Line
+  - Location: Cockatoo Island – Sydney → **Cockatoo Island, Sydney, NSW**
+- Tsunami 2011 – Janet Echelman
+  - Location: Sydney Town Hall → **Sydney Town Hall, Sydney, NSW**
+  - Structure type: **suspended** (“…was in 2011, when it was suspended from Sydney Town Hall as…”)
+- Unbroken
+  - Location: Cockatoo Island, Sydney → **Cockatoo Island, Sydney, NSW**
+- Vector Lights on Auckland Bridge
+  - Location: Auckland Bridge – New Zealand → **Auckland Harbour Bridge, Auckland, New Zealand**
+  - Indoor or outdoor: **outdoor** (“…lit up the Auckland Harbour bridge marks the beginning of a…”)
+- VIVID 2025
+  - Location: Sydney Harbour, Barangaroo, Darling Harbour, The Rocks, Sydney CBD → **Sydney Harbour, Sydney, NSW; Barangaroo, NSW; Darling Harbour, Sydney, NSW; The Rocks, NSW; Sydney, NSW**
+  - Temporary or permanent: **temporary** (“…Certification: Ensuring all temporary structures met stringent safety…”)
+- Vivid Sydney 2017
+  - Location: Sydney → **Sydney, NSW**
+- Vivid Sydney 2018
+  - Location: Sydney → **Sydney, NSW**
+- Waterfall – Lucas Grogan
+  - Location: 180 Thomas Street Haymarket, Sydney → **180 Thomas Street, Haymarket, NSW**
+- Whitewash
+  - Location: Warringah Mall – Sydney → **Warringah Mall, Brookvale, NSW**
+  - Structure type: **suspended** (“…surfboards connected in a suspended sculpture. Built and…”)
+- Wintergarden – Jade Oakley
+  - Location: Wintergarden, 1 O’Connell Street – Sydney → **1 O’Connell Street, Sydney, NSW**
+  - Indoor or outdoor: **indoor** (“…natural aesthetic for the atrium space, complimenting…”)
+  - Largest dimension (m): **20** (“…steel, aluminium and paint; 20m long x 7m high Year: 2016…”)
+  - Materials: **steel, aluminium, acrylic** (“…Specifications: Acrylic, steel, aluminium and paint; 20m… / …Acrylic, steel, aluminium and paint; 20m long x 7m… / …– Sydney Specifications: Acrylic, steel, aluminium and paint;…”)
+- Woodford Folk Festival
+  - Location: Woodford Folk Festival, Queensland → **Woodford, QLD**
+- World’s Largest Jewellery Box – Pandora
+  - Location: Pitt Street – Sydney → **Pitt Street, Sydney, NSW**
+  - Temporary or permanent: **temporary** (“…certificate for the temporary structure.”)
+- Woven Sky – Cave Urban
+  - Location: Woodford Folk Festival, Queensland → **Woodford, QLD**
+  - Largest dimension (m): **100** (“…It rises to 15m high and is 100m long. Taking 40 workers and…”)
+  - Materials: **timber, bamboo** (“…of bamboo and 70 radiata pine logs, all harvested within a 20km… / …from 600 poles of bamboo and 70 radiata pine logs,…”)
+- Yayoi Kusama x Louis Vuitton
+  - Location: Louis Vuitton, 365 George Street, Sydney → **Louis Vuitton, 365 George Street, Sydney, NSW**

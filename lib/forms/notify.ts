@@ -3,7 +3,7 @@ import type { FormsConfig } from "./config";
 
 /** Send the notification email through Resend's API (https://resend.com/docs/api-reference/emails/send-email). */
 export async function sendNotification(
-  email: FormsConfig["email"],
+  email: NonNullable<FormsConfig["email"]>,
   message: { subject: string; text: string; replyTo?: string },
 ): Promise<void> {
   // RESEND_API_URL only exists to point tests at a mock server.

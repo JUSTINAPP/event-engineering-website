@@ -3,6 +3,8 @@
  * intended to map 1:1 onto Supabase tables later.
  */
 
+import type { JobType } from "./job-types";
+
 export type Img = {
   src: string;
   alt: string;
@@ -206,5 +208,5 @@ export type Summary = Pick<Base, "id" | "slug" | "path" | "title" | "date" | "fe
   categories: string[];
 };
 
-/** A project summary plus its tags, for filtering grids. */
-export type ProjectSummary = Summary & { tags: string[] };
+/** A project summary plus what grids filter by. The JSON source has no job details. */
+export type ProjectSummary = Summary & { tags: string[]; client?: string; location?: string; types?: JobType[] };

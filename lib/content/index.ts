@@ -83,6 +83,13 @@ export async function getProject(slug: string): Promise<Project | null> {
   return source.project(slug);
 }
 
+/** Every project with its job details, for the filterable portfolio. */
+export async function getPortfolio(): Promise<ProjectSummary[]> {
+  "use cache";
+  cached("projects");
+  return source.projects();
+}
+
 /** Projects for a grid: explicit slugs in order, else by tag, else by category, else all. */
 export async function getProjectGrid(opts: { slugs?: string[]; categories?: string[]; tag?: string }): Promise<Summary[]> {
   "use cache";

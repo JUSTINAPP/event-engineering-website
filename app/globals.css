@@ -1168,6 +1168,67 @@ b {
   }
 }
 
+/* Portfolio filters */
+.portfolio-filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 15px 20px;
+  align-items: end;
+  width: 92%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 0 25px;
+}
+
+.portfolio-filter p {
+  margin: 0;
+  padding: 0;
+}
+
+.portfolio-filter label {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.portfolio-filter select {
+  width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  /* Under 16px, iPhones zoom in on focus */
+  font: 400 16px var(--font-alt);
+  color: #353740;
+  background: #fff;
+  border: 1px solid #bbb;
+  border-radius: 0;
+}
+
+.portfolio-filter__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 15px;
+  align-items: center;
+  min-height: 46px;
+}
+
+.portfolio-filter button {
+  padding: 10px 0;
+  font: inherit;
+  color: var(--heading);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .portfolio-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ------------------------------------------------------------ news (Divi blog grid + home post carousel) */
 
 .news-grid {
@@ -1449,12 +1510,70 @@ b {
   margin: 0 auto;
 }
 
-.contact-form__field {
-  margin: 0 0 24.7px;
+.contact-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 30px;
+  text-align: left;
+}
+
+.contact-form__field--wide {
+  grid-column: 1 / -1;
+}
+
+.contact-form__field label {
+  font: 500 14px/1.5 var(--font-alt);
+  color: #353740;
+}
+
+/* Chosen files are listed below, so hide the browser's "No file chosen" */
+.contact-form input[type="file"] {
+  padding: 12px 0;
+  color: transparent;
+  box-shadow: none;
+}
+
+.contact-form__help {
+  font-size: 14px;
+}
+
+.contact-form__files {
+  margin: 8px 0 0;
   padding: 0;
+  list-style: none;
+}
+
+.contact-form__files li {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ccc;
+}
+
+.contact-form__files span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-form__files button {
+  padding: 10px 0;
+  font: inherit;
+  color: #353740;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .contact-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .contact-form input,
+.contact-form select,
 .contact-form textarea {
   display: block;
   width: 100%;
@@ -1472,9 +1591,17 @@ b {
   resize: vertical;
 }
 
-.contact-form ::placeholder {
-  color: #353740;
-  opacity: 1;
+/* Same height for text, date and list fields (iPhones shrink empty date fields) */
+.contact-form input,
+.contact-form select {
+  min-height: 52px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.contact-form select {
+  -webkit-appearance: auto;
+  appearance: auto;
 }
 
 .contact-form__submit {
@@ -1517,6 +1644,7 @@ b {
 }
 
 fieldset:disabled input,
+fieldset:disabled select,
 fieldset:disabled textarea,
 fieldset:disabled .button {
   cursor: not-allowed;
@@ -1530,6 +1658,7 @@ fieldset:disabled .button {
   color: #c0392b;
 }
 
+.form-error:empty,
 .form-status:empty {
   display: none;
 }

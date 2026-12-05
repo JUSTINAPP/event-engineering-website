@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { getProjectGrid, getTaxonomies, type Summary } from "@/lib/content";
+import { getPortfolio, getProjectGrid, getTaxonomies, type Summary } from "@/lib/content";
+import { areasOf } from "@/lib/content/areas";
+import { JOB_TYPE_NAMES } from "@/lib/content/job-types";
+import { slugify } from "@/lib/format";
 import { Carousel } from "./Carousel";
+import { PortfolioFilter, type Option } from "./PortfolioFilter";
 import { WpImage } from "./WpImage";
 
 /** Category used by WordPress to pick home-page projects; not a real filter. */
@@ -53,6 +57,25 @@ export async function ProjectFilters({ active }: { active?: string }) {
         </Link>
       ))}
     </nav>
+  );
+}
+
+const option = (label: string): Option => ({ label, value: slugify(label) });
+
+/** Every project, with type, client and location filters (the portfolio page). */
+export async function Portfolio({ gap }: { gap?: number }) {
+  const items = (await getPortfolio()).map((p) => ({
+    id: p.id,
+    tile: <Tile p={p} />,
+    type: (p.types ?? []).map((t) => ({ value: t, label: JOB_TYPE_NAMES[t] })),
+    // Several clients are separated by semicolons
+    client: (p.client?.split(/;\s*/) ?? []).map(option),
+    location: areasOf(p.location).map(option),
+  }));
+  return (
+    <div className="projects" style={{ "--tile-border": `${gap ?? 0}px` } as CSSProperties}>
+      <PortfolioFilter items={items} />
+    </div>
   );
 }
 

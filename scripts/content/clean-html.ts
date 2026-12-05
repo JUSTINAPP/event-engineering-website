@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { SAFE_HTML, STYLES } from "../../lib/content/safe-html";
 import { resolveRedirect } from "../../lib/redirects";
 import { absolute, type MediaLibrary } from "./media";
 
@@ -25,33 +26,11 @@ export function rewriteHref(href: string, ctx: LinkContext): string {
   return mapped + url.search + url.hash;
 }
 
-const OK_IFRAME_HOSTS = ["www.youtube.com", "www.youtube-nocookie.com", "player.vimeo.com", "www.google.com"];
-
 /** Reduce Divi/WordPress HTML to a small, clean subset. */
 export function cleanHtml(dirty: string, ctx: LinkContext): string {
   const out = sanitizeHtml(dirty, {
-    allowedTags: [
-      "p", "br", "strong", "em", "u", "a", "ul", "ol", "li",
-      "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "hr", "sup", "sub",
-      "table", "thead", "tbody", "tr", "th", "td", "img", "figure", "figcaption", "iframe", "span",
-    ],
-    allowedAttributes: {
-      // Authors centre and colour text inline in Divi; keep only those two properties.
-      ...Object.fromEntries(["p", "h1", "h2", "h3", "h4", "h5", "h6", "span", "li"].map((t) => [t, ["style"]])),
-      a: ["href", "target", "rel"],
-      img: ["src", "alt", "width", "height", "srcset", "sizes", "loading", "decoding"],
-      iframe: ["src", "title", "allow", "allowfullscreen", "loading"],
-      th: ["colspan", "rowspan"],
-      td: ["colspan", "rowspan"],
-    },
-    allowedStyles: {
-      "*": {
-        "text-align": [/^(left|right|center|justify)$/],
-        color: [/^#[0-9a-f]{3,8}$/i, /^rgba?\([\d\s.,%]+\)$/i],
-      },
-    },
-    allowedIframeHostnames: OK_IFRAME_HOSTS,
-    allowedSchemes: ["http", "https", "mailto", "tel"],
+    ...SAFE_HTML,
+    allowedStyles: { "*": STYLES },
     transformTags: {
       b: "strong",
       i: "em",

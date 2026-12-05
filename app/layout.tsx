@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { Karla, Montserrat, Open_Sans, Poppins, Raleway } from "next/font/google";
-import { Footer } from "@/components/site/Footer";
-import { Header } from "@/components/site/Header";
-import { LocalBusinessJsonLd } from "@/components/site/StructuredData";
 import { SITE } from "@/lib/content/site";
 import "./globals.css";
 
@@ -24,15 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const fonts = [raleway, montserrat, openSans, poppins, karla].map((f) => f.variable).join(" ");
   return (
     <html lang="en-AU" className={fonts}>
-      <body>
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <LocalBusinessJsonLd />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

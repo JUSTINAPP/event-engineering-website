@@ -6,13 +6,13 @@
  *
  * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY, and the tables from
  * supabase/migrations/. Content goes through the same conversion as
- * `npm run content` (scripts/content/build.ts), so Supabase holds exactly what
- * the JSON fallback holds.
+ * `npm run content` (scripts/content/build.ts).
  *
  * Safe to re-run: rows are upserted by WordPress id (redirects by source), and
- * each imported project's and post's category/tag links are replaced. Rows
- * added in Supabase that aren't in the export are left alone; but re-running
- * overwrites edits made in Supabase to imported rows.
+ * each imported post's category links are replaced. Rows added in Supabase that
+ * aren't in the export are left alone, and so are projects already there, because
+ * staff edit them in /admin. Edits made in Supabase to other imported rows are
+ * overwritten.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -173,13 +173,18 @@ async function main() {
   await step(`tags (${tags.length})`, () => upsert(db, "tags", tags));
   await step(`pages (${pages.length})`, () => upsert(db, "pages", pages, "id", 10));
   await step(`team (${team.length})`, () => upsert(db, "team", team, "id", 10));
-  await step(`projects (${projects.length})`, () => upsert(db, "projects", projects, "id", 10));
-  await step(`project categories (${projectCategories.length})`, () =>
-    replaceLinks("project_categories", "project_id", projects.map((p) => p.id), projectCategories),
-  );
-  await step(`project tags (${projectTags.length})`, () =>
-    replaceLinks("project_tags", "project_id", projects.map((p) => p.id), projectTags),
-  );
+  // Staff edit projects in /admin, so only ones that aren't there yet are added.
+  const { data: existing, error } = await db.from("projects").select("id");
+  if (error) throw new Error(`projects: ${error.message}`);
+  const there = new Set(existing.map((r) => r.id));
+  const added = projects.filter((p) => !there.has(p.id)).map((p) => ({ ...p, show_on_website: true }));
+  const isNew = (r: { [k: string]: unknown }) => !there.has(r.project_id);
+  await step(`new projects (${added.length})`, () => upsert(db, "projects", added, "id", 10));
+  await step("their categories and tags", async () => {
+    const ids = added.map((p) => p.id);
+    await replaceLinks("project_categories", "project_id", ids, projectCategories.filter(isNew));
+    await replaceLinks("project_tags", "project_id", ids, projectTags.filter(isNew));
+  });
   await step(`news (${news.length})`, () => upsert(db, "news", news, "id", 10));
   await step(`news categories (${newsCategories.length})`, () =>
     replaceLinks("news_categories", "news_id", news.map((p) => p.id), newsCategories),

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Background, Block, Font, Padding, Section, TextStyle } from "@/lib/content";
-import { ContactForm } from "./forms/ContactForm";
+import { EnquiryForm } from "./forms/EnquiryForm";
 import { NewsletterForm } from "./forms/NewsletterForm";
-import { formsEnabled } from "@/lib/forms/config";
+import { safeHtml } from "@/lib/content/safe-html";
+import { enquiriesEnabled, newsletterEnabled } from "@/lib/forms/config";
 import { Popup } from "./Popup";
 import { PostList } from "./PostList";
-import { ProjectGrid } from "./ProjectGrid";
+import { Portfolio, ProjectGrid } from "./ProjectGrid";
 import { Slider } from "./Slider";
 import { Carousel } from "./Carousel";
 import { WpImage } from "./WpImage";
@@ -157,8 +158,8 @@ function PopupSection({ section }: { section: Section }) {
 }
 
 function Html({ html, className = "prose", style }: { html: string; className?: string; style?: CSSProperties }) {
-  // Content is sanitised at build time (scripts/content/clean-html.ts).
-  return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />;
+  // Cleaned again here: staff can save a job's page straight to the database, without the build's cleaning.
+  return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: safeHtml(html) }} />;
 }
 
 function MaybeLink({ href, children, className, style }: { href?: string; children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -353,12 +354,14 @@ export function BlockView({ block: b, currentPath }: { block: Block } & Options)
     case "divider":
       return <hr className="divider" />;
     case "projects":
+      // A grid of every project is the portfolio
+      if (b.layout === "grid" && !b.slugs && !b.categories) return <Portfolio gap={b.gap} />;
       return <ProjectGrid title={b.title} slugs={b.slugs} categories={b.categories} layout={b.layout} gap={b.gap} />;
     case "posts":
       return <PostList limit={b.limit} layout={b.layout} exclude={currentPath} />;
     case "contact-form":
-      return <ContactForm fields={b.fields} submitLabel={b.submitLabel} enabled={formsEnabled()} />;
+      return <EnquiryForm submitLabel={b.submitLabel} enabled={enquiriesEnabled()} />;
     case "newsletter":
-      return <NewsletterForm text={b.text} enabled={formsEnabled()} />;
+      return <NewsletterForm text={b.text} enabled={newsletterEnabled()} />;
   }
 }

@@ -1,0 +1,169 @@
+# Dev log
+
+## 5 December 2026: the staff backend at /admin
+
+Six pieces of work today, each on its own branch and each building on the one before. None is merged into `main` yet, and none of today's database changes are on the live database.
+
+| Branch | Commit | What it adds |
+| --- | --- | --- |
+| `cooper/staff-backend` | `04f85ee` | Staff sign-in, jobs and enquiries at /admin |
+| `cooper/safety-nets` | `e099265` | History, undo, bin and export |
+| `cooper/job-tags-search` | `078d379` | Engineering tags, clients, locations and search |
+| `cooper/enquiries-crm` | `5e4cc74` | Enquiries as a pipeline staff work through |
+| `cooper/admin-polish` | `f733037` | Event Engineering's look, and phones |
+| `cooper/edge-cases` | `39d1b1f`, and the next commit | Fixes from trying to break it all, and a public form fix |
+
+### 1. Staff backend
+
+**What changed**
+
+- Staff sign in at `/admin` with a link emailed to them. There are no passwords.
+- Staff can log and edit jobs, turn them on or off the website, fill in missing details, and read enquiries.
+- The public pages moved to `app/(site)`, so `/admin` has its own layout.
+- A job switched on appears on the website straight away, without a redeploy.
+- "Needs details" in /admin replaced `docs/job-details-review.md`.
+- `npm run db:import` skips jobs already in Supabase, so it can't undo staff edits.
+
+**Decisions**
+
+- Being signed in isn't enough. The database only shows drafts, enquiries and drawings to people in the new `staff` table, and /admin always acts as the signed-in person, never with the secret key.
+- Only the secret key can add staff: `npm run staff:add -- name@example.com --name=Name`.
+- Photos are resized in the phone or browser before upload. Draft photos sit in the public `media` bucket, so anyone with the exact link can open one.
+
+### 2. Safety nets
+
+**What changed**
+
+- Every change to jobs, images and enquiries is saved in a history, shown in plain English with "Restore this version".
+- Saving shows an Undo button.
+- Deleting moves things to a bin for 30 days.
+- **Export everything** (or `npm run db:export`) downloads every table as JSON and CSV in a zip.
+- /admin asks before binning, restoring or leaving with unsaved changes.
+- `npm run dev:local` runs the site against a local copy of the database in Docker, so testing never touches the live one.
+
+**Decisions**
+
+- Nobody can change the history, not even the secret key or the Supabase dashboard.
+- Nothing can be deleted without going to the bin first.
+- After 30 days the bin is emptied by a daily Vercel task (`vercel.json`). Deleting an enquiry for good also erases what it said from the history, keeping only who binned it and when.
+- Any new table staff can edit must be covered: `npm test` fails until it is.
+
+### 3. Job tags, clients, locations and search
+
+**What changed**
+
+- Each job has engineering tags: structure type, indoor or outdoor, temporary or permanent, largest size, and materials.
+- `npm run jobs:tags` suggests tags from the words on each job's page and lists them in `docs/job-tags-review.md`.
+- Clients and locations are listed once each, and stay matched to the jobs.
+- Search runs in the database (`search_jobs()` and `similar_jobs()`), with synonyms ("hanging" finds "suspended").
+- Press Cmd+K (Ctrl+K on Windows) to search from any screen in /admin.
+
+**Decisions**
+
+- What small, medium and large mean is one row in `scale_limits`. Change it there and every job and filter follows.
+- Search lives in the database so the phone app can use the same search.
+- Add synonyms in the `search_synonyms` table.
+- Tag suggestions are only saved after review. Many suburbs were guessed from the venue, because the old website often just said "Sydney".
+
+### 4. Enquiries CRM, and refinements
+
+**What changed**
+
+- Enquiries now move through New, Contacted, Quoted, Won and Lost. Staff see them on:
+  - **My day:** what needs doing today
+  - **a board:** drag cards between statuses
+  - **a list:** with saved filters and changing several at once
+  - **Numbers:** pipeline value, win rate and response time
+- Each enquiry has a timeline, notes, files, a follow-up date, an event date, a quote, other enquiries from the same contact, and Convert to job.
+- Replies are built from templates and links to similar past jobs.
+- Cmd+K finds enquiries too, and Undo can take back several changes at once.
+
+**Decisions**
+
+- Staff can't change what a customer wrote. Notes can be binned but not rewritten.
+- Replies are copied into your own email, never sent from the site.
+- Convert to job makes a draft that stays off the website, and doesn't copy the customer's message, because a job can go on the website.
+- Response time counts until an enquiry leaves New. Spam goes in the bin, not Lost, so it doesn't skew the numbers. Quotes don't include GST.
+
+### 5. Polish
+
+**What changed**
+
+- /admin has the public site's logo, colours and fonts, with one set of buttons, pop-ups and spacing.
+- On a phone the menu sits along the bottom, and every screen fits.
+- Screens show outlines while loading, empty states and clear errors.
+- Press ? on any screen for keyboard shortcuts.
+- Playwright browser tests cover the main flows, on the local database only (`npm run test:e2e`).
+- Before and after screenshots are in `docs/admin-polish/`.
+
+### 6. Edge cases
+
+This session tried to break /admin: two people editing the same record, a phone and a computer at once, slow, offline and dropped connections, logins expiring mid-edit, odd input, and someone who isn't staff trying every page and database call. Each problem below got a test that failed first, then a fix.
+
+**What changed**
+
+- **Two people at once:**
+  - Saving a job no longer wipes out someone else's newer changes. It lists them and asks first.
+  - Needs details, reply templates and Restore check the same way.
+  - A screen that's out of date can't undo what was done on a phone. Before, it reset a Won $12,500 enquiry to Quoted with no amount.
+- **Dropped connections:** sending a new job or note again adds it once, not twice.
+- **Expired login:** saving says you're signed out and keeps what you typed. Sign out works even when the login has already expired.
+- **Unsaved work:** leaving with a half-written reply now asks first.
+- **Restores:** an enquiry can be restored after its job is deleted for good, or after the person handling it has left.
+- **Dates:**
+  - A mistyped year (0202) no longer stops an enquiry becoming a job.
+  - Dates must now fall between 1990 and 2100, on the public form too.
+  - "Received" dates show Sydney's date. Before, they were a day early for anything sent before about 11 am.
+  - Won and Lost enquiries stop asking for follow-ups.
+- **Search and layout:** "jose" finds "José". Long names without spaces no longer push phone screens sideways.
+- **Public enquiry form:** pressing Send again after the connection drops saves the enquiry once, and emails the team once. If the customer changes it before sending again, the new version is saved too.
+
+**Decisions**
+
+- A job conflict asks the person, rather than merging both sets of changes automatically. Whatever they overwrite stays in the history.
+- On an enquiry, a change is refused only when one of the same fields has changed since the screen loaded. Edits to different fields don't clash.
+- The public form still saves enquiries if its migration (`20261205000008`) isn't on the database yet, so deploying the code first can't lose any. They just aren't checked for repeats until it is.
+
+**Checked and fine:** someone who isn't staff, signed in or not, gets nothing from any page, route, table, database function or file bucket. Undo after someone else's edit is refused. Offline saves keep what was typed.
+
+### 7. Security review fixes
+
+Vercel's security review found three problems, repeated on every branch. All three are fixed on `cooper/edge-cases`, with tests that failed on the old code, and the database part (`20261205000009_security_fixes.sql`) is on live.
+
+- **Uploads:** each visitor gets upload links for up to 15 files a day, and everyone together 200. Drawings from forms never sent are deleted the next day.
+- **Page HTML:** cleaned again whenever a page is shown, so HTML saved straight to the database can't run scripts.
+- **Bin dates:** the database stamps when something was binned and refuses any other date, so nothing can be backdated to be deleted early.
+
+**Decisions**
+
+- Visitors are counted by a keyed hash of their IP address, not the address itself.
+- Restoring a version that was in the bin gives it a fresh 30 days.
+- Pages are checked without PostCSS, because Next.js won't prebuild a page that does anything random. The build still uses it.
+
+### Open, and what needs Dad
+
+**Before anything goes live (Dad's OK)**
+
+1. Review and merge the six branches in order, from `cooper/staff-backend` to `cooper/edge-cases`.
+2. ~~Apply the migrations to the live database~~ Done on 5 December, with Dad's OK: live has every migration through `20261205000009`. Backups from before each step are in `backups/` (not in git).
+3. ~~Run `npm run jobs:tags -- --apply` on live~~ Done on 5 December: 92 jobs. Staff can still correct any guessed suburbs on each job's page.
+
+**Set-up on the live site**
+
+- **Supabase Auth:** turn off "Allow new users to sign up", and add the site's address to the redirect URLs.
+- **Vercel:** set `CRON_SECRET`, so the bin is emptied daily.
+- **Resend:** set `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO`. Until then nobody is emailed about enquiries, so someone has to check /admin.
+- **Staff logins:** add everyone with `npm run staff:add`.
+
+**For the phone app**
+
+`updateEnquiry`, `saveJob`, `addNote`, `saveTemplate` and `restoreVersion` now also take what the screen showed, or a request id. Anything that calls them needs to pass it.
+
+**Known and not fixed**
+
+- Searching only symbols or emoji lists every job.
+- Staff can't clear an event date the customer gave, because the screen falls back to it.
+- Beyond the upload limits, the public forms have no rate limiting except the hidden honeypot field.
+- The enquiry screens load the newest 1,000 enquiries.
+
+**Housekeeping:** a `next dev` started by an earlier session on port 3000 was still serving an out-of-date build. Restart it before testing on it.
