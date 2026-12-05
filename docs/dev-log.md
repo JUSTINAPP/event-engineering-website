@@ -1,8 +1,12 @@
 # Dev log
 
+One dated entry per meaningful task, newest last. The current state is in [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) §1.
+
 ## 5 December 2026: the staff backend at /admin
 
 Six pieces of work today, each on its own branch and each building on the one before. None is merged into `main` yet, and none of today's database changes are on the live database.
+
+> *Superseded later that day:* all of it was merged into `main` through PR #10, and every migration is on live. See the entry below and [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md).
 
 | Branch | Commit | What it adds |
 | --- | --- | --- |
@@ -167,3 +171,26 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - The enquiry screens load the newest 1,000 enquiries.
 
 **Housekeeping:** a `next dev` started by an earlier session on port 3000 was still serving an out-of-date build. Restart it before testing on it.
+
+## 5 December 2026, evening: release check and shared knowledge base
+
+**Objective:** recover the context after the Claude → Codex → Claude handover, set up a knowledge base in the repository that every agent shares, and check the release and its security review without changing production.
+
+**Work done (branch `cooper/knowledge-base`, documentation only):**
+- Added [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) as the single source of truth, and `CLAUDE.md`, which imports `AGENTS.md`, so Claude Code and Codex follow the same rules. Added a knowledge-base workflow section to `AGENTS.md`, keeping Codex's additions.
+- Archived Codex's `HANDOFF.md` word for word in `docs/history/`. `HANDOFF.md` now just points to the knowledge base.
+
+**Verified (read-only):**
+- `main` = `941cb9e` (PR #10), with files identical to `e248507`. Every branch is contained in `main`; PR #9 is the only open PR, and redundant.
+- **Production** (`event-engineering-website.vercel.app`, deployed from `941cb9e`): public pages return 200, with no console errors or broken images. The enquiry form shows "isn't switched on yet". `/admin`, export and cron return 404, because **no environment variables are set**. The real domain still runs WordPress.
+- **Live Supabase:** 17 of 17 migrations, nothing extra.
+- **Security Review:** one open finding on `main`, #14 (purge can delete another job's photos). The `e248507` fixes are closed (#11–#13). #1–#10 are on stale branches.
+- **Unit tests:** 73/73 in 22 of 23 runs, including 15 in a row in a dedicated loop. The one failure came in a run alongside other commands, and its output didn't record which test failed. Lint and typecheck pass.
+
+**Decisions:** none affecting the app. The knowledge base lives in the repository because agent memory doesn't move between tools.
+
+**Not tested in production:** sign-in, `/admin`, CRM, search and saving enquiries. Production isn't connected to Supabase, and testing them would need real logins or would create records.
+
+**Open issues:** finding #14; switching on `/admin` in production (needs approval); the intermittent unit test; public-page sideways scroll; closing PR #9 and deleting merged branches.
+
+**Next:** fix #14 on a new branch, with a regression test.
