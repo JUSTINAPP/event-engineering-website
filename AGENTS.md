@@ -12,16 +12,64 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 The project's memory lives in this repository, not in any agent's chat history. Claude Code reads this file through `CLAUDE.md`, and Codex reads it directly.
 
-1. **At the start of every meaningful session**, read `docs/PROJECT_PROGRESS.md` §1 (current checkpoint). Read other sections only when the task needs them.
+1. **At the start of every meaningful session**, read the top of `docs/PROJECT_PROGRESS.md`: Backlog, Review queue, Handoff and §1 (current checkpoint). Read other sections only when the task needs them.
 2. **Verify before acting.** Check `git status`, the branch, and whatever external state the task depends on (GitHub, Vercel, Supabase). Dated notes can be stale.
 3. **Look only at relevant files.** Don't re-review finished work or replay old transcripts without a reason.
 4. **After meaningful work:**
-   - Replace `PROJECT_PROGRESS.md` §1 with the new state, and update any other section the work changed.
+   - Update `PROJECT_PROGRESS.md`: Backlog statuses, Review queue, Handoff and §1, plus any other section the work changed.
    - Add a dated entry to `docs/dev-log.md`: objective, work done, decisions and why, files or systems affected, tests and results, commits and PRs, open issues, next action.
    - Commit these docs with the work they describe.
 5. **Label facts:** "Verified (date)" for checked now, "Reported" for from an earlier session. Never present an assumption as verified.
 6. **Preserve history.** Don't delete earlier decisions or log entries; mark them superseded. `HANDOFF.md` is only a mid-task checkpoint that points to the knowledge base, never a second source of truth.
 7. **The repository is public.** Never commit credentials, environment values, project refs, sign-in links, backups, or customer or enquiry data.
+
+## Autonomous workflow
+
+Cooper gives notes; agents work through the Backlog in `docs/PROJECT_PROGRESS.md` without him, and he reviews finished results. Claude Code and Codex follow the same rules.
+
+**The loop.** Continue without asking between steps or between tasks.
+
+1. Read `docs/PROJECT_PROGRESS.md` (Backlog, Review queue, Handoff, §1). If the Handoff shows half-done work, finish that first.
+2. Take the top `todo` task and mark it `in progress` in the Backlog.
+3. Branch off the latest `main`: `cooper/<short-name>`.
+4. Plan. Put substantial plans in the PR description, or in `docs/` when the task asks for it.
+5. Build.
+6. Test on the local database (`npm run dev:local`, `npm test`, `npm run test:e2e`).
+7. Run lint, typecheck, build and tests.
+8. Open a PR with a plain-English description (see Communication).
+9. Update the Review queue and the Handoff, and mark the task `in review`.
+10. Go on to the next `todo`. A task that can't continue becomes `blocked: reason`, and you move on.
+
+**Pre-approved** (just do it):
+- branches, commits and pushes to non-`main` branches
+- the local database
+- installing dev packages
+- tests and docs
+- opening PRs
+
+**Stop and ask Cooper first:**
+- **Merging into `main`:** only when Cooper says "merge it".
+- **Any live database change:** take a fresh backup first (see below).
+- **Vercel or Supabase settings,** including environment variables and Auth.
+- **Deleting real data.**
+- **Anything that costs money or sends email.**
+
+When a task reaches one of these, mark it `blocked: <reason>` and carry on with the next task.
+
+**Never lose work.**
+- After every meaningful step, commit work in progress to the task branch and push it.
+- Update the Handoff: what you're doing, the branch, the next step, and anything half-done.
+- Write it so Codex or a fresh session can continue with no other context. A usage limit can end a session at any moment.
+
+**Stage 2 decisions Cooper hasn't made:**
+- Choose the sensible default and keep going.
+- Mark it **ASSUMPTION** in the PR description, and in `docs/stage-2.md` if it changes a requirement.
+- Cooper decides at review.
+
+**Review queue entries** give:
+- a 3-line summary
+- how to try it: the local URL to open after `npm run dev:local`, or screenshots committed under `docs/screenshots/`. Never a sign-in link.
+- what Cooper needs to decide
 
 ## Project context and continuity
 
@@ -61,5 +109,5 @@ The project's memory lives in this repository, not in any agent's chat history. 
 
 ## Communication
 
-- Explain findings, changes and PR descriptions in plain English suitable for Dad, with concrete validation and remaining work. For substantial new features or audits, establish the plan/findings before implementing; routine authorised work does not need repeated approval.
+- Explain findings, changes and PR descriptions in plain English suitable for Dad, with concrete validation and remaining work. Under the autonomous workflow, plans go in the PR or `docs/` and work continues; it doesn't wait for approval except at the stop-and-ask points above. *(Superseded 2026-12-06: "For substantial new features or audits, establish the plan/findings before implementing.")*
 - Keep handoff facts dated and distinguish code committed/pushed, PR open/merged, database applied, preview deployed, production deployed, and security scan completed. These are separate states.
