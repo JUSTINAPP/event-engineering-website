@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return redirects;
   },
+  // The *.vercel.app addresses copy the real site, so keep them out of search results.
+  // A header rather than robots.txt: Google has to be allowed to crawl a page to see it.
+  async headers() {
+    return [{ source: "/:path*", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+  },
   // lib/content reads the generated JSON at runtime for paths not prerendered
   outputFileTracingIncludes: {
     "/**": ["./data/content/**"],
