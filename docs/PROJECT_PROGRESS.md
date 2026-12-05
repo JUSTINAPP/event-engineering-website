@@ -25,7 +25,7 @@ Work top to bottom: take the first `todo`. Statuses: `todo`, `in progress`, `in 
 | --- | --- | --- |
 | A | **Dad's account settings.** <br>• Make Cooper a **Member** of the Vercel team. <br>• Turn **off sign-ups** in Supabase Auth (§10 A3). <br>• Add the production address to Supabase Auth's **redirect URLs**. <br>• Decide whether the GitHub repository should be **private**. | blocked: waiting on Dad (Vercel/Supabase/GitHub settings) |
 | B | **Production environment variables, then `/admin` on production.** <br>• Move `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` to **Production**. Mark the secret key **Sensitive** and give it the Production target only. <br>• Add the Production target to the shared `CRON_SECRET`. <br>• Invite staff on live (`npm run staff:add`). <br>• Redeploy, then verify sign-in and `/admin` on production, and that the daily clean-up runs. | blocked: needs A; Vercel settings and live staff changes need Cooper |
-| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | in progress (`cooper/stage-2-finder`) |
+| C | **Stage 2: Project Finder at `/finder`, for Jeremy.** <br>• A plain-word search over past jobs, using `search_jobs()`. <br>• Pick 2–3 jobs and add a note. <br>• Make a share link to a clean public page, and see when it's opened. <br>• "Add to Home Screen" on a phone. <br>• Requirements and acceptance criteria go in [`docs/stage-2.md`](stage-2.md) **first**, then build. The PR includes phone screenshots. | in progress: **draft** PR #18, `cooper/stage-2-finder` (about half built; see Handoff) |
 | D | **Stop the report-only CSP flooding the dev log** (development only): about 90–150 "unsafe-eval" messages per page load are forwarded to the dev server log (§13). | todo |
 | E | **Enforce the CSP** (switch from report-only) once production is verified. Review what it reports on public pages and `/admin` first. | blocked: needs B verified on production |
 | F | **Enquiry emails:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere, so nobody is emailed about enquiries. | blocked: sends email and may cost money; needs Cooper |
@@ -40,39 +40,60 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 | PR | Summary | How to try it | Decide |
 | --- | --- | --- | --- |
-| [#17](https://github.com/JUSTINAPP/event-engineering-website/pull/17) `cooper/autonomous-workflow` | • Adds this Backlog, Review queue and Handoff, and the autonomous workflow rules in `AGENTS.md`/`CLAUDE.md`. <br>• Seeds the backlog. <br>• Lets the dev server open at the Mac's `192.0.0.*` address. | Read this file and `AGENTS.md` § Autonomous workflow. `npm run dev:local`, then open the "Network" address it prints. | Are the rules and the backlog order right? Merge? |
+| *(none ready)* | PR #17 (workflow) was merged 2026-12-06. Stage 2 is a **draft** (#18), not ready for review. | | |
 
 ## Handoff
 
-*Updated 2026-12-06 by Claude Code.*
+*Updated 2026-12-06 by Claude Code. Paused at Cooper's request, near his usage limit. Everything below is committed and pushed.*
 
-- **Doing now:** Backlog C, Stage 2 Project Finder, on branch `cooper/stage-2-finder`.
-  - **ASSUMPTION:** the branch is stacked on `cooper/autonomous-workflow` (PR #17), because the Backlog lives there. Retarget the PR to `main` once #17 merges.
-- **Done on the branch:**
-  - `docs/stage-2.md`, with requirements and acceptance criteria AC1–AC14.
-  - Migration `20261206000001_shares.sql`, applied to the **local** database only.
-  - `shares` added to `lib/admin/records.ts`.
-  - `tests/shares.test.ts`: 8 tests passing; 94/94 unit tests in all.
-- **Next steps, in order:**
-  1. ~~Migration~~ (done) `supabase/migrations/20261206000001_shares.sql`: `shares` and `share_opens`, plus `create_share()`, `share_page()` and `record_share_open()`, as in stage-2.md items 22–24. Add `shares` to `lib/admin/records.ts`.
-  2. ~~Unit tests~~ (done) in `tests/shares.test.ts` (AC4–7, 10, 14), on PGlite.
-  3. `proxy.ts`:
-     - protect `/finder/` like `/admin/`, with the cookie for returning there after sign-in
-     - let `/share/<32 hex>/` through
-  4. Pages:
-     - `app/finder/` (layout, page, manifest and icons)
-     - `app/share/[code]/` (public page, noindex)
-     - an open route at `app/api/share-open/route.ts`
-  5. Browser tests in `tests/e2e/finder.spec.ts`, and phone screenshots in `docs/screenshots/stage-2/`.
-  6. Lint, typecheck, build and all tests. Then open the PR, with the ASSUMPTIONs listed.
-- **Half-done:** nothing beyond the commits on the branch.
+- **Doing now:** Backlog C, Stage 2 Project Finder.
+  - Branch: `cooper/stage-2-finder`.
+  - **Draft PR #18 into `main`**. Main already has PR #17, which this branch was stacked on.
+  - Requirements and acceptance criteria AC1–AC14 are in [`docs/stage-2.md`](stage-2.md). Read that first.
+- **Done and tested:**
+  - Migration `supabase/migrations/20261206000001_shares.sql`. It adds:
+    - the `shares` table (protected: history, bin and undo) and the `share_opens` table
+    - `create_share()`, `share_page()`, `record_share_open()` and `list_shares()`
+    - Applied to the **local** database only. **Not on live**: applying it needs Cooper's approval and a backup first.
+  - `shares` added to `lib/admin/records.ts`, so the bin, history, undo and purge cover it.
+  - `tests/shares.test.ts`: 8 tests covering AC3–AC7, AC10 and AC14. 94/94 unit tests passed.
+- **Written, but not yet run in a browser or tested.** Lint and typecheck pass.
+  - `lib/finder/shares.ts`: `sharePage()`, `listShares()` and `isShareCode()`.
+  - `lib/finder/actions.ts`: `makeShare()`, a Server Action with a request ID.
+  - `components/finder/Finder.tsx`:
+    - search through `/api/search/`
+    - pick up to 3 jobs, a label and a note, then "Make link"
+    - Share (share sheet) or Copy
+    - the "Links sent" list, with opens and Withdraw (uses `moveToBin`/undo from `lib/admin/undo.ts`)
+  - `app/finder/layout.tsx`: admin CSS, `SafetyNets`, manifest and Apple web-app metadata, noindex.
+  - `app/finder/page.tsx`.
+  - Manifest and icons: `app/finder/manifest.webmanifest/route.ts` (the data is in `lib/finder/manifest.ts`), `icon-192.png`, `icon-512.png` and `apple-icon.png` (routes using `lib/finder/icon.tsx`).
+- **Not started.** Next steps, in order:
+  1. **`app/finder/finder.css`.** The layout already imports it, so **the build fails until it exists.** Make it phone-first: 375 px wide, 44 px tap targets, `.finder__*` classes as used in `Finder.tsx` and `page.tsx`, reusing the admin CSS variables.
+  2. **`proxy.ts`:**
+     - Treat `/finder/` like `/admin/`: refresh the session and send signed-out visitors to `/admin/login/`. At the same time set a short-lived cookie (for example `after-sign-in=/finder/`, path `/admin`, httpOnly, 1 hour).
+     - For `/share/<32 hex>/`, call `share_page` over REST, as `isNewJob()` does, and rewrite to a 404 if it returns null. *Why:* with Cache Components, a `notFound()` inside the page would still be sent with HTTP 200.
+     - Let the share page through otherwise.
+  3. **`app/admin/auth/confirm/route.ts`:** after a successful sign-in, redirect to `/finder/` if that cookie is set, then clear it.
+  4. **`app/share/[code]/` (layout with Suspense, and page):**
+     - no site menu; logo, note, then job cards (`WpImage`, title, excerpt as plain text, "See the full project" link to `path`), then the phone, email and contact link from `SITE`
+     - if `jobs` is empty, say the projects are no longer available
+     - `robots: noindex, nofollow`
+     - a tiny client component that POSTs the code to `/api/share-open/` once on load. Guard it with a module-level set, because React Strict Mode runs effects twice in development.
+  5. **`app/api/share-open/route.ts`:** POST `{code}` → `serverClient().rpc("record_share_open", { code })`. Staff are skipped by the function itself. Return 204.
+  6. **`next.config.ts` `headers()`:** add `X-Robots-Tag: noindex` for `/share/:path*` and `/finder/:path*`, plus a unit test like `tests/noindex.test.ts`.
+  7. **Optional:** a "Project Finder" link in the `/admin` menu (`components/admin/StaffNav.tsx`, "more" menu). **ASSUMPTION** if added.
+  8. **`tests/e2e/finder.spec.ts`:** AC1, AC2, AC3, AC5, AC6, AC8, AC9, AC11, AC12 and AC13 (axe and no sideways scroll at 375 px). Use E2E/TEST data and the local database only.
+  9. **Phone screenshots** with Playwright `devices["Pixel 7"]` and an iPhone, saved under `docs/screenshots/stage-2/`.
+  10. **Checks:** lint, typecheck, `npm test`, a build with local Supabase values and Resend off, and `npm run test:e2e`. Then mark PR #18 ready, update the Review queue and dev log, and set Backlog C to `in review`.
+- **Half-done:** steps 1–10 above. Nothing is uncommitted.
 - **Facts for C:**
-  - `search_jobs(q, filters, sort, max_rows)` (migration `20261205000004`) is executable only by `authenticated`/`service_role`.
+  - `search_jobs()` is executable only by `authenticated`.
   - A public job is `published and show_on_website and deleted_at is null`.
-  - Staff tables follow the `saved_filters` pattern in `20261205000006`: RLS with `is_staff()`, column grants, then `protect_table()`.
-  - The newest migration on `main` is `20261205000010`.
+  - `excerpt` is plain text: 0 of 108 local jobs have HTML in it.
+  - `FoundJob.image` is a URL string; `share_page()` returns `featured_image` as `Img` JSON.
 - **Local environment:**
-  - `npm run dev:local` runs on port 3000 against local Supabase.
+  - `npm run dev:local` runs on port 3000 against local Supabase, started 2026-12-06 with a fresh `.next/dev/cache`.
   - Get a sign-in link with `npm run staff:add -- cooper@example.com --link`, using the local environment (see `scripts/dev-local.ts`). Never paste one into a file.
 
 ---
@@ -83,8 +104,8 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 | Area | State | Evidence |
 | --- | --- | --- |
-| `main` | `4d68d53`, the merge of PR #16 (`/admin` reload loop in local development). | Verified 2026-12-06: `git log origin/main` |
-| Branches and PRs | `cooper/autonomous-workflow`: PR #17 open, not merged. #1–#8 and #10–#16 merged, #9 closed. | Verified 2026-12-06: `gh pr list` |
+| `main` | `f85f958`, the merge of PR #17 (autonomous workflow). Before that, `4d68d53` (PR #16, dev reload loop). | Verified 2026-12-06: `git log origin/main` |
+| Branches and PRs | `cooper/stage-2-finder`: **draft** PR #18 (Stage 2, half built). #1–#8 and #10–#17 merged, #9 closed. | Verified 2026-12-06: `gh pr list` |
 | Production | `https://event-engineering-website.vercel.app`, deployed from `4d68d53` (Ready). It sends `X-Robots-Tag: noindex`, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, a report-only CSP, and HSTS. The sitemap lists 98 jobs. **No production environment variables**, so `/admin` returns 404, the enquiry form is off, and the clean-up can't run. | Verified 2026-12-06: `vercel ls` (deployment Ready). Headers verified 2026-12-05 with `curl`. |
 | Live Supabase | **All 18 migrations applied**, including `20261205000010_tighten_grants.sql` (applied 6:20 pm with Cooper's approval, after backup `backups/live-2026-12-05-1816-*`). A visitor's key sees 98 jobs. Trigger functions callable by `anon`/`authenticated`: 0. Sign-ups are still **open**. | Verified 2026-12-05: `migration list`, read-only queries |
 | Security | **`main`: 0 open findings** (Security Review passes on `68fcf16`; #14 and #15 closed). Ten stale findings (#1–#10) still show as open at project level, tied to branches deleted today. Remaining Supabase advisor warnings are intended (§10 A6, A10). | Verified 2026-12-05: `vercel security vulnerabilities list` |

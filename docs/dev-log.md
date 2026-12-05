@@ -365,3 +365,29 @@ Vercel's security review found three problems, repeated on every branch. All thr
 - The "plan first, then implement" line in Communication is marked superseded: plans now go in the PR or `docs/`, and work continues.
 
 **Next:** Backlog C, Stage 2 Project Finder: `docs/stage-2.md` first.
+
+## 6 December 2026: Stage 2 Project Finder started (paused, draft PR #18)
+
+**Objective:** Backlog C. Paused at Cooper's request (usage limit). The exact next steps are in the Handoff in `PROJECT_PROGRESS.md`.
+
+**Work done:**
+- **PR #17 (autonomous workflow)** merged on Cooper's "merge it" (`f85f958`).
+- **`docs/stage-2.md`:** requirements and acceptance criteria AC1–AC14.
+- **Migration `20261206000001_shares.sql`:**
+  - **`shares`:** protected with history, bin and undo. Staff only, and only withdrawing (`deleted_at`) is allowed.
+  - **`share_opens`:** stores only the time of each open.
+  - **`create_share()`** runs with the function owner's rights and checks staff and public jobs, and the request ID. **`share_page()`** returns only public fields of public jobs. **`record_share_open()`** skips staff. **`list_shares()`** lists shares for the finder.
+  - Applied to the **local** database only.
+- **`tests/shares.test.ts`:** 8 tests. 94/94 unit tests pass.
+- **Finder screen, actions, manifest and icons:** written; lint and typecheck pass. Not yet run in a browser.
+
+**Decisions:** every ASSUMPTION is listed in `docs/stage-2.md` and in PR #18 as a question for Dad and Jeremy.
+
+**Not done:**
+- the finder's CSS (the build fails without it)
+- the proxy and sign-in return
+- the share page and open route
+- noindex headers
+- browser tests and screenshots
+
+**Next:** the Handoff steps 1–10.
