@@ -4,31 +4,34 @@
  * or by hand with `npm run db:purge`.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Img, Section } from "../content/types";
 import { BIN_DAYS, RECORDS, type RecordTable } from "./records";
 
 type Binned = { id: string | number; files?: string[]; path?: string };
 
-/** A job as saved, or one version of it in the history. Only the image fields matter here. */
-type JobFields = { id?: string | number; featured_image?: Partial<Img> | null; sections?: Section[] | null; [field: string]: unknown };
+/** A job as saved, or one version of it in the history. Untrusted JSON: staff can save any shape. */
+type JobFields = { id?: string | number; [field: string]: unknown };
 type Version = { row_id: string; before: JobFields | null; after: JobFields | null };
 
 /** Photos uploaded in /admin. Photos from the old website are shared between jobs, so they never match. */
 const PHOTO = /jobs\/[0-9a-f-]{36}\/(?:large|small)\.jpg/g;
 const photosIn = (text: unknown) => (typeof text === "string" ? (text.match(PHOTO) ?? []) : []);
 
+// Stored JSON may not have the shape the site writes. Anything unexpected counts as empty, so a
+// malformed version can't stop the clean-up (and only ever means fewer photos are deleted).
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const field = (value: unknown, key: string): unknown => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : undefined);
+
 /** Photo paths in a job's image fields only (its cover, image blocks and galleries), never free text such as the title. */
-export function imagePaths(job: JobFields | null): string[] {
-  if (!job) return [];
-  const images: (Partial<Img> | null | undefined)[] = [job.featured_image];
-  for (const section of job.sections ?? [])
-    for (const row of section?.rows ?? [])
-      for (const column of row?.columns ?? [])
-        for (const block of column?.blocks ?? []) {
-          if (block?.type === "image") images.push(block.image);
-          if (block?.type === "gallery") images.push(...(block.images ?? []));
+export function imagePaths(job: unknown): string[] {
+  const images: unknown[] = [field(job, "featured_image")];
+  for (const section of list(field(job, "sections")))
+    for (const row of list(field(section, "rows")))
+      for (const column of list(field(row, "columns")))
+        for (const block of list(field(column, "blocks"))) {
+          if (field(block, "type") === "image") images.push(field(block, "image"));
+          if (field(block, "type") === "gallery") images.push(...list(field(block, "images")));
         }
-  return images.flatMap((img) => [...photosIn(img?.src), ...photosIn(img?.srcSet)]);
+  return images.flatMap((img) => [...photosIn(field(img, "src")), ...photosIn(field(img, "srcSet"))]);
 }
 
 /**

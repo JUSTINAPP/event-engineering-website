@@ -149,3 +149,22 @@ test("trigger functions can't be called through the API, and still run as trigge
   const [{ n }] = await as<{ n: number }>(db, COOPER, "select count(*)::int as n from audit_log where table_name = 'projects' and row_id = $1", [String(id)]);
   assert.equal(n, 1, "adding a job is recorded in the history");
 });
+
+test("a job saved with malformed page data can't stop the bin clean-up", () => {
+  const path = "jobs/00000000-0000-4000-8000-000000000001/large.jpg";
+  const shapes = [
+    { sections: { rows: [] } },
+    { sections: "text" },
+    { sections: [null, 1, "x", { rows: "x" }, { rows: [{ columns: { blocks: [] } }] }] },
+    { sections: [{ rows: [{ columns: [{ blocks: [null, { type: "gallery", images: { 0: 1 } }, { type: "gallery", images: [null, 7] }, { type: "image" }] }] }] }] },
+    { featured_image: "jobs/x", sections: null },
+    { featured_image: [path] },
+  ];
+  for (const shape of shapes) {
+    const history = [{ row_id: "1", before: null, after: { id: 1, ...shape } }, { row_id: "1", before: { id: 1, ...shape }, after: null }];
+    assert.doesNotThrow(() => photosToDelete("1", history, [{ id: 1, ...shape }, { id: 2, sections: { bad: true } }]), JSON.stringify(shape));
+  }
+  // A good version next to malformed ones still has its photo deleted
+  const good = { id: 1, featured_image: { src: `https://example.supabase.co/storage/v1/object/public/media/${path}` } };
+  assert.deepEqual(photosToDelete("1", [{ row_id: "1", before: { id: 1, sections: { x: 1 } }, after: good }], [good]), [path]);
+});
