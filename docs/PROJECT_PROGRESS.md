@@ -48,10 +48,14 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 - **Doing now:** Backlog C, Stage 2 Project Finder, on branch `cooper/stage-2-finder`.
   - **ASSUMPTION:** the branch is stacked on `cooper/autonomous-workflow` (PR #17), because the Backlog lives there. Retarget the PR to `main` once #17 merges.
-- **Done on the branch:** `docs/stage-2.md`, with requirements and acceptance criteria AC1–AC14.
+- **Done on the branch:**
+  - `docs/stage-2.md`, with requirements and acceptance criteria AC1–AC14.
+  - Migration `20261206000001_shares.sql`, applied to the **local** database only.
+  - `shares` added to `lib/admin/records.ts`.
+  - `tests/shares.test.ts`: 8 tests passing; 94/94 unit tests in all.
 - **Next steps, in order:**
-  1. Migration `supabase/migrations/20261206000001_shares.sql`: `shares` and `share_opens`, plus `create_share()`, `share_page()` and `record_share_open()`, as in stage-2.md items 22–24. Add `shares` to `lib/admin/records.ts`.
-  2. Unit tests in `tests/shares.test.ts` (AC4–7, 10, 14), on PGlite.
+  1. ~~Migration~~ (done) `supabase/migrations/20261206000001_shares.sql`: `shares` and `share_opens`, plus `create_share()`, `share_page()` and `record_share_open()`, as in stage-2.md items 22–24. Add `shares` to `lib/admin/records.ts`.
+  2. ~~Unit tests~~ (done) in `tests/shares.test.ts` (AC4–7, 10, 14), on PGlite.
   3. `proxy.ts`:
      - protect `/finder/` like `/admin/`, with the cookie for returning there after sign-in
      - let `/share/<32 hex>/` through
