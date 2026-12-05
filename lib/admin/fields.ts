@@ -1,5 +1,6 @@
 import "server-only";
 import { isJobType, PLACE_PARTS, placeText, type FieldName, type Job, type Place } from "./job";
+import { cut } from "../format";
 import { DURATIONS, SETTINGS, STRUCTURE_TYPES } from "./tags";
 
 type Errors = Record<string, string>;
@@ -7,9 +8,6 @@ type Errors = Record<string, string>;
 export const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 const list = (data: FormData, key: string) => data.getAll(key).map((v) => String(v).trim()).filter(Boolean);
 const only = (names: object) => (v: string) => Object.hasOwn(names, v);
-
-/** A real date as sent by a date input (YYYY-MM-DD). */
-export const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
 
 export function readYear(v: string, errors: Errors): number | null {
   if (!v) return null;
@@ -24,7 +22,7 @@ function readPlaces(data: FormData, errors: Errors): Place[] {
     const rows = JSON.parse(text(data, "places") || "[]") as Record<string, unknown>[];
     return rows
       .slice(0, 20)
-      .map((r) => Object.fromEntries(PLACE_PARTS.map((k) => [k, String(r[k] ?? "").trim().slice(0, 100)])) as Place)
+      .map((r) => Object.fromEntries(PLACE_PARTS.map((k) => [k, cut(String(r[k] ?? "").trim(), 100)])) as Place)
       .filter((p) => placeText(p));
   } catch {
     errors.location = "Please check the location.";
@@ -76,7 +74,7 @@ export function readFields(data: FormData, fields: readonly FieldName[], errors:
         out.size_m = readSize(text(data, field), errors);
         break;
       case "materials":
-        out.materials = list(data, field).map((m) => m.toLowerCase().slice(0, 50)).slice(0, 30);
+        out.materials = list(data, field).map((m) => cut(m.toLowerCase(), 50)).slice(0, 30);
         break;
     }
   }

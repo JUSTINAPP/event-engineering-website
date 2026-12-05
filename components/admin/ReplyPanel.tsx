@@ -6,8 +6,8 @@ import type { PastJob, Template } from "@/lib/admin/enquiries";
 import { fillTemplate, finishReply, type Enquiry } from "@/lib/admin/enquiry";
 import { facetName } from "@/lib/admin/search-types";
 import { PROJECT_TYPES } from "@/lib/forms/validate";
-import { useSafetyNets } from "./SafetyNets";
-import { FAILED } from "./useEnquiries";
+import { useSafetyNets, useUnsaved } from "./SafetyNets";
+import { failed } from "./useEnquiries";
 
 type Props = { enquiry: Enquiry; templates: Template[]; /** The past jobs most like this enquiry */ similar: PastJob[]; me: string; /** The website's address */ site: string };
 
@@ -16,6 +16,8 @@ export function ReplyPanel({ enquiry, templates, similar, me, site }: Props) {
   const { toast, ask } = useSafetyNets();
   const [text, setText] = useState("");
   const [typed, setTyped] = useState(false);
+  /** Typed but not copied yet */
+  const [, setDirty] = useUnsaved();
   const [ticked, setTicked] = useState<PastJob[]>([]);
   const [q, setQ] = useState("");
   const [found, setFound] = useState<PastJob[] | null>(null);
@@ -43,6 +45,7 @@ export function ReplyPanel({ enquiry, templates, similar, me, site }: Props) {
   async function copy(reply: string) {
     try {
       await navigator.clipboard.writeText(finishReply(reply));
+      setDirty(false);
       toast({ message: "Copied. Paste it into your email." });
     } catch {
       toast({ message: "Your browser wouldn't copy it. Select the text and copy it yourself.", ok: false });
@@ -111,13 +114,14 @@ export function ReplyPanel({ enquiry, templates, similar, me, site }: Props) {
         onChange={(e) => {
           setText(e.target.value);
           setTyped(!!e.target.value);
+          setDirty(!!e.target.value.trim());
         }}
       />
       <div className="admin__save">
         <button type="button" disabled={!finishReply(text)} onClick={() => copy(text)}>
           Copy reply
         </button>
-        <button type="button" className="admin__quiet" disabled={pending} onClick={() => start(async () => toast(await markReplied(enquiry.id).catch(() => FAILED)))}>
+        <button type="button" className="admin__quiet" disabled={pending} onClick={() => start(async () => toast(await markReplied(enquiry.id).catch(failed)))}>
           {pending ? "Saving…" : "I’ve sent it"}
         </button>
       </div>

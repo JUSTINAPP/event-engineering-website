@@ -5,7 +5,7 @@ import type { Template } from "@/lib/admin/enquiries";
 import { saveTemplate } from "@/lib/admin/enquiry-actions";
 import { BinButton } from "./RecordButtons";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
-import { FAILED } from "./useEnquiries";
+import { failed } from "./useEnquiries";
 
 /** Edit a reply template, or add one. */
 export function TemplateEditor({ template }: { template: Template | null }) {
@@ -26,7 +26,7 @@ export function TemplateEditor({ template }: { template: Template | null }) {
         const form = e.currentTarget;
         const data = new FormData(form);
         start(async () => {
-          const result = await saveTemplate(template?.id ?? null, String(data.get("name")), String(data.get("body"))).catch(() => FAILED);
+          const result = await saveTemplate(template?.id ?? null, String(data.get("name")), String(data.get("body")), shown).catch(failed);
           toast(result);
           if (!result.ok) return;
           setDirty(false);

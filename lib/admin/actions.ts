@@ -2,10 +2,12 @@
 
 import { updateTag } from "next/cache";
 import type { Img } from "../content/types";
+import { isDate } from "../forms/validate";
 import { requireStaff, type StaffDb } from "./auth";
 import { lastEdit, undoable } from "./edits";
-import { isDate, readFields, readYear, text } from "./fields";
-import { DETAIL_FIELDS, type FieldName, type Job, type PhotoRef, type SaveState } from "./job";
+import { readFields, readYear, text } from "./fields";
+import { describe, type Change } from "./history";
+import { DETAIL_FIELDS, isBlank, type FieldName, type Job, type PhotoRef, type SaveState } from "./job";
 import { getJob, jobPage, newSlug, type FullJob } from "./jobs";
 import { getPhotos, setPhotos } from "./photos";
 import { TAG_FIELDS } from "./tags";
@@ -62,17 +64,40 @@ const failed = (e: { message: string }): SaveState => {
   return { status: "error", message: "Sorry, that didn't save. Please try again." };
 };
 
-/** Add a job (id null) or save changes to one. */
+/** What's happened to a job since the change `seen`. Null if nothing has. */
+async function newerChanges(db: StaffDb, id: number, seen: number): Promise<SaveState["newer"] | null> {
+  const { data, error } = await db.from("audit_log").select("*").eq("table_name", "projects").eq("row_id", String(id)).gt("id", seen).order("id");
+  if (error) throw new Error(`audit_log: ${error.message}`);
+  return data.length ? { changes: (data as Change[]).map((c) => describe(c)), edit: data.at(-1)!.id } : null;
+}
+
+/**
+ * Add a job (id null) or save changes to one. `opened` is the latest change (audit_log.id) when
+ * it was opened, or for a new job, an id of its own so it's only added once.
+ */
 export async function saveJob(
-  id: number | null,
+  job: number | null,
   data: FormData,
   photos: PhotoRef[],
   cover: PhotoRef | null,
+  opened: { edit: number } | { request: string },
 ): Promise<SaveState & { id?: number }> {
   const { db, id: me } = await requireStaff();
-  const [old, before]: [FullJob | null, number | undefined] =
-    id === null ? [null, undefined] : await Promise.all([getJob(db, id), lastEdit(db, "projects", id).then((e) => e?.id)]);
+  let id = job;
+  if ("request" in opened) {
+    if (!UUID.test(opened.request)) return { status: "error", message: "Please reload the page and try again." };
+    // Already added, but the connection dropped before the browser heard
+    const { data: added } = await db.from("projects").select("id").eq("request_id", opened.request).maybeSingle();
+    id = added?.id ?? null;
+  }
+  const old: FullJob | null = id === null ? null : await getJob(db, id);
   if (id !== null && (!old || old.deleted_at)) return { status: "error", message: "This job no longer exists." };
+  // After getJob, so a change made in between is noticed too
+  const before = id === null ? undefined : (await lastEdit(db, "projects", id))?.id;
+  if (id !== null && "edit" in opened && before !== opened.edit) {
+    const newer = await newerChanges(db, id, opened.edit);
+    if (newer) return { status: "error", message: "Not saved: this job has changed since you opened it.", newer };
+  }
 
   const errors: Record<string, string> = {};
   const title = text(data, "title");
@@ -120,12 +145,13 @@ export async function saveJob(
   let savedId = id;
   if (id === null) {
     const slug = await newSlug(db, title);
-    const { data: added, error } = await db.from("projects").insert({ ...row, slug, path: `/project/${slug}/` }).select("id").single();
+    const { data: added, error } = await db.from("projects").insert({ ...row, slug, path: `/project/${slug}/`, ...("request" in opened ? { request_id: opened.request } : {}) }).select("id").single();
     if (error) return failed(error);
     savedId = added.id as number;
   } else {
-    const { error } = await db.from("projects").update(row).eq("id", id);
+    const { data: saved, error } = await db.from("projects").update(row).eq("id", id).eq("updated_at", old!.updated_at).select("id");
     if (error) return failed(error);
+    if (!saved.length) return { status: "error", message: "Someone else saved this job at the same moment. Please save again." };
   }
   refreshSite();
   return {
@@ -149,6 +175,13 @@ export async function fillDetails(id: number, data: FormData, done: boolean): Pr
   const known: FieldName[] = [...DETAIL_FIELDS, ...TAG_FIELDS];
   const asked = known.filter((f) => data.getAll("asked").includes(f));
   const answers = readFields(data, asked, errors, job);
+  // Asked because it was blank, but someone else has filled it in since
+  for (const f of asked) {
+    const [now, answer] = [job[f], answers[f]];
+    if (!data.getAll("question").includes(f) && !isBlank(now) && !isBlank(answer ?? null) && String(now) !== String(answer)) {
+      errors[f] = "Someone else has filled this in since. Reload the page to see it.";
+    }
+  }
   if (Object.keys(errors).length) return { status: "error", errors };
   const patch: Partial<Job> = Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== null && !(Array.isArray(v) && !v.length)));
 

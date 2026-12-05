@@ -1,15 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addEnquiry, addJob, tidyUp } from "./local";
+import { addEnquiry, addJob, tidyUp, visit } from "./local";
 
 test.beforeEach(tidyUp);
 test.afterAll(tidyUp);
-
-/** Go to a page, and wait until React has taken over everything on it. Before that, clicks and keys do nothing. */
-async function visit(page: Page, path: string) {
-  await page.goto(path);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.waitForFunction(() => [...document.querySelectorAll(".admin :is(button, input:not([type=hidden]), select)")].every((el) => Object.keys(el).some((k) => k.startsWith("__reactProps"))));
-}
 
 /** Next.js keeps the last few pages, hidden, so only look at what's showing. */
 const title = (page: Page) => page.getByLabel("Title", { exact: true }).filter({ visible: true });

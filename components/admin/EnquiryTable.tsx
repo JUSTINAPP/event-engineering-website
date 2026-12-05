@@ -11,7 +11,7 @@ import { PROJECT_TYPES } from "@/lib/forms/validate";
 import { Dialog, DialogButtons } from "./Dialog";
 import { Empty } from "./Page";
 import { useSafetyNets } from "./SafetyNets";
-import { FAILED, PersonMenu, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
+import { failed, PersonMenu, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
 
 type Props = { saved: Enquiry[]; people: Person[]; filters: SavedFilter[]; now: number };
 
@@ -78,7 +78,7 @@ export function EnquiryTable({ saved, people, filters, now }: Props) {
 
   const run = (action: () => Promise<Result>) =>
     start(async () => {
-      const result = await action().catch(() => FAILED);
+      const result = await action().catch(failed);
       toast(result);
       if (result.ok) start(() => setPicked([]));
     });

@@ -30,10 +30,14 @@ export async function undoChange(id: number | number[]): Promise<Result> {
   return { ok: true, message: "Undone." };
 }
 
-/** Put a record back to how it was after a change in its history. */
-export async function restoreVersion(id: number, table: string, record: string): Promise<Result> {
+/** Put a record back to how it was after a change in its history. `latest` is the newest change the page showed. */
+export async function restoreVersion(id: number, table: string, record: string, latest: number): Promise<Result> {
   const { db, id: me } = await requireStaff();
   if (!isRecordTable(table)) return { ok: false, message: "Nothing to restore." };
+  if ((await lastEdit(db, table, record))?.id !== latest) {
+    refresh();
+    return { ok: false, message: `This ${RECORDS[table].name} has been changed since you opened its history. Check the latest, then try again.` };
+  }
   const { data: done, error } = await db.rpc("restore_version", { change_id: id });
   if (error) return failed("Restore", error);
   if (!done) return { ok: false, message: "That version can't be restored any more." };
@@ -58,5 +62,11 @@ export async function takeOutOfBin(table: string, record: string): Promise<Resul
   const { error } = await db.from(table).update({ deleted_at: null }).eq("id", record);
   if (error) return failed("Restore from bin", error);
   refreshAll();
+  // Notes and files show on their enquiry, so it has to come out too
+  if (table === "enquiry_notes" || table === "enquiry_files") {
+    const { data } = await db.from(table).select("enquiry:form_submissions(deleted_at)").eq("id", record).maybeSingle();
+    const enquiry = data?.enquiry as unknown as { deleted_at: string | null } | null;
+    if (enquiry?.deleted_at) return { ok: true, message: `Restored the ${RECORDS[table].name}, but its enquiry is still in the bin. Restore that too to see it.` };
+  }
   return { ok: true, message: `Restored the ${RECORDS[table].name}.` };
 }

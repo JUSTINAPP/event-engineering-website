@@ -147,6 +147,8 @@ Staff log jobs, edit them, fill in missing details and work through enquiries.
 - **History:** triggers save every change to `audit_log` (who, when, before and after). Staff can read it; nobody can change it, not even the secret key. Names come from `npm run staff:add -- name@example.com --name=Cooper`.
 - **Undo:** saving shows an Undo button (`undo_changes()` takes back several changes together, or none), and each record's History page can restore any version (`restore_version()`).
 - **Bin:** deleting sets `deleted_at`, which hides a record from the public. Records can't be deleted without it. After 30 days they're deleted for good with their uploaded files, by a daily Vercel task (`vercel.json`; set `CRON_SECRET`) or `npm run db:purge`. Deleting an enquiry for good also erases it from the history, except who put it in the bin and when.
+- **Two people at once:** saving can't wipe out a change someone else made since the page opened (or one you made on your phone). A job asks first and lists their changes; an enquiry, template or restore says it's changed and shows the latest. New jobs and notes carry a `request_id`, so sending one again after a dropped connection doesn't add it twice.
+- **Signed out mid-edit:** saving says so and keeps what was typed (`proxy.ts`); sign in again in another tab, then save.
 - **Export:** **Export everything** in the **More** menu in `/admin`, or `npm run db:export`, saves every table as JSON and CSV in a dated zip. It includes enquiries, so keep it private. Photos and drawings aren't in it.
 
 To cover a new table that staff can edit, add `select public.protect_table('public.<table>');` to its migration and add it to `lib/admin/records.ts`. `npm test` fails until the first is done.

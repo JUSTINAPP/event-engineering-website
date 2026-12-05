@@ -18,6 +18,9 @@ export const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+/** The start of some text. Never half an emoji, which the database can't save. */
+export const cut = (s: string, max: number) => s.slice(0, max).replace(/[\ud800-\udbff]$/, "");
+
 export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** "2 min ago", then the date once it's over a week old. */

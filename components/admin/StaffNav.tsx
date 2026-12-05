@@ -1,9 +1,10 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { signOut } from "@/lib/admin/login";
+import { isSignedOut } from "@/lib/admin/signed-out";
 import { SITE } from "@/lib/content/site";
 import { Keys, ShortcutList } from "./Keys";
 import { QuickSearch } from "./QuickSearch";
@@ -41,6 +42,7 @@ function Pending() {
 /** The menu: along the top on a computer, and along the bottom on a phone. `due` is how many enquiries need you today. */
 export function StaffNav({ due }: { due: ReactNode }) {
   const section = sectionOf(usePathname());
+  const router = useRouter();
   const { toast } = useSafetyNets();
   const [open, setOpen] = useState<"search" | "shortcuts" | null>(null);
 
@@ -116,7 +118,15 @@ export function StaffNav({ due }: { due: ReactNode }) {
         <a href="/" target="_blank">
           View the website
         </a>
-        <form action={signOut}>
+        <form
+          action={() =>
+            signOut().catch((e) => {
+              // Already signed out
+              if (isSignedOut(e)) router.push("/admin/login/");
+              else throw e;
+            })
+          }
+        >
           <button type="submit" data-leaves>
             Sign out
           </button>

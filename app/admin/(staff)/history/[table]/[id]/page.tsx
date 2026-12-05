@@ -55,7 +55,7 @@ export default async function HistoryPage({ params }: PageProps<"/admin/history/
                   </time>
                 </p>
               </div>
-              {restore.length > 0 && <RestoreButton change={c.id} table={table} id={id} changes={restore} />}
+              {restore.length > 0 && <RestoreButton change={c.id} latest={changes[0].id} table={table} id={id} changes={restore} />}
             </li>
           );
         })}

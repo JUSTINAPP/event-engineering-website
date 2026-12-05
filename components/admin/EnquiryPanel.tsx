@@ -11,7 +11,7 @@ import { EnquiryFiles } from "./EnquiryFiles";
 import { BinButton } from "./RecordButtons";
 import { ReplyPanel } from "./ReplyPanel";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
-import { FAILED, PersonMenu, readMoney, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
+import { failed, PersonMenu, readMoney, StageMenu, useEnquiries, useShortcuts } from "./useEnquiries";
 
 type Props = {
   saved: Enquiry;
@@ -145,7 +145,7 @@ function Convert({ id, name }: { id: string; name: string }) {
       onClick={async () => {
         if (!(await ask({ title: `Make a draft job for ${name}?`, text: "It stays off the website until you say so. This enquiry will be marked Won.", yes: "Make the job" }))) return;
         start(async () => {
-          const result: Awaited<ReturnType<typeof convertToJob>> = await convertToJob(id).catch(() => FAILED);
+          const result: Awaited<ReturnType<typeof convertToJob>> = await convertToJob(id).catch(failed);
           toast(result);
           if (result.job) router.push(`/admin/jobs/${result.job}/`);
         });
@@ -161,13 +161,20 @@ function NoteForm({ id }: { id: string }) {
   const [body, setBody] = useState("");
   const [dirty, setDirty] = useUnsaved();
   const [pending, start] = useTransition();
+  // Sending the same note again after a bad connection is still the same note
+  const sent = useRef({ body: "", request: "" });
   if (dirty !== !!body.trim()) setDirty(!!body.trim());
-  const add = () =>
+  const add = () => {
+    if (pending) return;
+    if (sent.current.body !== body) sent.current = { body, request: crypto.randomUUID() };
     start(async () => {
-      const result = await addNote(id, body).catch(() => FAILED);
+      const result = await addNote(id, body, sent.current.request).catch(failed);
       toast(result);
-      if (result.ok) start(() => setBody(""));
+      if (!result.ok) return;
+      sent.current = { body: "", request: "" };
+      start(() => setBody(""));
     });
+  };
   return (
     <form
       className="admin__card admin__note"

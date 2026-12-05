@@ -14,6 +14,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import paths from "./data/content/paths.json";
+import { SIGNED_OUT } from "./lib/admin/signed-out";
 import { supabasePublicConfig } from "./lib/supabase/config";
 import { sessionClient } from "./lib/supabase/session";
 
@@ -44,7 +45,7 @@ async function isNewJob(p: string): Promise<boolean> {
   }
 }
 
-const SIGNED_OUT = ["/admin/login/", "/admin/auth/confirm/"];
+const SIGNED_OUT_PAGES = ["/admin/login/", "/admin/auth/confirm/"];
 
 /**
  * Keeps the session fresh and sends signed-out visitors to the login page. Pages
@@ -62,9 +63,12 @@ async function admin(request: NextRequest, p: string) {
     },
   });
   if (!db) return notFound(request);
-  if (SIGNED_OUT.includes(p)) return response;
+  if (SIGNED_OUT_PAGES.includes(p)) return response;
   const { data } = await db.auth.getUser();
-  return data.user ? response : NextResponse.redirect(new URL("/admin/login/", request.url));
+  if (data.user) return response;
+  // Saving something: say so, rather than send them to another page and lose what they typed
+  if (request.headers.has("next-action")) return new NextResponse(SIGNED_OUT, { status: 401, headers: { "content-type": "text/plain" } });
+  return NextResponse.redirect(new URL("/admin/login/", request.url));
 }
 
 export const config = {

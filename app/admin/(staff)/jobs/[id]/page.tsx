@@ -19,7 +19,9 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
   const { db } = await requireStaff();
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id)) notFound();
-  const [full, edit, options, similar] = await Promise.all([getJob(db, id), lastEdit(db, "projects", id), fieldOptions(db), similarJobs(db, id)]);
+  // Before the job itself, so the form can never think it has seen a change it hasn't
+  const edit = await lastEdit(db, "projects", id);
+  const [full, options, similar] = await Promise.all([getJob(db, id), fieldOptions(db), similarJobs(db, id)]);
   if (!full) notFound();
   const { data: enquiry } = await db.from("form_submissions").select("id, name, email").eq("project_id", id).is("deleted_at", null).limit(1).maybeSingle();
   const { sections, wp_path, updated_at, deleted_at, ...job } = full;
@@ -57,7 +59,7 @@ export default async function EditJobPage({ params }: PageProps<"/admin/jobs/[id
         </Empty>
       ) : (
         <div className="admin__split">
-          <JobForm key={id} version={updated_at} job={job} options={options} photos={getPhotos(sections)} imported={!!wp_path} />
+          <JobForm key={id} version={updated_at} edit={edit?.id} job={job} options={options} photos={getPhotos(sections)} imported={!!wp_path} />
           <aside>
             <SimilarJobs jobs={similar} />
             <BinButton table="projects" id={String(id)} name={job.title} note={job.show_on_website ? "It will come off the website." : undefined} />

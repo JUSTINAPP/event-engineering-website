@@ -5,11 +5,12 @@ import { useEffect, useOptimistic, useState, useTransition, type RefObject } fro
 import { updateEnquiry } from "@/lib/admin/enquiry-actions";
 import { enquiryName, LOST_REASONS, shortDate, STAGE_KEYS, STAGES, sydneyDate, workday, type Enquiry, type EnquiryPatch, type Person, type Stage } from "@/lib/admin/enquiry";
 import { ENQUIRY_KEYS } from "@/lib/admin/shortcuts";
+import { problem } from "@/lib/admin/signed-out";
 import type { Result } from "@/lib/admin/undo";
 import { Dialog, DialogButtons } from "./Dialog";
 import { useSafetyNets } from "./SafetyNets";
 
-export const FAILED: Result = { ok: false, message: "Sorry, that didn't save. Please try again." };
+export const failed = (e: unknown): Result => ({ ok: false, message: problem(e) });
 
 type Asking = { about: "lost" | "quoted" | "won" | "next"; enquiry: Enquiry };
 
@@ -20,10 +21,12 @@ export function useEnquiries(saved: Enquiry[]) {
   const [enquiries, change] = useOptimistic(saved, (all, { id, patch }: { id: string; patch: EnquiryPatch }) => all.map((e) => (e.id === id ? { ...e, ...patch } : e)));
   const [asking, setAsking] = useState<Asking | null>(null);
 
-  const save = (id: string, patch: EnquiryPatch) =>
+  /** `seen` is the enquiry as it looked when they decided. If it's been changed since, this isn't saved. */
+  const save = (id: string, patch: EnquiryPatch, seen: Enquiry = enquiries.find((e) => e.id === id)!) =>
     start(async () => {
+      const was = Object.fromEntries(Object.keys(patch).map((key) => [key, seen[key as keyof EnquiryPatch]])) as EnquiryPatch;
       change({ id, patch });
-      toast(await updateEnquiry(id, patch).catch(() => FAILED));
+      toast(await updateEnquiry(id, patch, was).catch(failed));
     });
   /** Change its status, after asking for anything that goes with it. */
   const move = (enquiry: Enquiry, stage: Stage) => {
@@ -36,7 +39,7 @@ export function useEnquiries(saved: Enquiry[]) {
 
   const answer = (patch: EnquiryPatch | null) => {
     setAsking(null);
-    if (patch) save(asking!.enquiry.id, patch);
+    if (patch) save(asking!.enquiry.id, patch, asking!.enquiry);
   };
   const name = asking && enquiryName(asking.enquiry);
   const titles = { lost: `Why was ${name} lost?`, next: `When should someone follow up with ${name} again?`, quoted: `What did you quote ${name}?`, won: `What was ${name}’s job worth?` };

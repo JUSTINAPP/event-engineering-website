@@ -42,14 +42,22 @@ export type FieldName = DetailField | TagField;
 /** What the job fields suggest as you type. */
 export type FieldOptions = { clients: string[]; materials: string[]; places: Place[]; scale: ScaleLimits };
 
-const blank = (v: unknown) => v === null || v === "" || (Array.isArray(v) && !v.length);
+export const isBlank = (v: unknown) => v === null || v === "" || (Array.isArray(v) && !v.length);
 
-export const missingDetails = (job: Details & { checked: string[] }): DetailField[] => DETAIL_FIELDS.filter((f) => blank(job[f]) && !job.checked.includes(f));
-export const missingTags = (job: Tags & { checked: string[] }): TagField[] => TAG_FIELDS.filter((f) => blank(job[f]) && !job.checked.includes(f));
+export const missingDetails = (job: Details & { checked: string[] }): DetailField[] => DETAIL_FIELDS.filter((f) => isBlank(job[f]) && !job.checked.includes(f));
+export const missingTags = (job: Tags & { checked: string[] }): TagField[] => TAG_FIELDS.filter((f) => isBlank(job[f]) && !job.checked.includes(f));
 
 export const isJobType = (v: unknown): v is JobType => typeof v === "string" && Object.hasOwn(JOB_TYPE_NAMES, v);
 
 /** A photo on the job screen: one already saved, or one just uploaded to jobs/<upload>/ in the media bucket. */
 export type PhotoRef = { src: string } | { upload: string; width: number; height: number };
 
-export type SaveState = { status: "idle" | "saved" | "error"; message?: string; errors?: Record<string, string>; /** The change to undo (audit_log.id) */ undo?: number };
+export type SaveState = {
+  status: "idle" | "saved" | "error";
+  message?: string;
+  errors?: Record<string, string>;
+  /** The change to undo (audit_log.id) */
+  undo?: number;
+  /** What's changed since the job was opened, and the latest change (audit_log.id). Nothing was saved. */
+  newer?: { changes: string[]; edit: number };
+};

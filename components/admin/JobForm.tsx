@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { photoUploads, saveJob } from "@/lib/admin/actions";
 import type { FieldName, FieldOptions, Job, PhotoRef, SaveState } from "@/lib/admin/job";
+import { problem } from "@/lib/admin/signed-out";
 import { TAG_FIELDS } from "@/lib/admin/tags";
 import type { Img } from "@/lib/content/types";
 import { JobField } from "./JobField";
@@ -11,7 +12,7 @@ import { PhotoPicker, type Photo } from "./PhotoPicker";
 import { resize } from "./resize";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
 
-type Props = { job: Job | null; options: FieldOptions; photos: Img[]; /** From the old website */ imported?: boolean };
+type Props = { job: Job | null; /** The latest change to it (audit_log.id) */ edit?: number; options: FieldOptions; photos: Img[]; /** From the old website */ imported?: boolean };
 
 const SAVED_COVER = "saved-cover";
 
@@ -35,10 +36,14 @@ export function JobForm({ version = "new", ...props }: Props & { version?: strin
 }
 
 /** Photos upload as soon as they're added, so saving is quick. */
-function Fields({ job, options, photos: saved, imported, dirty, setDirty, onAdded }: Props & { dirty: boolean; setDirty: (dirty: boolean) => void; onAdded: () => void }) {
+function Fields({ job, edit = 0, options, photos: saved, imported, dirty, setDirty, onAdded }: Props & { dirty: boolean; setDirty: (dirty: boolean) => void; onAdded: () => void }) {
   const router = useRouter();
-  const { toast } = useSafetyNets();
+  const { toast, ask } = useSafetyNets();
   const edits = useRef(0);
+  /** What it was when these fields were filled in, so saving can't wipe out anyone's newer changes */
+  const seen = useRef(edit);
+  /** So a new job is only added once, however often it's sent */
+  const request = useRef("");
   const edited = () => {
     edits.current++;
     setDirty(true);
@@ -83,7 +88,7 @@ function Fields({ job, options, photos: saved, imported, dirty, setDirty, onAdde
     } catch (e) {
       console.error(e);
       remove(added.map((a) => a.key));
-      setPhotoError("Those photos didn't upload. Please try again.");
+      setPhotoError(problem(e, "Those photos didn't upload. Please try again."));
     }
   }
 
@@ -91,13 +96,24 @@ function Fields({ job, options, photos: saved, imported, dirty, setDirty, onAdde
     const saving = edits.current;
     start(async () => {
       const coverRef = cover === SAVED_COVER ? { src: oldCover!.src } : (photos.find((p) => p.key === cover)?.ref ?? null);
-      const result = await saveJob(job?.id ?? null, data, photos.map((p) => p.ref!), coverRef).catch(
-        (): Awaited<ReturnType<typeof saveJob>> => ({ status: "error", message: "Sorry, that didn't save. Please try again." }),
-      );
+      const send = () =>
+        saveJob(job?.id ?? null, data, photos.map((p) => p.ref!), coverRef, job ? { edit: seen.current } : { request: (request.current ||= crypto.randomUUID()) }).catch(
+          (e): Awaited<ReturnType<typeof saveJob>> => ({ status: "error", message: problem(e) }),
+        );
+      let result = await send();
+      if (result.newer) {
+        const { changes, edit: latest } = result.newer;
+        const text = "Saving yours puts back how these were. You can still find them in its history.";
+        if (await ask({ title: "Someone changed this job while you were editing", text, details: changes, yes: "Save mine anyway", danger: true })) {
+          seen.current = latest;
+          result = await send();
+        }
+      }
       if (result.status !== "saved") {
         start(() => setState(result));
         return;
       }
+      seen.current = result.undo ?? seen.current;
       toast({ message: result.message!, undo: result.undo });
       start(() => {
         setState({ status: "idle" });

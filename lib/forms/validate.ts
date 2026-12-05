@@ -48,8 +48,8 @@ export const DETAILS = {
   end_date: "End date",
 } as const;
 
-/** A real calendar date as sent by a date input (YYYY-MM-DD). */
-const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
+/** A real date as sent by a date input (YYYY-MM-DD). Typing only part of a year gives one like 0202. */
+export const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && v > "1990" && v < "2101" && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
 
 /** Project types offered in the form; "other" covers anything else. */
 export const PROJECT_TYPES: Record<string, string> = { ...JOB_TYPE_NAMES, other: "Other / not sure" };

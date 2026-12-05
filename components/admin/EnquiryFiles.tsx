@@ -3,10 +3,11 @@
 import { useState, useTransition } from "react";
 import { attachFiles, fileUploads } from "@/lib/admin/enquiry-actions";
 import type { StaffFile } from "@/lib/admin/enquiries";
+import { problem } from "@/lib/admin/signed-out";
 import { moveToBin } from "@/lib/admin/undo";
 import { fileType } from "@/lib/forms/files";
 import { useSafetyNets } from "./SafetyNets";
-import { FAILED } from "./useEnquiries";
+import { failed } from "./useEnquiries";
 
 /** The customer's drawings, and files staff have added. */
 export function EnquiryFiles({ id, sent, added }: { id: string; sent: string[]; added: StaffFile[] }) {
@@ -29,7 +30,7 @@ export function EnquiryFiles({ id, sent, added }: { id: string; sent: string[]; 
         toast(await attachFiles(id, up.links.map(({ path }, i) => ({ path, name: files[i].name }))));
       } catch (e) {
         console.error(e);
-        setError("Those files didn't upload. Please try again.");
+        setError(problem(e, "Those files didn't upload. Please try again."));
       }
     });
 
@@ -50,7 +51,7 @@ export function EnquiryFiles({ id, sent, added }: { id: string; sent: string[]; 
             <a href={`/admin/enquiries/files/${f.id}/`} target="_blank">
               {f.name}
             </a>
-            <button type="button" className="admin__link" aria-label={`Move ${f.name} to the bin`} disabled={pending} onClick={() => start(async () => toast(await moveToBin("enquiry_files", String(f.id)).catch(() => FAILED)))}>
+            <button type="button" className="admin__link" aria-label={`Move ${f.name} to the bin`} disabled={pending} onClick={() => start(async () => toast(await moveToBin("enquiry_files", String(f.id)).catch(failed)))}>
               ✕
             </button>
           </li>

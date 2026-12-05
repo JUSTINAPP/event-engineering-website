@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { problem } from "@/lib/admin/signed-out";
 import { undoChange } from "@/lib/admin/undo";
 import { Dialog, DialogButtons } from "./Dialog";
 
@@ -95,7 +96,7 @@ export function SafetyNets({ children }: { children: ReactNode }) {
   async function undo({ key, undo: id }: (typeof toasts)[number]) {
     const lose = unsaved.current.size > 0;
     if (lose && !(await ask({ title: "Undo this?", text: "You have newer changes that aren’t saved. Undo will lose them too.", yes: "Undo", danger: true }))) return;
-    const result = await undoChange(id!).catch(() => ({ ok: false, message: "Sorry, that didn't work. Please try again." }));
+    const result = await undoChange(id!).catch((e) => ({ ok: false, message: problem(e, "Sorry, that didn't work. Please try again.") }));
     if (result.ok && lose) {
       leaving.current = true;
       window.location.reload();

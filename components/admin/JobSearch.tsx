@@ -5,6 +5,7 @@ import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "
 import { shortDate, STAGES, type Stage } from "@/lib/admin/enquiry";
 import { missingDetails } from "@/lib/admin/job";
 import { CHIP_LABELS, CHIPS, facetName, facetsOf, MENUS, SORTS, toParams, type Found, type Search, type Sort } from "@/lib/admin/search-types";
+import { problem, SIGNED_OUT } from "@/lib/admin/signed-out";
 import { lastEdited } from "@/lib/admin/last-edited";
 import { Empty } from "./Page";
 
@@ -12,21 +13,22 @@ import { Empty } from "./Page";
 function useFound(search: Search, initial?: Found) {
   const query = toParams(search).toString();
   const [{ seen, last }, setFound] = useState<{ seen: Record<string, Found>; last?: Found }>({ seen: initial ? { [query]: initial } : {}, last: initial });
-  const [failed, setFailed] = useState(false);
+  /** What went wrong */
+  const [failed, setFailed] = useState("");
   const [tries, setTries] = useState(0);
   useEffect(() => {
     const stop = new AbortController();
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(`/api/search/?${query}`, { signal: stop.signal });
-        if (!res.ok) throw new Error(`Search: ${res.status}`);
+        if (!res.ok) throw new Error(res.status === 401 ? SIGNED_OUT : `Search: ${res.status}`);
         const found = (await res.json()) as Found;
         setFound(({ seen }) => ({ seen: { ...seen, [query]: found }, last: found }));
-        setFailed(false);
+        setFailed("");
       } catch (e) {
         if (!stop.signal.aborted) {
           console.error(e);
-          setFailed(true);
+          setFailed(problem(e, "Search isn’t working right now. Check your internet connection, then try again."));
         }
       }
     }, 60);
@@ -35,7 +37,7 @@ function useFound(search: Search, initial?: Found) {
       stop.abort();
     };
   }, [query, tries]);
-  return { found: seen[query] ?? last, /** For what's typed now, not the last search */ current: !!seen[query], failed: failed && !seen[query], retry: () => setTries((n) => n + 1) };
+  return { found: seen[query] ?? last, /** For what's typed now, not the last search */ current: !!seen[query], failed: seen[query] ? "" : failed, retry: () => setTries((n) => n + 1) };
 }
 
 type FoundEnquiry = { id: string; name: string; company: string | null; stage: Stage; created_at: string };
@@ -208,7 +210,7 @@ export function JobSearch({ search, onSearch, initial, max = Infinity, enquiries
       </p>
       {failed && (
         <div role="alert" className="admin__failed">
-          <p>Search isn’t working right now. Check your internet connection, then try again.</p>
+          <p>{failed}</p>
           <button type="button" className="admin__quiet" onClick={retry}>
             Try again
           </button>

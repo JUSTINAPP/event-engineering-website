@@ -22,7 +22,7 @@ export type Change = {
 const NAMES: Record<string, string> = { types: "Type", alt: "Alt text", featured_image: "Cover photo", sections: "Page", places: "Location details", stage: "Status", assigned_to: "Handled by", follow_up_on: "Follow-up", event_on: "Event date", quote_value: "Quote", ...TAG_LABELS };
 
 /** Not worth mentioning: they change by themselves. */
-const IGNORED = ["id", "created_at", "updated_at", "modified_at", "deleted_at", "checked"];
+const IGNORED = ["id", "created_at", "updated_at", "modified_at", "deleted_at", "checked", "request_id"];
 
 const fieldName = (key: string) => NAMES[key] ?? (key[0].toUpperCase() + key.slice(1)).replaceAll("_", " ");
 

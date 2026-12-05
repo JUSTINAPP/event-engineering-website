@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { moveToBin, restoreVersion, takeOutOfBin, type Result } from "@/lib/admin/undo";
+import { problem } from "@/lib/admin/signed-out";
 import { useSafetyNets } from "./SafetyNets";
 
 /** Run an action, then say how it went, with Undo. */
@@ -9,7 +10,7 @@ function useAction() {
   const { toast } = useSafetyNets();
   const [pending, start] = useTransition();
   const run = (action: () => Promise<Result>) =>
-    start(async () => toast(await action().catch((): Result => ({ ok: false, message: "Sorry, that didn't work. Please try again." }))));
+    start(async () => toast(await action().catch((e): Result => ({ ok: false, message: problem(e, "Sorry, that didn't work. Please try again.") }))));
   return [pending, run] as const;
 }
 
@@ -40,7 +41,7 @@ export function UnbinButton({ table, id }: { table: string; id: string }) {
   );
 }
 
-export function RestoreButton({ change, table, id, changes }: { change: number; table: string; id: string; changes: string[] }) {
+export function RestoreButton({ change, latest, table, id, changes }: { change: number; /** The newest change the page shows */ latest: number; table: string; id: string; changes: string[] }) {
   const { ask } = useSafetyNets();
   const [pending, run] = useAction();
   return (
@@ -49,7 +50,7 @@ export function RestoreButton({ change, table, id, changes }: { change: number; 
       className="admin__link"
       disabled={pending}
       onClick={async () => {
-        if (await ask({ title: "Restore this version?", text: "This will:", details: changes, yes: "Restore" })) run(() => restoreVersion(change, table, id));
+        if (await ask({ title: "Restore this version?", text: "This will:", details: changes, yes: "Restore" })) run(() => restoreVersion(change, table, id, latest));
       }}
     >
       {pending ? "Restoring…" : "Restore this version"}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { fillDetails } from "@/lib/admin/actions";
 import type { FieldName, FieldOptions, SaveState } from "@/lib/admin/job";
+import { problem } from "@/lib/admin/signed-out";
 import { JobField } from "./JobField";
 import { useSafetyNets, useUnsaved } from "./SafetyNets";
 
@@ -34,7 +35,7 @@ export function DetailsRow({ id, title, asks, options }: { id: number; title: st
         const data = new FormData(e.currentTarget);
         const done = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "done";
         start(async () => {
-          const next = await fillDetails(id, data, done).catch((): SaveState => ({ status: "error", message: "Sorry, that didn't save. Please try again." }));
+          const next = await fillDetails(id, data, done).catch((e): SaveState => ({ status: "error", message: problem(e) }));
           if (next.status === "saved") toast({ message: next.message!, undo: next.undo });
           start(() => {
             setState(next.status === "saved" ? { status: "idle" } : next);

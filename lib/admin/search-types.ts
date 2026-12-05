@@ -63,7 +63,9 @@ export function toParams({ q, filters, sort }: Search): URLSearchParams {
   if (sort !== "best") params.set("sort", sort);
   return params;
 }
+/** What was typed, without the one character the database can't hold. */
+export const searchText = (q: string | null) => (q ?? "").replaceAll("\0", "").slice(0, 200);
 export function fromParams(params: URLSearchParams): Search {
   const sort = params.get("sort") ?? "";
-  return { q: (params.get("q") ?? "").slice(0, 200), filters: params.getAll("f"), sort: Object.hasOwn(SORTS, sort) ? (sort as Sort) : "best" };
+  return { q: searchText(params.get("q")), filters: params.getAll("f").map((f) => searchText(f)), sort: Object.hasOwn(SORTS, sort) ? (sort as Sort) : "best" };
 }

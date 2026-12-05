@@ -1,4 +1,5 @@
 /** Enquiry details and checks shared by the /admin screens (browser) and the server. */
+import { cut } from "../format";
 import { STATES, type Place } from "./job";
 
 export const STAGES = { new: "New", contacted: "Contacted", quoted: "Quoted", won: "Won", lost: "Lost" };
@@ -45,8 +46,8 @@ export const enquiryName = (e: Pick<Enquiry, "name" | "email">) => e.name || e.e
 /** Today's date in Sydney, YYYY-MM-DD */
 export const sydneyDate = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "Australia/Sydney" });
 
-/** "2026-12-08" -> "8 Dec" */
-export const shortDate = (date: string) => new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+/** "2026-12-08" -> "8 Dec". A time gives its date in Sydney. */
+export const shortDate = (date: string) => new Date(`${date.includes("T") ? sydneyDate(new Date(date)) : date}T00:00:00Z`).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export const money = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 
@@ -161,7 +162,7 @@ export function toPlace(text: string): Place {
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);
-  place.suburb = (parts.pop() ?? "").slice(0, 100);
-  place.venue = parts.join(", ").slice(0, 100);
+  place.suburb = cut(parts.pop() ?? "", 100);
+  place.venue = cut(parts.join(", "), 100);
   return place;
 }

@@ -1,4 +1,5 @@
 /** The local database, for making and removing test records. Everything it touches starts with "E2E". */
+import { expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execSync } from "node:child_process";
 
@@ -20,8 +21,8 @@ export async function addJob(title: string, more: object = {}): Promise<number> 
   return data.id;
 }
 
-export async function addEnquiry(name: string): Promise<string> {
-  const row = { form: "contact", name, email: "e2e@example.com", message: "A test message.", fields: { project_type: "events", location: "Carriageworks, Eveleigh NSW" } };
+export async function addEnquiry(name: string, more: object = {}): Promise<string> {
+  const row = { form: "contact", name, email: "e2e@example.com", message: "A test message.", fields: { project_type: "events", location: "Carriageworks, Eveleigh NSW" }, ...more };
   const { data, error } = await db.from("form_submissions").insert(row).select("id").single();
   if (error) throw new Error(error.message);
   return data.id;
@@ -54,4 +55,19 @@ export async function emailedLink(to: string, since: Date): Promise<string | und
   if (!latest) return undefined;
   const { HTML } = await (await fetch(`${INBOX}/message/${latest.ID}`)).json();
   return /href="([^"]+)"/.exec(HTML)?.[1].replaceAll("&amp;", "&");
+}
+
+/** Sign in without an email. `npm run dev:local` gives cooper@ and sam@example.com a login. */
+export async function signIn(page: Page, email: string) {
+  const { data, error } = await db.auth.admin.generateLink({ type: "magiclink", email });
+  if (error) throw error;
+  await page.goto(`/admin/auth/confirm/?token_hash=${data.properties.hashed_token}`);
+  await expect(page.getByRole("heading", { name: "Jobs", exact: true })).toBeVisible();
+}
+
+/** Go to a page, and wait until React has taken over everything on it. Before that, clicks and keys do nothing. */
+export async function visit(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForFunction(() => [...document.querySelectorAll(".admin :is(button, input:not([type=hidden]), select)")].every((el) => Object.keys(el).some((k) => k.startsWith("__reactProps"))));
 }
