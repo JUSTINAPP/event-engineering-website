@@ -30,8 +30,8 @@ Work top to bottom: take the first `todo`. Statuses: `todo`, `in progress`, `in 
 | E | **Enforce the CSP** (switch from report-only) once production is verified. Review what it reports on public pages and `/admin` first. | blocked: needs B verified on production |
 | F | **Enquiry emails:** `RESEND_API_KEY`, `FORMS_EMAIL_FROM` and `FORMS_EMAIL_TO` are set nowhere, so nobody is emailed about enquiries. | blocked: sends email and may cost money; needs Cooper |
 | G | **Decide whether preview deployments should use live data.** They have the live keys, including the secret key (§1 note). The options are a separate Supabase project for previews, or relying on Vercel deployment protection. | blocked: Cooper/Dad decision; Vercel/Supabase settings |
-| H | **Stale Vercel findings #1–#10** (deleted branches): check whether they close on their own. Record why before any dismissal. | todo (check); blocked: dismissing needs Cooper |
-| I | **Public pages scroll sideways** a little (carousel arrow, §13). | todo |
+| H | **Stale Vercel findings #1–#10** (deleted branches): check whether they close on their own. Record why before any dismissal. | blocked: dismissing needs Cooper. Checked 2026-12-06: all 10 are still open, unchanged since 3–5 Dec. Their 6 branches are deleted, `main` has 0 open, and all were fixed on `main` in `e248507`. They didn't close on their own, so they're ready to dismiss with that reason. |
+| I | **Public pages scroll sideways** a little (carousel arrow, §13). | in review: PR #21, `cooper/small-fixes` |
 | J | **README §Supabase is stale** ("Not set up yet"). | todo |
 
 ## Review queue
@@ -43,17 +43,17 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 | [#19](https://github.com/JUSTINAPP/event-engineering-website/pull/19) `cooper/pausing-rules` | • Adds Cooper's standing rule for pausing and usage limits to `AGENTS.md`: small steps, each committed; no big starts near the end of a session; what "pause"/"wrap up" means. <br>• Documentation only. | Read `AGENTS.md` § Autonomous workflow → Pausing and usage limits. | Is the wording right? Merge? |
 | [#18](https://github.com/JUSTINAPP/event-engineering-website/pull/18) `cooper/stage-2-finder` | • Staff search, choose up to three public projects and make a link. <br>• Public share page, opens, withdraw and Undo. <br>• Phone layouts, noindex and local acceptance tests. | Run `npm run dev:local`, then http://localhost:3000/finder/. [Phone screenshots](screenshots/stage-2/). | Review ASSUMPTION choices and physical phone installation/sign-in. Live migration and deployment need separate approval. |
 | [#20](https://github.com/JUSTINAPP/event-engineering-website/pull/20) `cooper/dev-csp-quiet` (stacked on #18) | • Development only: the report-only security policy allows `eval` under `next dev`, so the dev log is no longer flooded (92–142 reports per page → 0). <br>• Production's policy is unchanged (checked in a production build). <br>• Base is #18's branch; GitHub retargets it to `main` when #18 merges. | `npm run dev:local`, open any page, and the browser console and dev log show no CSP reports. | Merge after #18? |
+| [#21](https://github.com/JUSTINAPP/event-engineering-website/pull/21) `cooper/small-fixes` (stacked on #20) | • Public pages no longer scroll sideways: 243 of 324 page and width checks did, now 0. Footer badges shrink on phones, long words wrap, and the carousel arrow's off-screen half is clipped. <br>• README §Supabase brought up to date. <br>• Records what the check of stale Vercel findings found (H). | `npm run dev:local`, open any public page at phone width, and it doesn't move sideways. | Merge after #20? Dismiss findings #1–#10 in Vercel? |
 
 ## Handoff
 
 *Updated 2026-12-06 by Claude Code, working on its own while Cooper is away.*
 
-- **Just finished:** Backlog D in PR #20, branch `cooper/dev-csp-quiet`. It's stacked on `cooper/stage-2-finder` (#18), because the Backlog and Handoff on `main` predate Stage 2. Nothing is half-done.
-- **Next:** the remaining actionable Backlog items, in order:
-  1. **H:** check only whether stale Vercel findings #1–#10 close on their own, using read-only CLI. Dismissing them needs Cooper.
-  2. **I:** public pages scroll sideways.
-  3. **J:** README §Supabase.
-  - Everything else is blocked on Cooper or Dad.
+- **Just finished:**
+  - **D:** PR #20, `cooper/dev-csp-quiet`, stacked on #18.
+  - **H, checked:** blocked on Cooper dismissing the findings (reason recorded in the Backlog).
+  - **I:** committed on `cooper/small-fixes`, stacked on #20. PR #21 will also hold J.
+- **Next:** **J**, README §Supabase, on `cooper/small-fixes`. Then open PR #21 and stop: everything else is blocked on Cooper or Dad.
 - **Stage 2 (#18)** is unchanged and awaiting Cooper's review. See its PR for the ASSUMPTION questions. The shares migration is local only.
 - **Automatic handoff to Codex (local to Cooper's Mac, not in the repository):**
   - Claude Code's `StopFailure` hook in the gitignored `.claude/settings.local.json` runs `.agent-handoff/` scripts (excluded through `.git/info/exclude`).
@@ -234,7 +234,7 @@ Vercel Security Review, verified 2026-12-05:
 - Public content shows only published, switched-on and unbinned rows.
 - Storage: `enquiry-files` is private (staff read, staff insert under `staff/`). `media` is public for reading, and only staff can add under `jobs/`. There are no update or delete policies.
 
-**Stale findings #1–#10:** they close when their branches are retired (see §14). Don't dismiss them without recording why.
+**Stale findings #1–#10:** *(Superseded 2026-12-06: they did **not** close when their branches were deleted. All 10 are still open, so dismissing them, with the reason "fixed on `main` in `e248507`; branch deleted", needs Cooper; Backlog H.)* Previously: they close when their branches are retired (see §14). Don't dismiss them without recording why.
 
 ## 11. Testing
 
@@ -259,7 +259,7 @@ Vercel Security Review, verified 2026-12-05:
 ## 13. Known bugs, edge cases and technical debt
 
 - **Bugs:**
-  - Public pages scroll sideways a little: about 47 px on a 375 px phone and 22 px on desktop. The cause is the carousel's off-screen "next" arrow, plus one image on phones (`app/globals.css` `.carousel__arrow`). Reported 2026-12-05; it predates this release.
+  - ~~Public pages scroll sideways~~ Fixed in PR #21 (2026-12-06): 0 of 162 pages at 375 px and 1280 px. Was: about 47 px on a 375 px phone and 22 px on desktop. The cause is the carousel's off-screen "next" arrow, plus one image on phones (`app/globals.css` `.carousel__arrow`). Reported 2026-12-05; it predates this release.
   - ~~The intermittent unit test~~ Fixed in PR #14 (§10 A9).
   - ~~`/admin` reload loop in `npm run dev:local`~~ Fixed on `cooper/fix-admin-reload-loop` (§9, 6 Dec). Local development only.
   - ~~**In development only, the report-only CSP floods the browser console**~~ Fixed in PR #20 (2026-12-06): `next dev` alone allows `eval`. Was: about 90–150 "unsafe-eval" messages per page load, because `next dev` uses `eval`. Next forwards each one to the dev server's log. It isn't harmful and wasn't the loop's cause, but it buries real errors. Fix when enforcing the CSP: allow `'unsafe-eval'` in development only. Reported 2026-12-06.
