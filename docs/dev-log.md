@@ -406,3 +406,40 @@ Added tests/e2e/finder.spec.ts. Both phone profiles exercise Finder sign-in retu
 Completed Backlog C's remaining local verification. All 62 browser tests pass, including the existing admin and security checks. Lint, typecheck, 95 unit tests and the isolated production build with local Supabase and email disabled pass. Phone screenshot inspection caught the white logo on the pale share-page background; a dark header fixes its contrast. The phone tests and screenshots were refreshed.
 
 Commits before this final review update: 32c59fb (noindex and pausing rule), f9424f5 (Finder acceptance coverage). PR #18 targets main. Backlog C is in review and the Handoff points to review rather than unfinished implementation. The optional admin navigation link is deferred as an ASSUMPTION. Physical installation and standalone iPhone authentication are unverified, and the previous claim that initiating email login from the standalone app solves that problem has been corrected to recommend Safari pending a device check. The migration is local only. No live database or hosting settings were accessed.
+
+## 6 December 2026: automatic Claude → Codex handoff, and the dev CSP flood (Backlog D)
+
+**Objective:** Cooper is away. Set up and test an automatic handoff to Codex if Claude hits its usage limit, then carry on with the backlog.
+
+**Handoff (local to Cooper's Mac; nothing committed except this note):**
+- **Codex CLI:** 0.173, bundled with the ChatGPT app, signed in with ChatGPT (`codex login status`).
+- **Claude Code:** the VS Code extension's 2.1.333 has a `StopFailure` hook. It fires instead of `Stop` when an API error ends a turn, with `error` such as `rate_limit`.
+- **Hooks**, in the gitignored `.claude/settings.local.json`:
+  - `StopFailure` logs every event, and only `rate_limit` starts a detached supervisor.
+  - The supervisor waits 3 minutes, checks that Claude's transcript hasn't changed and the handoff wasn't cancelled, then runs `codex exec` once, with a one-shot marker, no retries and no second launch.
+  - `UserPromptSubmit`: any new message from Cooper cancels a pending handoff, and while Codex runs, prompts to Claude are blocked with how to stop it.
+  - Scripts, state and logs are in `.agent-handoff/`, excluded through `.git/info/exclude` so no branch can commit them.
+- **Tested (verified 2026-12-06):**
+
+  | Test | Result |
+  | --- | --- |
+  | Real Claude Code `StopFailure` events (unknown model name) in long-lived stream-json mode, as the VS Code extension runs | 3 of 3 reached the hook, and no handoff (not a usage limit) |
+  | Same, in one-shot `claude -p` mode | only 1 of 3 reached the hook: the process exits before its fire-and-forget hooks finish (not the VS Code case) |
+  | Simulated `rate_limit` events (test state, 5 s grace), then a new prompt | cancelled |
+  | Same, then Claude's transcript changes | cancelled |
+  | Same, left alone | Codex launched once with a harmless read-only prompt: `git status`, `docker ps`, `gh auth status`, `git ls-remote` and `git push --dry-run` all succeeded in its sandbox, no files changed, exit 0 |
+  | A prompt to Claude while Codex ran | blocked |
+  | A second `rate_limit` | not launched ("already used") |
+
+- **Not tested:** a real usage limit. It can't be triggered on purpose. The real one-shot marker is unused, so the handoff is armed.
+
+**Backlog D (`cooper/dev-csp-quiet`, PR #20):**
+- **Measured on `npm run dev:local`:** every page logged 92–142 CSP reports, all of them `script-src` eval. This covered `/`, `/about/`, a project page, `/admin/login/`, `/admin/` and `/finder/`.
+- **Fix:** `cspFor(dev)` in `next.config.ts`. Only when `NODE_ENV === "development"` (what `next dev` sets) does the report-only policy add `'unsafe-eval'`. `next build` and `next start` set `production`.
+- **After:** 0 reports on all six pages in development. A production build's headers have `script-src 'self' 'unsafe-inline'` and no `unsafe-eval`.
+- **Test:** in `tests/headers.test.ts`, production never allows eval, development adds only that, and the policy the tests see equals production's.
+- **Checks:** lint, typecheck, unit tests 96/96, browser tests 62/62 (local database), production build with local values and Resend off.
+
+**Decision:** ASSUMPTION (in the PR): stacked on #18's branch, so this PR shows only its own change.
+
+**Next:** Backlog H (read-only check), then I and J.

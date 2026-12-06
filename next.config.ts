@@ -6,22 +6,32 @@ import { redirects } from "./lib/redirects";
  * (in the console) but block nothing, so it can be tightened without breaking pages first.
  * Next's own inline scripts need 'unsafe-inline' until pages use nonces.
  */
-export const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  // Photos from the old website, and job photos and drawings in Supabase Storage
-  "img-src 'self' data: blob: https://www.eventengineering.com.au https://*.supabase.co",
-  "font-src 'self'",
-  // /admin and the enquiry form's uploads talk to Supabase
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-  // Videos and maps in page HTML: the same hosts as IFRAME_HOSTS in lib/content/safe-html.ts
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+/**
+ * The report-only policy. `next dev` runs code through eval (fast refresh, source maps),
+ * so in development only the policy allows it; otherwise every page logged 90-140
+ * "unsafe-eval" reports to the dev server. Production and builds never get it.
+ */
+export function cspFor(dev: boolean) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    // Photos from the old website, and job photos and drawings in Supabase Storage
+    "img-src 'self' data: blob: https://www.eventengineering.com.au https://*.supabase.co",
+    "font-src 'self'",
+    // /admin and the enquiry form's uploads talk to Supabase
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    // Videos and maps in page HTML: the same hosts as IFRAME_HOSTS in lib/content/safe-html.ts
+    "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+/** `next dev` sets NODE_ENV to "development"; `next build` and `next start` set "production". */
+export const CSP = cspFor(process.env.NODE_ENV === "development");
 
 /** On every response. */
 const SECURITY_HEADERS = [

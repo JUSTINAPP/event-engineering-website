@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { matchHas } from "next/dist/shared/lib/router/utils/prepare-destination";
-import nextConfig, { CSP } from "../next.config";
+import nextConfig, { CSP, cspFor } from "../next.config";
 import { IFRAME_HOSTS } from "../lib/content/safe-html";
 
 async function headersFor(host: string): Promise<Record<string, string>> {
@@ -31,4 +31,15 @@ test("the report-only policy allows what pages use", () => {
   assert.ok(directive("connect-src").includes("https://*.supabase.co"), "/admin and form uploads");
   assert.match(directive("object-src"), /'none'/);
   assert.match(directive("frame-ancestors"), /'none'/);
+});
+
+test("only next dev's policy allows eval, so its log isn't flooded; production's never does", () => {
+  const scripts = (policy: string) => policy.split("; ").find((d) => d.startsWith("script-src "));
+  assert.equal(scripts(cspFor(false)), "script-src 'self' 'unsafe-inline'");
+  assert.equal(scripts(cspFor(true)), "script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+  // Nothing else differs
+  assert.equal(cspFor(true).replace(" 'unsafe-eval'", ""), cspFor(false));
+  // Tests, builds and production (NODE_ENV isn't "development") get the production policy
+  assert.notEqual(process.env.NODE_ENV, "development");
+  assert.equal(CSP, cspFor(false));
 });
