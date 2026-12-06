@@ -443,3 +443,43 @@ Commits before this final review update: 32c59fb (noindex and pausing rule), f94
 **Decision:** ASSUMPTION (in the PR): stacked on #18's branch, so this PR shows only its own change.
 
 **Next:** Backlog H (read-only check), then I and J.
+
+## 6 December 2026: stale Vercel findings checked (H); public pages no longer scroll sideways (I)
+
+**H (read-only check):**
+- `vercel security vulnerabilities list` for the repository: #1–#10 are all **open**, and none has been updated since it was created (3–5 December).
+- Their branches (`cooper/project-finder-data`, `staff-backend`, `safety-nets`, `job-tags-search`, `enquiries-crm`, `admin-polish`) no longer exist on GitHub.
+- `main` has none open.
+- The earlier note that they'd close when their branches were retired was wrong, and is marked superseded in §10.
+- Dismissing them is a Vercel action, so it waits for Cooper. The reason to give: fixed on `main` in `e248507`, and the branch is deleted.
+
+**I (`cooper/small-fixes`):**
+- **Measured** on the local dev server, on all 162 public pages at 375 px and 1280 px: 243 of 324 scrolled sideways.
+  - Phones: the footer's three accreditation badges were fixed at 121 px and didn't fit (+47 px).
+  - Computers: the full-width carousel's "next" arrow sits 22 px past the screen's edge, by design. Its other half was only visible by scrolling.
+  - Two pages had a long web address or word that wouldn't wrap: +144 px and +39 px.
+- **Fix (CSS only):**
+  - the badges can shrink on narrow screens; they stay 121 px from tablet width up
+  - `.prose` breaks a word only when it can't fit
+  - the public `<main>` has `overflow-x: clip`, which hides exactly what was already off-screen and keeps sticky positioning working
+  - `/admin` is unaffected
+- **After:** 0 of 324. Badges are unchanged at 768 px and 1280 px. The arrow's position is unchanged.
+- **Test:** `tests/e2e/public-layout.spec.ts` checks 4 pages at 2 widths. Without the fix, 6 of 8 failed with the measured overflow (47, 144, 39, 22, 22, 22). With it, 8 of 8 pass. `/` passed either way, because its footer images load lazily.
+- **Checks:** lint, typecheck, unit tests 96/96, browser tests 70/70 (local database), production build with local values and Resend off.
+
+## 6 December 2026: README §Supabase brought up to date (J)
+
+**Change:** `README.md` §Supabase no longer says "Not set up yet". It now says:
+- the live database is set up, with every migration on `main` (18, verified 5 December)
+- `.env.local` points at live, so data-changing scripts and migrations need Cooper's approval and a backup
+- use `npm run dev:local` for development
+- previews read live data, while production serves the generated JSON until its environment variables are set
+- how new migrations are applied
+
+The original setup steps are kept as "set up a new project". Documentation only.
+
+**Status:** all authorised backlog work is done or blocked. Open for review:
+- #18 (Stage 2)
+- #19 (pausing rule)
+- #20 (D), stacked on #18
+- #21 (I and J, and H recorded), stacked on #20

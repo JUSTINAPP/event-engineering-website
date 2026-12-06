@@ -423,6 +423,11 @@ b {
 /* ------------------------------------------------------------ text (Divi text module) */
 
 /* Divi drops the bottom padding of the last paragraph/list only; headings keep theirs. */
+/* Long addresses and words break rather than push the page sideways on phones */
+.prose {
+  overflow-wrap: break-word;
+}
+
 .prose > p:last-child,
 .prose > ul:last-child,
 .prose > ol:last-child {
@@ -1743,6 +1748,9 @@ fieldset:disabled .button {
 }
 
 .site-footer__badges img {
+  /* Shrink to fit a phone rather than push the page sideways */
+  flex: 0 1 121px;
+  min-width: 0;
   width: 121px;
   height: auto;
 }
@@ -1914,4 +1922,10 @@ fieldset:disabled .button {
   .card-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Nothing on a public page scrolls it sideways: the carousel's arrows sit half past the
+   screen's edge by design. clip, unlike hidden, keeps sticky positioning working. */
+.site-main {
+  overflow-x: clip;
 }
