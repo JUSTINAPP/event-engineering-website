@@ -66,7 +66,14 @@ Each visitor gets upload links for up to 15 files a day, and everyone together 2
 
 ## Supabase
 
-Not set up yet. To set it up:
+**Set up and live.** The project's live Supabase database has every migration on `main` (18, verified 5 December 2026). The current state, and anything waiting for approval, is in `docs/PROJECT_PROGRESS.md`.
+
+- **`.env.local` points at the live database.** Every script that reads it works on the live database. Those that change data (`db:import`, `jobs:* -- --apply`, `staff:add`, `images:migrate`, `db:purge`) and migrations need Cooper's approval and a fresh backup first (see `AGENTS.md`).
+- **For development, use `npm run dev:local`** (Docker). It runs a local copy with the same migrations and test users (see [Local database](#local-database)), and never touches live.
+- **Where content comes from:** previews read the live database. Production has no Supabase settings yet, so it serves the same content from the generated JSON (`lib/content/`), and `/admin` is off there.
+- **New migrations** apply locally with `npx supabase migration up`, and to live only with approval: `npx supabase db push`, after a fresh backup.
+
+To set up a **new** Supabase project from scratch (how the live one was made):
 
 1. Create a Supabase project and copy `.env.example` to `.env.local` with its URL and keys.
 2. Apply the migrations in `supabase/migrations/`:
@@ -76,7 +83,7 @@ Not set up yet. To set it up:
    npx supabase db push
    ```
 3. Load the WordPress export: `npm run db:import -- --dry-run` to check the counts, then `npm run db:import`.
-4. Restart `npm run dev`: content now comes from Supabase.
+4. Restart the site: content now comes from Supabase.
 5. Optional: move the images off WordPress with `npm run images:migrate -- --dry-run`, then `npm run images:migrate`, and set `NEXT_PUBLIC_MEDIA_URL` to the value it prints. It copies every library image and its resized copies (about 15,000 files) into the public `media` bucket, keeping the uploads paths, and rewrites the URLs in Supabase. Files that fail keep loading from WordPress; re-run it to retry. `--only-used` copies just the images the content uses. Videos stay on WordPress, and the JSON fallback keeps its WordPress URLs.
 
 Tables: `pages` (incl. services), `team`, `projects`, `news`, `categories` (project and news), `tags`, the join tables `project_categories`, `project_tags` and `news_categories`, `media` (the WordPress media library), `redirects` and `form_submissions`.

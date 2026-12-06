@@ -32,7 +32,7 @@ Work top to bottom: take the first `todo`. Statuses: `todo`, `in progress`, `in 
 | G | **Decide whether preview deployments should use live data.** They have the live keys, including the secret key (§1 note). The options are a separate Supabase project for previews, or relying on Vercel deployment protection. | blocked: Cooper/Dad decision; Vercel/Supabase settings |
 | H | **Stale Vercel findings #1–#10** (deleted branches): check whether they close on their own. Record why before any dismissal. | blocked: dismissing needs Cooper. Checked 2026-12-06: all 10 are still open, unchanged since 3–5 Dec. Their 6 branches are deleted, `main` has 0 open, and all were fixed on `main` in `e248507`. They didn't close on their own, so they're ready to dismiss with that reason. |
 | I | **Public pages scroll sideways** a little (carousel arrow, §13). | in review: PR #21, `cooper/small-fixes` |
-| J | **README §Supabase is stale** ("Not set up yet"). | todo |
+| J | **README §Supabase is stale** ("Not set up yet"). | in review: PR #21, `cooper/small-fixes` |
 
 ## Review queue
 
@@ -51,9 +51,10 @@ PRs ready for Cooper, oldest first. Merge only on Cooper's "merge it".
 
 - **Just finished:**
   - **D:** PR #20, `cooper/dev-csp-quiet`, stacked on #18.
-  - **H, checked:** blocked on Cooper dismissing the findings (reason recorded in the Backlog).
-  - **I:** committed on `cooper/small-fixes`, stacked on #20. PR #21 will also hold J.
-- **Next:** **J**, README §Supabase, on `cooper/small-fixes`. Then open PR #21 and stop: everything else is blocked on Cooper or Dad.
+  - **I and J:** PR #21, `cooper/small-fixes`, stacked on #20.
+  - **H:** checked, and blocked on Cooper dismissing the findings (reason recorded in the Backlog).
+  - Nothing is half-done.
+- **Next:** none. Every other Backlog item (A, B, E, F, G and dismissing H) is blocked on Cooper or Dad. Wait for review: #18, then #20, then #21, and #19 separately. Merging #18 retargets #20 to `main`, and #20 then retargets #21.
 - **Stage 2 (#18)** is unchanged and awaiting Cooper's review. See its PR for the ASSUMPTION questions. The shares migration is local only.
 - **Automatic handoff to Codex (local to Cooper's Mac, not in the repository):**
   - Claude Code's `StopFailure` hook in the gitignored `.claude/settings.local.json` runs `.agent-handoff/` scripts (excluded through `.git/info/exclude`).
@@ -270,7 +271,7 @@ Vercel Security Review, verified 2026-12-05:
   - Enquiry screens load the newest 1,000 only.
   - New jobs have no service-page categories.
 - **Technical debt:**
-  - README §Supabase still says "Not set up yet", and the opening of `docs/dev-log.md` predates the live migrations.
+  - ~~README §Supabase still says "Not set up yet"~~ Updated in PR #21 (2026-12-06). The opening of `docs/dev-log.md` predates the live migrations; it's history, so it's left as is.
   - `restore_version`/`protect_table` are redefined across three migrations.
   - The e2e sign-in setup assumes port 3000.
   - On Cooper's Mac, an empty `~/package-lock.json` (no packages) makes `next dev` warn about lockfiles. Next ignores it and still uses the project folder as the root (verified 2026-12-06 with Next's own `findRootDirAndLockFiles`). Deleting that file would silence the warning; it's outside the repository.
